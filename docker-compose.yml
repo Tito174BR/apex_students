@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      target: dev
+    init: true
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./src:/app/src
+      - ./test:/app/test
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_PROXY_TARGET=http://api:3000
+    depends_on:
+      - api
+    restart: unless-stopped
