@@ -10,6 +10,9 @@
 
 ```bash
 npm install
+cp .env.example .env
+docker compose up -d database
+npm run db:migrate --workspace @app-estudantes/backend
 ```
 
 Não execute instalações separadas dentro de `backend/` ou `frontend/`: o monorepo mantém um único `package-lock.json`.

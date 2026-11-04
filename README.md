@@ -46,6 +46,7 @@ Instale tudo uma vez na raiz e rode cada serviço em um terminal.
 
 ```bash
 npm install
+npm run db:migrate --workspace @app-estudantes/backend
 ```
 
 **API**:

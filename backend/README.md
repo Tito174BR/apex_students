@@ -31,5 +31,8 @@ O código de produção fica em `src/`, os testes unitários acompanham os arqui
 - `POST /api/v1/exams/validate-subject`: valida disciplina contra o blueprint vigente;
 - `POST /api/v1/study/next-activity`: produz uma decisão pedagógica determinística;
 - `POST /api/v1/sessions/transition`: valida transição do ciclo de uma sessão.
+- `GET /api/v1/ai/health`: disponibilidade do provider de IA;
+- `GET /api/v1/ai/models`: modelos visíveis pela credencial configurada;
+- `POST /api/v1/tutor/chat`: resposta educacional com budget controlado.
 
-Esses endpoints formam a fundação do domínio. Ainda não há persistência, autenticação ou integração com IA.
+O PostgreSQL possui migrations em `src/platform/database/migrations`. Execute `npm run db:migrate --workspace @app-estudantes/backend` a partir da raiz.

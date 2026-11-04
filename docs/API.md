@@ -40,3 +40,19 @@ Probabilidades usam o intervalo inclusivo de `0` a `1`. `misconceptionCount` dev
 ```
 
 Estados: `ACTIVE`, `PAUSED`, `COMPLETED`, `ABANDONED` e `ARCHIVED`.
+
+## IA e tutor
+
+- `GET /ai/health`
+- `GET /ai/models`
+- `POST /tutor/chat`
+
+```json
+{
+  "message": "Explique fotossíntese para alguém do ensino médio.",
+  "temperature": 0.3,
+  "maxOutputTokens": 500
+}
+```
+
+O limite atual é de 1.000 tokens de saída e 12.000 caracteres de entrada por chamada. A resposta inclui uso de tokens retornado pelo provider.

@@ -22,3 +22,20 @@ export interface StudyDecision {
   policy: 'KAIRYA_STUDY_V1'
   confidence: number
 }
+
+export interface TutorChatRequest {
+  message: string
+  temperature?: number
+  maxOutputTokens?: number
+}
+
+export interface TutorChatResponse {
+  model: string
+  content: string
+  finishReason: string
+  usage: {
+    promptTokens: number
+    completionTokens: number
+    totalTokens: number
+  }
+}

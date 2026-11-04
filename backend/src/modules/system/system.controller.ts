@@ -17,6 +17,7 @@ export class SystemController {
         'exam-subject-validation',
         'study-next-activity',
         'session-transition',
+        'ai-tutor-chat',
       ],
     };
   }

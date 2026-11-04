@@ -22,7 +22,7 @@ Core determinístico
  └─ Session
 ```
 
-Hoje não existem banco, fila, worker, IA ou autenticação implementados neste repositório. Quando entrarem, devem ficar atrás de contratos e adapters, sem contaminar o Core com detalhes de framework ou infraestrutura.
+PostgreSQL e o adapter inicial de IA já existem. Fila, worker, RustFS, ML e autenticação ainda são fronteiras preparadas por ports, sem implementação operacional.
 
 ## Estrutura do backend
 
@@ -31,6 +31,8 @@ backend/src/
 ├── core/             # regras puras, sem NestJS ou I/O
 ├── modules/          # controllers e orquestração por capacidade
 ├── platform/http/    # configuração transversal da API
+├── platform/database/# pool, migrations e segurança de dados
+├── infrastructure/   # adapters externos, incluindo Apex Qwen
 ├── app.module.ts
 └── main.ts
 ```
@@ -53,6 +55,6 @@ Enquanto houver apenas dois consumidores no mesmo repositório, os contratos per
 
 ## Evolução
 
-As próximas fronteiras candidatas são Identity/Access, Student, Content e persistência. PostgreSQL, Redis, worker, RAG e IA são visão futura, não estado atual.
+As próximas fronteiras são repositories de Identity/Student, autenticação, worker, RustFS e serviço Python de ML. Redis e RAG entram apenas quando seus casos operacionais estiverem implementados.
 
 Decisões permanentes ficam em `docs/adr/`.

@@ -1,4 +1,10 @@
-import type { StudyDecision, StudySignals, SystemContext } from '@/types/api'
+import type {
+  StudyDecision,
+  StudySignals,
+  SystemContext,
+  TutorChatRequest,
+  TutorChatResponse,
+} from '@/types/api'
 
 const API_BASE_URL = '/api/v1'
 
@@ -8,6 +14,11 @@ export const api = {
     request<StudyDecision>('/study/next-activity', {
       method: 'POST',
       body: JSON.stringify(signals),
+    }),
+  sendTutorMessage: (input: TutorChatRequest) =>
+    request<TutorChatResponse>('/tutor/chat', {
+      method: 'POST',
+      body: JSON.stringify(input),
     }),
 }
 
