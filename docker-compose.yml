@@ -2,23 +2,25 @@ services:
   api:
     build:
       context: .
+      dockerfile: backend/Dockerfile
       target: dev
     init: true
     ports:
       - '3000:3000'
     volumes:
-      - ./src:/app/src
-      - ./test:/app/test
+      - ./backend/src:/app/backend/src
+      - ./backend/test:/app/backend/test
     restart: unless-stopped
 
   web:
     build:
-      context: ./web
+      context: .
+      dockerfile: frontend/Dockerfile
       target: dev
     ports:
       - '5173:5173'
     volumes:
-      - ./web:/app
+      - ./frontend:/app/frontend
       - /app/node_modules
     environment:
       - VITE_API_PROXY_TARGET=http://api:3000
