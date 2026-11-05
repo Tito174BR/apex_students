@@ -1,18 +1,7 @@
 # compiled output
 /dist
-node_modules/
+/node_modules
 /build
-/backend/dist
-/backend/node_modules
-/backend/coverage
-/backend/.yarn
-/backend/.pnp.*
-/backend/tsconfig.build.tsbuildinfo
-/frontend/dist
-/frontend/node_modules
-/frontend/coverage
-/frontend/.yarn
-/frontend/.pnp.*
 
 # TypeScript build cache
 *.tsbuildinfo
