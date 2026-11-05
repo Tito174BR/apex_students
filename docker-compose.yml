@@ -2,26 +2,65 @@ services:
   api:
     build:
       context: .
+      dockerfile: backend/Dockerfile
       target: dev
     init: true
     ports:
       - '3000:3000'
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-apex}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api-llm.mvtech.dev.br/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-apex-qwen}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-45000}
+      HCAPTCHA_SECRET_KEY: ${HCAPTCHA_SECRET_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}
     volumes:
-      - ./src:/app/src
-      - ./test:/app/test
+      - ./backend/src:/app/backend/src
+      - ./backend/test:/app/backend/test
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app_estudantes}
+      POSTGRES_USER: ${POSTGRES_USER:-app_estudantes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-app_estudantes} -d ${POSTGRES_DB:-app_estudantes}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
   web:
     build:
-      context: ./web
+      context: .
+      dockerfile: frontend/Dockerfile
       target: dev
     ports:
       - '5173:5173'
     volumes:
-      - ./web:/app
+      - ./frontend:/app/frontend
       - /app/node_modules
+      # isola o node_modules do workspace (cache do Vite incluso) para o
+      # container não gravar arquivos de root dentro de ./frontend no host
+      - /app/frontend/node_modules
     environment:
       - VITE_API_PROXY_TARGET=http://api:3000
+      - VITE_HCAPTCHA_SITE_KEY=${VITE_HCAPTCHA_SITE_KEY:-}
+      - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-}
     depends_on:
       - api
     restart: unless-stopped
+
+volumes:
+  postgres_data:
