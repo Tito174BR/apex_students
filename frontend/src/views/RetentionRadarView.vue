@@ -39,6 +39,16 @@ function finalPercentage(scenario: RetentionScenario): number {
   const point = result.value?.projections.find((item) => item.scenario === scenario)?.points.at(-1)
   return Math.round((point?.retention ?? 0) * 100)
 }
+
+function chartPoints(points: Array<{ day: number; retention: number }>): string {
+  return points
+    .map((point) => {
+      const x = (point.day / daysUntilGoal.value) * 100
+      const y = 100 - point.retention * 100
+      return `${x},${y}`
+    })
+    .join(' ')
+}
 </script>
 
 <template>
@@ -77,6 +87,45 @@ function finalPercentage(scenario: RetentionScenario): number {
         <template v-if="result">
           <p class="eyebrow">Menor ação recomendada</p>
           <h2>{{ recommendation }} para {{ topic }}</h2>
+          <figure class="retention-chart">
+            <svg
+              viewBox="0 0 100 100"
+              role="img"
+              aria-labelledby="retention-chart-caption"
+              preserveAspectRatio="none"
+            >
+              <line
+                v-for="line in [25, 50, 75]"
+                :key="line"
+                x1="0"
+                :y1="line"
+                x2="100"
+                :y2="line"
+                class="grid-line"
+              />
+              <polyline
+                v-for="scenario in result.projections"
+                :key="scenario.scenario"
+                :points="chartPoints(scenario.points)"
+                :class="scenario.scenario.toLowerCase()"
+                fill="none"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <div class="chart-axis" aria-hidden="true">
+              <span>Hoje</span>
+              <span>{{ daysUntilGoal }} dias</span>
+            </div>
+            <figcaption id="retention-chart-caption">
+              <span
+                v-for="scenario in result.projections"
+                :key="scenario.scenario"
+                :class="scenario.scenario.toLowerCase()"
+              >
+                <i aria-hidden="true" />{{ labels[scenario.scenario] }}
+              </span>
+            </figcaption>
+          </figure>
           <div class="scenario-grid">
             <article
               v-for="scenario in result.projections"
@@ -199,6 +248,89 @@ function finalPercentage(scenario: RetentionScenario): number {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+}
+
+.retention-chart {
+  margin: 0 0 28px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-2) 36%, var(--surface));
+}
+
+.retention-chart svg {
+  display: block;
+  width: 100%;
+  height: 230px;
+  overflow: visible;
+}
+
+.retention-chart polyline {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.retention-chart .grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.retention-chart .no_action {
+  stroke: var(--muted);
+}
+
+.retention-chart .quick_review {
+  stroke: var(--accent);
+}
+
+.retention-chart .practice {
+  stroke: var(--detail);
+}
+
+.chart-axis,
+.retention-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chart-axis {
+  margin-top: 8px;
+}
+
+.retention-chart figcaption {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.retention-chart figcaption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.retention-chart figcaption i {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.retention-chart figcaption .no_action {
+  color: var(--muted);
+}
+
+.retention-chart figcaption .quick_review {
+  color: var(--accent);
+}
+
+.retention-chart figcaption .practice {
+  color: var(--detail);
 }
 
 .scenario-grid article {
