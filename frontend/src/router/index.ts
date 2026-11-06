@@ -24,6 +24,11 @@ const router = createRouter({
       component: () => import('../views/ToolsView.vue'),
     },
     {
+      path: '/radar-do-futuro',
+      name: 'retention-radar',
+      component: () => import('../views/RetentionRadarView.vue'),
+    },
+    {
       path: '/planos',
       name: 'plans',
       component: () => import('../views/PlansView.vue'),

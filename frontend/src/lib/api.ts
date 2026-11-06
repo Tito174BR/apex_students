@@ -1,6 +1,8 @@
 import type {
   CatalogOption,
   CourseLevel,
+  RetentionForecast,
+  RetentionForecastInput,
   StudyDecision,
   StudySignals,
   SubjectTopics,
@@ -17,6 +19,11 @@ export const api = {
     request<StudyDecision>('/study/next-activity', {
       method: 'POST',
       body: JSON.stringify(signals),
+    }),
+  getRetentionForecast: (input: RetentionForecastInput) =>
+    request<RetentionForecast>('/study/retention-forecast', {
+      method: 'POST',
+      body: JSON.stringify(input),
     }),
   sendTutorMessage: (input: TutorChatRequest) =>
     request<TutorChatResponse>('/tutor/chat', {

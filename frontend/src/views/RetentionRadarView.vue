@@ -1,0 +1,254 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { api } from '@/lib/api'
+import type { RetentionForecast, RetentionScenario } from '@/types/api'
+
+const labels: Record<RetentionScenario, string> = {
+  NO_ACTION: 'Não revisar',
+  QUICK_REVIEW: 'Revisão curta',
+  PRACTICE: 'Praticar',
+}
+const topic = ref('Funções do 1º grau')
+const mastery = ref(60)
+const retention = ref(70)
+const daysUntilGoal = ref(30)
+const result = ref<RetentionForecast | null>(null)
+const loading = ref(false)
+const error = ref('')
+const recommendation = computed(() =>
+  result.value ? labels[result.value.recommendedScenario] : '',
+)
+
+async function simulate(): Promise<void> {
+  loading.value = true
+  error.value = ''
+  try {
+    result.value = await api.getRetentionForecast({
+      mastery: mastery.value / 100,
+      retention: retention.value / 100,
+      daysUntilGoal: daysUntilGoal.value,
+    })
+  } catch {
+    error.value = 'Não foi possível calcular agora. Tente novamente.'
+  } finally {
+    loading.value = false
+  }
+}
+
+function finalPercentage(scenario: RetentionScenario): number {
+  const point = result.value?.projections.find((item) => item.scenario === scenario)?.points.at(-1)
+  return Math.round((point?.retention ?? 0) * 100)
+}
+</script>
+
+<template>
+  <main id="conteudo-principal" class="radar-page" tabindex="-1">
+    <section class="radar-intro">
+      <p>Radar do Futuro</p>
+      <h1>Veja o efeito da decisão de hoje.</h1>
+      <span>Compare cenários de retenção até sua prova e encontre a menor ação que ajuda.</span>
+    </section>
+
+    <div class="radar-layout">
+      <form class="radar-form" @submit.prevent="simulate">
+        <label>
+          Conteúdo
+          <input v-model.trim="topic" required maxlength="120" />
+        </label>
+        <label>
+          Domínio atual <strong>{{ mastery }}%</strong>
+          <input v-model.number="mastery" type="range" min="0" max="100" />
+        </label>
+        <label>
+          Quanto você lembra hoje <strong>{{ retention }}%</strong>
+          <input v-model.number="retention" type="range" min="0" max="100" />
+        </label>
+        <label>
+          Dias até a prova
+          <input v-model.number="daysUntilGoal" type="number" min="1" max="90" required />
+        </label>
+        <button class="primary-button" type="submit" :disabled="loading">
+          {{ loading ? 'Calculando…' : 'Simular futuros' }}
+        </button>
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+      </form>
+
+      <section class="radar-result" aria-live="polite">
+        <template v-if="result">
+          <p class="eyebrow">Menor ação recomendada</p>
+          <h2>{{ recommendation }} para {{ topic }}</h2>
+          <div class="scenario-grid">
+            <article
+              v-for="scenario in result.projections"
+              :key="scenario.scenario"
+              :class="{ recommended: scenario.scenario === result.recommendedScenario }"
+            >
+              <span>{{ labels[scenario.scenario] }}</span>
+              <strong>{{ finalPercentage(scenario.scenario) }}%</strong>
+              <small>retenção estimada em {{ daysUntilGoal }} dias</small>
+            </article>
+          </div>
+          <p class="estimate-note">Estimativa pedagógica, não uma previsão científica.</p>
+        </template>
+        <div v-else class="empty-result">
+          <i class="bi bi-activity" aria-hidden="true" />
+          <h2>Três futuros, uma escolha.</h2>
+          <p>Preencha sua situação atual para comparar não revisar, revisar e praticar.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</template>
+
+<style scoped>
+.radar-page {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 72px 0 100px;
+}
+
+.radar-intro {
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+
+.radar-intro > p,
+.eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.radar-intro h1 {
+  margin: 10px 0 18px;
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.radar-intro span,
+.empty-result p,
+.estimate-note {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.radar-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.radar-form,
+.radar-result {
+  padding: clamp(26px, 4vw, 48px);
+}
+
+.radar-form {
+  display: grid;
+  gap: 26px;
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+
+.radar-form label {
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.radar-form label strong {
+  color: var(--text);
+}
+
+.radar-form input:not([type='range']) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.radar-form input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.radar-result h2 {
+  margin: 8px 0 30px;
+  font-size: clamp(27px, 3vw, 40px);
+  letter-spacing: -0.04em;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.scenario-grid article {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.scenario-grid article.recommended {
+  border-color: var(--detail);
+  background: color-mix(in srgb, var(--detail) 7%, var(--surface));
+}
+
+.scenario-grid span,
+.scenario-grid small {
+  color: var(--muted);
+}
+
+.scenario-grid strong {
+  font-size: 36px;
+  letter-spacing: -0.05em;
+}
+
+.estimate-note {
+  margin: 26px 0 0;
+  font-size: 12px;
+}
+
+.empty-result {
+  display: grid;
+  align-content: center;
+  min-height: 360px;
+}
+
+.empty-result i {
+  color: var(--accent);
+  font-size: 48px;
+}
+
+@media (max-width: 800px) {
+  .radar-layout,
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .radar-form {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+</style>

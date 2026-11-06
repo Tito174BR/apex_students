@@ -3,6 +3,12 @@ import { RouterLink } from 'vue-router'
 
 const tools = [
   {
+    icon: 'bi-activity',
+    title: 'Radar do Futuro',
+    text: 'Compare como uma revisão curta ou uma prática hoje pode mudar sua retenção até a prova.',
+    to: '/radar-do-futuro',
+  },
+  {
     icon: 'bi-chat-dots',
     title: 'Tutor IA 24/7',
     text: 'Pergunte qualquer coisa, de qualquer matéria, e receba explicações passo a passo, no seu ritmo.',
@@ -51,6 +57,9 @@ const tools = [
         <span class="tool-icon"><i :class="['bi', tool.icon]" aria-hidden="true" /></span>
         <h2>{{ tool.title }}</h2>
         <p>{{ tool.text }}</p>
+        <RouterLink v-if="tool.to" :to="tool.to"
+          >Experimentar <i class="bi bi-arrow-right"
+        /></RouterLink>
       </article>
     </section>
 
@@ -113,6 +122,15 @@ const tools = [
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
+}
+
+.tools-grid a {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
 }
 
 @media (max-width: 1100px) {

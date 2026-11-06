@@ -23,6 +23,23 @@ export interface StudyDecision {
   confidence: number
 }
 
+export type RetentionScenario = 'NO_ACTION' | 'QUICK_REVIEW' | 'PRACTICE'
+
+export interface RetentionForecastInput {
+  mastery: number
+  retention: number
+  daysUntilGoal: number
+}
+
+export interface RetentionForecast {
+  projections: Array<{
+    scenario: RetentionScenario
+    points: Array<{ day: number; retention: number }>
+  }>
+  recommendedScenario: RetentionScenario
+  policy: 'KAIRYA_RETENTION_V1'
+}
+
 export interface TutorChatRequest {
   message: string
   temperature?: number
