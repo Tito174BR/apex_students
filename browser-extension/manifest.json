@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Apex Lens",
+  "version": "0.1.0",
+  "description": "Transforme um conteúdo em ponto de partida para estudar com o Apex Student.",
+  "permissions": ["sidePanel"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Abrir Apex Lens"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
