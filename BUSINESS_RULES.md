@@ -18,6 +18,7 @@ As regras 001 e 002 possuem fundação executável e testes em `backend/src/core
 - **BR-STUDY-002**: mastery alta não dispensa revisão quando retention está baixa.
 - **BR-STUDY-003**: erros recorrentes aumentam evidência de misconception e exigem remediação.
 - **BR-STUDY-004**: sessões seguem transições explícitas de estado.
+- **BR-STUDY-005**: projeções de retenção devem ser apresentadas como estimativas pedagógicas e nunca como previsões científicas calibradas.
 
 Essas regras possuem implementação inicial em `backend/src/core/study` e `backend/src/core/session`.
 

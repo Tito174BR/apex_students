@@ -1,6 +1,6 @@
 # Estado atual
 
-Revisado em: 2026-10-08
+Revisado em: 2026-11-06
 
 Este documento descreve somente o que existe no código.
 
@@ -25,6 +25,7 @@ Este documento descreve somente o que existe no código.
 - ports definidos para ML, workers, object storage e Brain MCP;
 - wizard de onboarding no frontend (mock, sem persistência de perfil) com catálogo de cursos/concursos/exames servido por endpoints mock do backend e cacheado no localStorage do cliente;
 - verificação de hCaptcha (`POST /auth/captcha/verify`) e de login com Google via ID token (`POST /auth/google`) no backend — ambos opcionais por variável de ambiente: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets correspondentes somem no frontend.
+- Radar do Futuro com comparação determinística de retenção em três cenários, disponível em `/radar-do-futuro` e sem persistência de dados.
 
 ## Parcial
 
@@ -33,6 +34,7 @@ Este documento descreve somente o que existe no código.
 - sessões validam transições, mas ainda não são salvas nem possuem checkpoint;
 - os tipos do frontend são manuais e deverão evoluir para schema gerado quando o contrato crescer;
 - autenticação: login/cadastro e login com Google são mock no frontend (localStorage, sem senha real verificada contra backend) e o hCaptcha/Google OAuth do backend apenas verificam o token — não existe ainda sessão, RBAC nem persistência de usuário no Postgres.
+- as curvas do Radar do Futuro usam uma política pedagógica inicial e ainda não foram calibradas com dados longitudinais reais.
 
 ## Não implementado
 

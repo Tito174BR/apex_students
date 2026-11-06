@@ -87,13 +87,12 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
         <template v-if="result">
           <p class="eyebrow">Menor ação recomendada</p>
           <h2>{{ recommendation }} para {{ topic }}</h2>
-          <figure class="retention-chart">
-            <svg
-              viewBox="0 0 100 100"
-              role="img"
-              aria-labelledby="retention-chart-caption"
-              preserveAspectRatio="none"
-            >
+          <figure
+            class="retention-chart"
+            role="img"
+            aria-label="Comparação da retenção estimada nos três cenários"
+          >
+            <svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
               <line
                 v-for="line in [25, 50, 75]"
                 :key="line"

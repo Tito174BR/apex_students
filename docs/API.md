@@ -31,6 +31,18 @@ Base local: `http://localhost:3000/api/v1`.
 
 Probabilidades usam o intervalo inclusivo de `0` a `1`. `misconceptionCount` deve ser inteiro não negativo.
 
+`POST /study/retention-forecast`
+
+```json
+{
+  "mastery": 0.6,
+  "retention": 0.7,
+  "daysUntilGoal": 30
+}
+```
+
+Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar. O horizonte deve ser um inteiro entre 1 e 90 dias. A projeção é uma política pedagógica determinística, não uma previsão científica calibrada.
+
 ## Session
 
 `POST /sessions/transition`
