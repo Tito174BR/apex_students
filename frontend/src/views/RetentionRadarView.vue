@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '@/lib/api'
 import type { RetentionForecast, RetentionScenario } from '@/types/api'
 
@@ -8,7 +9,10 @@ const labels: Record<RetentionScenario, string> = {
   QUICK_REVIEW: 'Revisão curta',
   PRACTICE: 'Praticar',
 }
-const topic = ref('Funções do 1º grau')
+const route = useRoute()
+const requestedTopic =
+  typeof route.query.topic === 'string' ? route.query.topic.trim().slice(0, 120) : ''
+const topic = ref(requestedTopic || 'Funções do 1º grau')
 const mastery = ref(60)
 const retention = ref(70)
 const daysUntilGoal = ref(30)

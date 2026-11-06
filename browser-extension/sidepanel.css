@@ -46,6 +46,30 @@ label,
   color: #94a3b8;
 }
 
+button {
+  min-height: 48px;
+  margin-top: 18px;
+  border: 1px solid #38bdf8;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #04111f;
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.status {
+  min-height: 18px;
+  margin: 2px 0 0;
+  color: #fb7185;
+  font-size: 12px;
+}
+
 .brand-mark {
   display: grid;
   place-items: center;

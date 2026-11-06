@@ -11,3 +11,5 @@ Extensão Manifest V3 para Chrome e Edge. Nesta primeira etapa, ela oferece um p
 5. Clique no ícone da extensão para abrir o painel lateral.
 
 O painel não captura nem envia conteúdo automaticamente.
+
+Com o frontend local em `http://localhost:5173`, escreva ou cole um assunto e use **Levar para meu Radar**. A extensão abrirá o Radar do Futuro com esse conteúdo preenchido.

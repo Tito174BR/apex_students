@@ -40,7 +40,8 @@ test('compares retention scenarios in the future radar', async ({ page }) => {
     })
   })
 
-  await page.goto('/radar-do-futuro')
+  await page.goto('/radar-do-futuro?topic=Fotoss%C3%ADntese')
+  await expect(page.getByLabel('Conteúdo')).toHaveValue('Fotossíntese')
   await page.getByRole('button', { name: 'Simular futuros' }).click()
 
   await expect(page.locator('.radar-result h2')).toContainText('Revisão curta')
