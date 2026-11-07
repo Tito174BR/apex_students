@@ -2,6 +2,19 @@
 
 Base local: `http://localhost:3000/api/v1`.
 
+## Auth e estudante
+
+- `POST /auth/register` — cria o estudante e uma sessão persistida;
+- `POST /auth/login` — autentica por e-mail e senha;
+- `POST /auth/google` — valida o ID token e cria/recupera a sessão;
+- `GET /auth/session` — retorna a sessão atual;
+- `DELETE /auth/session` — revoga a sessão atual;
+- `PUT /auth/profile` — atualiza o nome e as preferências do estudante autenticado.
+
+`register`, `login` e `google` devolvem um cookie HttpOnly `apex_session`.
+O perfil aceita `name` e um objeto `preferences` com as respostas persistíveis do
+onboarding.
+
 ## Sistema
 
 - `GET /health`
@@ -45,6 +58,12 @@ Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar.
 
 ## Session
 
+- `POST /sessions` — inicia uma sessão para um objetivo ativo do estudante;
+- `GET /sessions/current` — retorna a sessão ativa;
+- `POST /sessions/:id/checkpoint` — salva um estado JSON versionado;
+- `POST /sessions/:id/attempts/:activityId` — grava uma tentativa e atualiza o estado do conceito;
+- `POST /sessions/:id/transition` — persiste uma transição válida;
+
 `POST /sessions/transition`
 
 ```json
@@ -52,6 +71,12 @@ Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar.
 ```
 
 Estados: `ACTIVE`, `PAUSED`, `COMPLETED`, `ABANDONED` e `ARCHIVED`.
+
+## Decisões pedagógicas
+
+`POST /study/decisions` calcula e persiste uma decisão explicável para uma
+sessão autenticada. O payload combina `sessionId` com os mesmos sinais de
+`/study/next-activity`; a resposta inclui a decisão e seu identificador.
 
 ## IA e tutor
 

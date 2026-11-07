@@ -44,11 +44,11 @@ e o contrato de dados.
 ## Próxima etapa
 
 1. validar o blueprint com fontes oficiais versionadas;
-2. introduzir Identity/Access e Student como módulos internos;
-3. implementar repositories e contexto transacional de RLS;
-4. persistir sessões, checkpoints e decisões;
-5. expandir decisões pedagógicas com testes de regra;
-6. substituir o scaffold visual do Vue pelos fluxos reais.
+2. conectar o frontend ao contexto real de autenticação e ao perfil persistido;
+3. criar a jornada operacional de objetivos, atividades e sessões no frontend;
+4. validar os repositories contra PostgreSQL real e revisar o contexto transacional de RLS;
+5. expandir decisões pedagógicas com dados de atividade e testes de regra;
+6. substituir o scaffold visual restante do Vue pelos fluxos reais.
 
 ## Depois da validação do Core
 

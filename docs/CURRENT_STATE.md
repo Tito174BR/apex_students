@@ -1,6 +1,6 @@
 # Estado atual
 
-Revisado em: 2026-11-06
+Revisado em: 2026-11-07
 
 Este documento descreve somente o que existe no código.
 
@@ -27,20 +27,25 @@ Este documento descreve somente o que existe no código.
 - verificação de hCaptcha (`POST /auth/captcha/verify`) e de login com Google via ID token (`POST /auth/google`) no backend — ambos opcionais por variável de ambiente: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets correspondentes somem no frontend.
 - Radar do Futuro com comparação determinística de retenção em três cenários, disponível em `/radar-do-futuro` e sem persistência de dados.
 - Apex Lens em primeira versão: extensão de navegador com side panel, manifest e contrato educacional em `backend/src/core/study/lens-request.ts`; a integração atual envia conteúdo para o Radar, sem persistência própria.
+- autenticação de backend com cadastro, login, Google, sessão HttpOnly e logout persistidos;
+- perfil inicial do estudante persistido em `identity.student_profiles.preferences` por `PUT /api/v1/auth/profile`;
+- sessões de estudo persistidas com início, consulta da sessão ativa, transições e checkpoints;
+- tentativas de atividades persistidas com atualização determinística de `student_concept_state`;
+- decisões pedagógicas explicáveis persistidas em `cognition.decisions`;
+- cobertura unitária e e2e para os novos contratos de autenticação e estudo.
 
 ## Parcial
 
 - o blueprint ENEM 2026 usa categorias iniciais, mas a fonte oficial ainda está marcada como pendente;
-- o motor de estudo contém uma política pequena e determinística; o schema está pronto, mas repositories ainda não foram conectados aos endpoints;
-- sessões validam transições, mas ainda não são salvas nem possuem checkpoint;
+- o motor de estudo contém uma política pequena e determinística; a persistência está conectada, mas ainda depende de atividades e objetivos catalogados para uma jornada completa;
 - os tipos do frontend são manuais e deverão evoluir para schema gerado quando o contrato crescer;
-- autenticação: login/cadastro e login com Google são mock no frontend (localStorage, sem senha real verificada contra backend) e o hCaptcha/Google OAuth do backend apenas verificam o token — não existe ainda sessão, RBAC nem persistência de usuário no Postgres.
+- autenticação: o frontend ainda usa localStorage e não chama os endpoints reais de sessão; o backend já persiste usuários, perfis e sessões, mas RBAC completo ainda não foi implementado.
 - as curvas do Radar do Futuro usam uma política pedagógica inicial e ainda não foram calibradas com dados longitudinais reais.
 - o Apex Lens é experimental: ainda não possui publicação/distribuição da extensão, autenticação própria, persistência, governança de conteúdo ou contrato versionado com fontes externas.
 
 ## Não implementado
 
-- Student Profile persistido (o onboarding hoje descarta as respostas ao finalizar, exceto nome/e-mail da conta mock);
+- integração do wizard de onboarding do frontend com `PUT /api/v1/auth/profile`;
 - Redis, filas e worker;
 - ingestão e governança de conteúdo;
 - RAG e governança operacional de prompts;
