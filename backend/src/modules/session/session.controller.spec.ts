@@ -6,11 +6,16 @@ import { SessionRepository } from './session.repository.js';
 describe('SessionController', () => {
   const start = vi.fn().mockResolvedValue({ id: 'session-1' });
   const checkpoint = vi.fn().mockResolvedValue({ sequence: 1 });
+  const recordAttempt = vi.fn().mockResolvedValue({
+    id: 'attempt-1',
+    conceptState: { conceptId: 'concept-1', evidenceCount: 1 },
+  });
   const sessions = {
     available: true,
     start,
     findActive: vi.fn().mockResolvedValue(null),
     checkpoint,
+    recordAttempt,
     transition: vi.fn().mockResolvedValue({ status: 'PAUSED' }),
   } as unknown as SessionRepository;
   const auth = {
@@ -36,5 +41,20 @@ describe('SessionController', () => {
     expect(checkpoint).toHaveBeenCalledWith('student-1', 'session-1', {
       step: 2,
     });
+  });
+
+  it('records an attempt and updates the concept state', async () => {
+    await controller.attempt(
+      'session-1',
+      'activity-1',
+      { answer: { option: 'A' }, correct: true, score: 1 },
+      request,
+    );
+    expect(recordAttempt).toHaveBeenCalledWith(
+      'student-1',
+      'session-1',
+      'activity-1',
+      { answer: { option: 'A' }, correct: true, score: 1 },
+    );
   });
 });

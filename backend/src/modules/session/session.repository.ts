@@ -21,6 +21,28 @@ export interface SessionCheckpoint {
   createdAt: string;
 }
 
+export interface AttemptInput {
+  answer: Record<string, unknown>;
+  correct?: boolean;
+  score: number;
+  latencyMs?: number;
+  hintCount?: number;
+}
+
+export interface ConceptState {
+  conceptId: string;
+  mastery: number;
+  retention: number;
+  confidence: number;
+  evidenceCount: number;
+  nextReviewAt: string;
+}
+
+export interface AttemptResult {
+  id: string;
+  conceptState: ConceptState;
+}
+
 export class SessionRepository {
   constructor(private readonly pool: Pool | null) {}
 
@@ -128,6 +150,74 @@ export class SessionRepository {
     });
   }
 
+  async recordAttempt(
+    studentId: string,
+    sessionId: string,
+    activityId: string,
+    input: AttemptInput,
+  ): Promise<AttemptResult> {
+    return this.withServiceContext(async (client) => {
+      const activity = await client.query<{ concept_id: string | null }>(
+        `SELECT a.concept_id
+         FROM learning.activities a
+         JOIN learning.study_sessions s ON s.id = a.session_id
+         WHERE a.id = $1 AND a.session_id = $2 AND s.student_id = $3
+           AND s.status IN ('ACTIVE', 'PAUSED')`,
+        [activityId, sessionId, studentId],
+      );
+      const conceptId = activity.rows[0]?.concept_id;
+      if (!conceptId) throw new Error('activity or concept not found');
+
+      const attempt = await client.query<{ id: string }>(
+        `INSERT INTO learning.attempts
+          (activity_id, student_id, answer, correct, score, latency_ms, hint_count)
+         VALUES ($1, $2, $3::jsonb, $4, $5, $6, $7)
+         RETURNING id`,
+        [
+          activityId,
+          studentId,
+          JSON.stringify(input.answer),
+          input.correct ?? null,
+          input.score,
+          input.latencyMs ?? null,
+          input.hintCount ?? 0,
+        ],
+      );
+      const state = await client.query<ConceptStateRow>(
+        `INSERT INTO cognition.student_concept_state
+          (student_id, concept_id, mastery, retention, confidence,
+           evidence_count, last_evidence_at, next_review_at)
+         VALUES ($1, $2, $3, $3, 0.5, 1, now(),
+                 now() + CASE WHEN $3 >= 0.8
+                              THEN interval '7 days' ELSE interval '1 day' END)
+         ON CONFLICT (student_id, concept_id) DO UPDATE SET
+           mastery = greatest(0, least(1,
+             cognition.student_concept_state.mastery * 0.8 + EXCLUDED.mastery * 0.2)),
+           retention = greatest(0, least(1,
+             cognition.student_concept_state.retention * 0.7 + EXCLUDED.retention * 0.3)),
+           confidence = greatest(0, least(1,
+             cognition.student_concept_state.confidence + 0.05)),
+           evidence_count = cognition.student_concept_state.evidence_count + 1,
+           last_evidence_at = now(),
+           next_review_at = EXCLUDED.next_review_at,
+           updated_at = now()
+         RETURNING concept_id, mastery, retention, confidence,
+                   evidence_count, next_review_at`,
+        [studentId, conceptId, input.score],
+      );
+      await client.query(
+        `UPDATE learning.study_sessions
+         SET last_activity_at = now(), version = version + 1, updated_at = now()
+         WHERE id = $1`,
+        [sessionId],
+      );
+      return {
+        id: attempt.rows[0].id,
+        conceptState: toConceptState(state.rows[0]),
+      };
+    });
+  }
+
   private async withServiceContext<T>(
     operation: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
@@ -167,6 +257,15 @@ interface CheckpointRow {
   created_at: string;
 }
 
+interface ConceptStateRow {
+  concept_id: string;
+  mastery: number;
+  retention: number;
+  confidence: number;
+  evidence_count: number;
+  next_review_at: string;
+}
+
 function toSession(row: SessionRow): StudySession {
   return {
     id: row.id,
@@ -185,5 +284,16 @@ function toCheckpoint(row: CheckpointRow): SessionCheckpoint {
     sequence: row.sequence,
     state: row.state,
     createdAt: row.created_at,
+  };
+}
+
+function toConceptState(row: ConceptStateRow): ConceptState {
+  return {
+    conceptId: row.concept_id,
+    mastery: Number(row.mastery),
+    retention: Number(row.retention),
+    confidence: Number(row.confidence),
+    evidenceCount: Number(row.evidence_count),
+    nextReviewAt: row.next_review_at,
   };
 }

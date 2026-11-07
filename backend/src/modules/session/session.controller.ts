@@ -19,6 +19,7 @@ import {
   type SessionStatus,
 } from '../../core/session/session-state.js';
 import { SessionRepository } from './session.repository.js';
+import type { AttemptInput } from './session.repository.js';
 
 interface TransitionRequest {
   from?: SessionStatus;
@@ -31,6 +32,14 @@ interface StartRequest {
 
 interface CheckpointRequest {
   state?: unknown;
+}
+
+interface AttemptRequest {
+  answer?: unknown;
+  correct?: unknown;
+  score?: unknown;
+  latencyMs?: unknown;
+  hintCount?: unknown;
 }
 
 @Controller('sessions')
@@ -75,6 +84,23 @@ export class SessionController {
       await this.studentId(request),
       this.requireId(sessionId, 'id'),
       body.state,
+    );
+  }
+
+  @Post(':id/attempts/:activityId')
+  @HttpCode(201)
+  async attempt(
+    @Param('id') sessionId: string,
+    @Param('activityId') activityId: string,
+    @Body() body: AttemptRequest,
+    @Req() request: Request,
+  ) {
+    const input = parseAttempt(body);
+    return this.sessions.recordAttempt(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
+      this.requireId(activityId, 'activityId'),
+      input,
     );
   }
 
@@ -142,4 +168,38 @@ function isUniqueViolation(error: unknown): boolean {
     'code' in error &&
     error.code === '23505'
   );
+}
+
+function parseAttempt(body: AttemptRequest): AttemptInput {
+  if (!isRecord(body.answer))
+    throw new BadRequestException('answer must be an object');
+  if (typeof body.score !== 'number' || body.score < 0 || body.score > 1) {
+    throw new BadRequestException('score must be between 0 and 1');
+  }
+  if (body.correct !== undefined && typeof body.correct !== 'boolean') {
+    throw new BadRequestException('correct must be a boolean');
+  }
+  if (
+    body.latencyMs !== undefined &&
+    (typeof body.latencyMs !== 'number' ||
+      !Number.isInteger(body.latencyMs) ||
+      body.latencyMs < 0)
+  ) {
+    throw new BadRequestException('latencyMs must be a non-negative integer');
+  }
+  if (
+    body.hintCount !== undefined &&
+    (typeof body.hintCount !== 'number' ||
+      !Number.isInteger(body.hintCount) ||
+      body.hintCount < 0)
+  ) {
+    throw new BadRequestException('hintCount must be a non-negative integer');
+  }
+  return {
+    answer: body.answer,
+    correct: body.correct as boolean | undefined,
+    score: body.score,
+    latencyMs: body.latencyMs as number | undefined,
+    hintCount: body.hintCount as number | undefined,
+  };
 }
