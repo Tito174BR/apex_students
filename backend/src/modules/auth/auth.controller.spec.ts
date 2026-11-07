@@ -125,4 +125,31 @@ describe('AuthController', () => {
       );
     });
   });
+
+  describe('updateProfile', () => {
+    it('persists onboarding preferences for the authenticated student', async () => {
+      const updateProfile = vi.fn().mockResolvedValue({
+        displayName: 'Ana',
+        preferences: { primaryGoal: 'enem' },
+      });
+      const authContext = {
+        available: true,
+        findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
+        updateProfile,
+      } as unknown as AuthContextRepository;
+
+      await expect(
+        new AuthController(null, null, authContext).updateProfile(
+          { name: 'Ana', preferences: { primaryGoal: 'enem' } },
+          { headers: { cookie: 'apex_session=token' } } as never,
+        ),
+      ).resolves.toEqual({
+        displayName: 'Ana',
+        preferences: { primaryGoal: 'enem' },
+      });
+      expect(updateProfile).toHaveBeenCalledWith('student-1', 'Ana', {
+        primaryGoal: 'enem',
+      });
+    });
+  });
 });

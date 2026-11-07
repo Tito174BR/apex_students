@@ -9,6 +9,7 @@ import {
   HttpCode,
   Inject,
   Post,
+  Put,
   Req,
   Res,
   ServiceUnavailableException,
@@ -40,6 +41,11 @@ interface PasswordAuthBody {
   email?: unknown;
   password?: unknown;
   name?: unknown;
+}
+
+interface ProfileBody {
+  name?: unknown;
+  preferences?: unknown;
 }
 
 const SESSION_COOKIE = 'apex_session';
@@ -116,6 +122,25 @@ export class AuthController {
     if (!result) throw new BadRequestException('invalid email or password');
     this.setSessionCookie(response, result.token);
     return result.context;
+  }
+
+  @Put('profile')
+  async updateProfile(@Body() body: ProfileBody, @Req() request: Request) {
+    const name = this.requireText(body.name, 'name');
+    if (name.length > 120) throw new BadRequestException('name is too long');
+    if (!isRecord(body.preferences)) {
+      throw new BadRequestException('preferences must be an object');
+    }
+    if (!this.authContext?.available) throw this.databaseUnavailable();
+    const context = await this.authContext.findByToken(
+      readSessionToken(request),
+    );
+    if (!context) throw new BadRequestException('no active session');
+    return this.authContext.updateProfile(
+      context.user.id,
+      name,
+      body.preferences,
+    );
   }
 
   @Post('captcha/verify')
@@ -235,4 +260,8 @@ function readSessionToken(request: Request): string {
 
 function isEmail(email: string): boolean {
   return email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

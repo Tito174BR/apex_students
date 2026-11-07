@@ -17,6 +17,11 @@ export interface AuthContext {
   needsOnboarding: boolean;
 }
 
+export interface StudentProfile {
+  displayName: string;
+  preferences: Record<string, unknown>;
+}
+
 interface VerifiedIdentity {
   subject: string;
   email: string;
@@ -27,6 +32,11 @@ interface VerifiedIdentity {
 interface SessionMetadata {
   ipAddress?: string;
   userAgent?: string;
+}
+
+interface StudentProfileRow {
+  display_name: string;
+  preferences: Record<string, unknown>;
 }
 
 export class AuthContextRepository {
@@ -162,6 +172,31 @@ export class AuthContextRepository {
             needsOnboarding: !row.has_profile,
           }
         : null;
+    });
+  }
+
+  async updateProfile(
+    userId: string,
+    displayName: string,
+    preferences: Record<string, unknown>,
+  ): Promise<StudentProfile> {
+    return this.withServiceContext(async (client) => {
+      const result = await client.query<StudentProfileRow>(
+        `INSERT INTO identity.student_profiles (user_id, display_name, preferences)
+         VALUES ($1, $2, $3::jsonb)
+         ON CONFLICT (user_id) DO UPDATE SET
+           display_name = EXCLUDED.display_name,
+           preferences = EXCLUDED.preferences,
+           updated_at = now()
+         RETURNING display_name, preferences`,
+        [userId, displayName.trim(), JSON.stringify(preferences)],
+      );
+      const profile = result.rows[0];
+      if (!profile) throw new Error('profile was not saved');
+      return {
+        displayName: profile.display_name,
+        preferences: profile.preferences,
+      };
     });
   }
 
