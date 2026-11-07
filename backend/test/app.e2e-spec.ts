@@ -60,6 +60,13 @@ describe('AppController (e2e)', () => {
       });
   });
 
+  it('/api/v1/auth/register requires the database context', () => {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ name: 'Ana', email: 'ana@example.com', password: 'senha-segura' })
+      .expect(503);
+  });
+
   afterEach(async () => {
     await app.close();
   });
