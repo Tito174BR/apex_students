@@ -2,22 +2,100 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ConflictException,
+  Get,
   HttpCode,
+  Inject,
+  Param,
   Post,
+  Req,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import type { Request } from 'express';
+import { AuthContextRepository } from '../auth/auth-context.repository.js';
 import {
   isSessionStatus,
   validateSessionTransition,
   type SessionStatus,
 } from '../../core/session/session-state.js';
+import { SessionRepository } from './session.repository.js';
 
 interface TransitionRequest {
   from?: SessionStatus;
   to?: SessionStatus;
 }
 
+interface StartRequest {
+  objectiveId?: unknown;
+}
+
+interface CheckpointRequest {
+  state?: unknown;
+}
+
 @Controller('sessions')
 export class SessionController {
+  constructor(
+    @Inject(SessionRepository)
+    private readonly sessions: SessionRepository,
+    @Inject(AuthContextRepository)
+    private readonly auth: AuthContextRepository,
+  ) {}
+
+  @Post()
+  @HttpCode(201)
+  async start(@Body() body: StartRequest, @Req() request: Request) {
+    const objectiveId = this.requireId(body.objectiveId, 'objectiveId');
+    const studentId = await this.studentId(request);
+    try {
+      return await this.sessions.start(studentId, objectiveId);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('student already has an active session');
+      }
+      throw error;
+    }
+  }
+
+  @Get('current')
+  async current(@Req() request: Request) {
+    return this.sessions.findActive(await this.studentId(request));
+  }
+
+  @Post(':id/checkpoint')
+  @HttpCode(201)
+  async checkpoint(
+    @Param('id') sessionId: string,
+    @Body() body: CheckpointRequest,
+    @Req() request: Request,
+  ) {
+    if (!isRecord(body.state))
+      throw new BadRequestException('state must be an object');
+    return this.sessions.checkpoint(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
+      body.state,
+    );
+  }
+
+  @Post(':id/transition')
+  async persistTransition(
+    @Param('id') sessionId: string,
+    @Body() body: TransitionRequest,
+    @Req() request: Request,
+  ) {
+    if (!isSessionStatus(body.to)) {
+      throw new BadRequestException('to must be a valid session status');
+    }
+    const result = await this.sessions.transition(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
+      body.to,
+    );
+    if (!result) throw new BadRequestException('session not found');
+    return result;
+  }
+
   @Post('transition')
   @HttpCode(200)
   transition(@Body() body: TransitionRequest) {
@@ -29,4 +107,39 @@ export class SessionController {
 
     return validateSessionTransition(body.from, body.to);
   }
+
+  private async studentId(request: Request): Promise<string> {
+    if (!this.sessions.available || !this.auth.available) {
+      throw new ServiceUnavailableException('database is not configured');
+    }
+    const token =
+      request.headers.cookie
+        ?.split(';')
+        .find((item) => item.trim().startsWith('apex_session='))
+        ?.trim()
+        .slice('apex_session='.length) || '';
+    const context = await this.auth.findByToken(token);
+    if (!context) throw new BadRequestException('no active session');
+    return context.user.id;
+  }
+
+  private requireId(value: unknown, field: string): string {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new BadRequestException(`${field} is required`);
+    }
+    return value.trim();
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === '23505'
+  );
 }
