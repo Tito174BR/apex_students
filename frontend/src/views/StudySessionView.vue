@@ -14,6 +14,8 @@ const attemptActivityId = ref('')
 const attemptAnswer = ref('{"answer":""}')
 const attemptScore = ref(1)
 const attemptError = ref('')
+const conceptId = ref('')
+const generating = ref(false)
 
 onMounted(() => {
   void study.loadCurrent()
@@ -58,6 +60,25 @@ async function recordAttempt(): Promise<void> {
     })
   } catch {
     attemptError.value = 'Confira a atividade, a resposta JSON e a nota.'
+  }
+}
+
+async function generateNextActivity(): Promise<void> {
+  generating.value = true
+  try {
+    const result = await study.generateNextActivity(
+      {
+        mastery: 0.5,
+        retention: 0.5,
+        prerequisiteMastery: 0.8,
+        misconceptionCount: 0,
+        reviewDue: false,
+      },
+      conceptId.value || undefined,
+    )
+    if (result) attemptActivityId.value = result.activity.id
+  } finally {
+    generating.value = false
   }
 }
 </script>
@@ -109,6 +130,13 @@ async function recordAttempt(): Promise<void> {
         <p v-if="study.activities.length" class="activity-count">
           {{ study.activities.length }} atividade(s) disponível(is) nesta sessão.
         </p>
+        <div class="activity-panel">
+          <h2>Próxima atividade</h2>
+          <input v-model="conceptId" placeholder="UUID do conceito (opcional)" />
+          <button type="button" :disabled="generating" @click="generateNextActivity">
+            Gerar atividade recomendada
+          </button>
+        </div>
         <div class="activity-panel">
           <h2>Adicionar atividade</h2>
           <select v-model="activityType" aria-label="Tipo da atividade">

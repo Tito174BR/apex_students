@@ -1,5 +1,10 @@
 import type { Pool, PoolClient } from 'pg';
 import {
+  decideNextActivity,
+  type StudyDecision,
+  type StudySignals,
+} from '../../core/study/study-decision.js';
+import {
   validateSessionTransition,
   type SessionStatus,
 } from '../../core/session/session-state.js';
@@ -40,6 +45,11 @@ export interface ActivityInput {
   reason: string;
   confidence?: number | null;
   payload?: Record<string, unknown>;
+}
+
+export interface GeneratedActivity {
+  activity: StudyActivity;
+  decision: StudyDecision;
 }
 
 export interface SessionCheckpoint {
@@ -181,6 +191,65 @@ export class SessionRepository {
         [sessionId],
       );
       return toActivity(result.rows[0]);
+    });
+  }
+
+  async generateNextActivity(
+    studentId: string,
+    sessionId: string,
+    signals: StudySignals,
+    conceptId?: string | null,
+  ): Promise<GeneratedActivity> {
+    const decision = decideNextActivity(signals);
+    return this.withServiceContext(async (client) => {
+      const session = await client.query<{ id: string }>(
+        `SELECT id FROM learning.study_sessions
+         WHERE id = $1 AND student_id = $2 AND status IN ('ACTIVE', 'PAUSED')
+         FOR UPDATE`,
+        [sessionId, studentId],
+      );
+      if (!session.rows[0]) throw new Error('session not found');
+
+      const activity = await client.query<StudyActivityRow>(
+        `INSERT INTO learning.activities
+          (session_id, concept_id, type, sequence, policy, reason, confidence)
+         SELECT $1, $2, $3::learning.activity_type,
+                COALESCE(MAX(sequence), 0) + 1, $4, $5, $6
+         FROM learning.activities
+         WHERE session_id = $1
+         RETURNING id, concept_id, type, sequence, policy, reason,
+                   confidence, payload, completed_at`,
+        [
+          sessionId,
+          conceptId || null,
+          decision.activity,
+          decision.policy,
+          decision.reason,
+          decision.confidence,
+        ],
+      );
+      await client.query(
+        `INSERT INTO cognition.decisions
+          (student_id, session_id, decision_type, decision, reason, policy,
+           confidence, evidence)
+         VALUES ($1, $2, 'NEXT_ACTIVITY', $3::jsonb, $4, $5, $6, $7::jsonb)`,
+        [
+          studentId,
+          sessionId,
+          JSON.stringify(decision),
+          decision.reason,
+          decision.policy,
+          decision.confidence,
+          JSON.stringify([signals]),
+        ],
+      );
+      await client.query(
+        `UPDATE learning.study_sessions
+         SET last_activity_at = now(), version = version + 1, updated_at = now()
+         WHERE id = $1`,
+        [sessionId],
+      );
+      return { activity: toActivity(activity.rows[0]), decision };
     });
   }
 

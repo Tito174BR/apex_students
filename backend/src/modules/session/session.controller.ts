@@ -20,6 +20,7 @@ import {
 } from '../../core/session/session-state.js';
 import { SessionRepository } from './session.repository.js';
 import type { ActivityInput } from './session.repository.js';
+import type { StudySignals } from '../../core/study/study-decision.js';
 import type { AttemptInput } from './session.repository.js';
 
 interface TransitionRequest {
@@ -50,6 +51,10 @@ interface ActivityRequest {
   reason?: unknown;
   confidence?: unknown;
   payload?: unknown;
+}
+
+interface NextActivityRequest extends Partial<StudySignals> {
+  conceptId?: unknown;
 }
 
 @Controller('sessions')
@@ -122,6 +127,32 @@ export class SessionController {
       await this.studentId(request),
       this.requireId(sessionId, 'id'),
       input,
+    );
+  }
+
+  @Post(':id/next-activity')
+  @HttpCode(201)
+  async nextActivity(
+    @Param('id') sessionId: string,
+    @Body() body: NextActivityRequest,
+    @Req() request: Request,
+  ) {
+    if (!hasStudySignals(body)) {
+      throw new BadRequestException('invalid study signals');
+    }
+    const conceptId = (body as NextActivityRequest).conceptId;
+    const signals: StudySignals = {
+      mastery: body.mastery,
+      retention: body.retention,
+      prerequisiteMastery: body.prerequisiteMastery,
+      misconceptionCount: body.misconceptionCount,
+      reviewDue: body.reviewDue,
+    };
+    return this.sessions.generateNextActivity(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
+      signals,
+      typeof conceptId === 'string' ? conceptId : null,
     );
   }
 
@@ -280,4 +311,16 @@ function parseActivity(body: ActivityRequest): ActivityInput {
     confidence: body.confidence as number | undefined,
     payload: body.payload as Record<string, unknown> | undefined,
   };
+}
+
+function hasStudySignals(value: Partial<StudySignals>): value is StudySignals {
+  return (
+    typeof value.mastery === 'number' &&
+    typeof value.retention === 'number' &&
+    typeof value.prerequisiteMastery === 'number' &&
+    typeof value.misconceptionCount === 'number' &&
+    Number.isInteger(value.misconceptionCount) &&
+    value.misconceptionCount >= 0 &&
+    typeof value.reviewDue === 'boolean'
+  );
 }

@@ -51,6 +51,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     }),
+  generateNextActivity: (sessionId: string, signals: StudySignals, conceptId?: string) =>
+    request<{ activity: SessionActivity; decision: StudyDecision }>(
+      `/sessions/${sessionId}/next-activity`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ ...signals, conceptId }),
+      },
+    ),
   saveSessionCheckpoint: (sessionId: string, state: Record<string, unknown>) =>
     request<SessionCheckpoint>(`/sessions/${sessionId}/checkpoint`, {
       method: 'POST',

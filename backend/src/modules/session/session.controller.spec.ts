@@ -11,6 +11,10 @@ describe('SessionController', () => {
     conceptState: { conceptId: 'concept-1', evidenceCount: 1 },
   });
   const createActivity = vi.fn().mockResolvedValue({ id: 'activity-1' });
+  const generateNextActivity = vi.fn().mockResolvedValue({
+    activity: { id: 'activity-2' },
+    decision: { activity: 'PRACTICE' },
+  });
   const sessions = {
     available: true,
     start,
@@ -18,6 +22,7 @@ describe('SessionController', () => {
     checkpoint,
     recordAttempt,
     createActivity,
+    generateNextActivity,
     transition: vi.fn().mockResolvedValue({ status: 'PAUSED' }),
   } as unknown as SessionRepository;
   const auth = {
@@ -78,5 +83,32 @@ describe('SessionController', () => {
       conceptId: null,
       payload: undefined,
     });
+  });
+
+  it('generates the next activity from study signals', async () => {
+    await controller.nextActivity(
+      'session-1',
+      {
+        mastery: 0.5,
+        retention: 0.5,
+        prerequisiteMastery: 0.8,
+        misconceptionCount: 0,
+        reviewDue: false,
+        conceptId: 'concept-1',
+      },
+      request,
+    );
+    expect(generateNextActivity).toHaveBeenCalledWith(
+      'student-1',
+      'session-1',
+      {
+        mastery: 0.5,
+        retention: 0.5,
+        prerequisiteMastery: 0.8,
+        misconceptionCount: 0,
+        reviewDue: false,
+      },
+      'concept-1',
+    );
   });
 });

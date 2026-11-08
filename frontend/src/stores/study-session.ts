@@ -7,6 +7,7 @@ import type {
   StudyAttempt,
   StudyObjective,
   StudySession,
+  StudySignals,
 } from '@/types/api'
 
 export const useStudySessionStore = defineStore('study-session', {
@@ -68,6 +69,13 @@ export const useStudySessionStore = defineStore('study-session', {
       const activity = await api.createSessionActivity(this.current.id, input)
       this.activities.push(activity)
       return activity
+    },
+
+    async generateNextActivity(signals: StudySignals, conceptId?: string) {
+      if (!this.current) return null
+      const result = await api.generateNextActivity(this.current.id, signals, conceptId)
+      this.activities.push(result.activity)
+      return result
     },
 
     async checkpoint(state: Record<string, unknown>): Promise<SessionCheckpoint | null> {
