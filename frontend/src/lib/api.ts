@@ -10,6 +10,10 @@ import type {
   TutorChatRequest,
   TutorChatResponse,
   AuthContext,
+  SessionCheckpoint,
+  SessionStatus,
+  StudyAttempt,
+  StudySession,
 } from '@/types/api'
 
 const API_BASE_URL = '/api/v1'
@@ -20,6 +24,42 @@ export const api = {
     request<StudyDecision>('/study/next-activity', {
       method: 'POST',
       body: JSON.stringify(signals),
+    }),
+  startStudySession: (objectiveId: string) =>
+    request<StudySession>('/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ objectiveId }),
+    }),
+  getCurrentStudySession: () => request<StudySession | null>('/sessions/current'),
+  saveSessionCheckpoint: (sessionId: string, state: Record<string, unknown>) =>
+    request<SessionCheckpoint>(`/sessions/${sessionId}/checkpoint`, {
+      method: 'POST',
+      body: JSON.stringify({ state }),
+    }),
+  recordStudyAttempt: (
+    sessionId: string,
+    activityId: string,
+    input: {
+      answer: Record<string, unknown>
+      correct?: boolean
+      score: number
+      latencyMs?: number
+      hintCount?: number
+    },
+  ) =>
+    request<StudyAttempt>(`/sessions/${sessionId}/attempts/${activityId}`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  transitionStudySession: (sessionId: string, to: SessionStatus) =>
+    request<StudySession>(`/sessions/${sessionId}/transition`, {
+      method: 'POST',
+      body: JSON.stringify({ to }),
+    }),
+  recordStudyDecision: (sessionId: string, signals: StudySignals) =>
+    request<{ id: string; decision: StudyDecision }>('/study/decisions', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId, ...signals }),
     }),
   getRetentionForecast: (input: RetentionForecastInput) =>
     request<RetentionForecast>('/study/retention-forecast', {

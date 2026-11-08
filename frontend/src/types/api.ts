@@ -28,6 +28,39 @@ export interface StudyDecision {
   confidence: number
 }
 
+export type SessionStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'ABANDONED' | 'ARCHIVED'
+
+export interface StudySession {
+  id: string
+  objectiveId: string
+  status: SessionStatus
+  startedAt: string
+  endedAt: string | null
+  lastActivityAt: string
+  version: number
+}
+
+export interface SessionCheckpoint {
+  id: string
+  sequence: number
+  state: Record<string, unknown>
+  createdAt: string
+}
+
+export interface ConceptState {
+  conceptId: string
+  mastery: number
+  retention: number
+  confidence: number
+  evidenceCount: number
+  nextReviewAt: string
+}
+
+export interface StudyAttempt {
+  id: string
+  conceptState: ConceptState
+}
+
 export type RetentionScenario = 'NO_ACTION' | 'QUICK_REVIEW' | 'PRACTICE'
 
 export interface RetentionForecastInput {

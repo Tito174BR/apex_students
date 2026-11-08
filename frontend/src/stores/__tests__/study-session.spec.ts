@@ -1,0 +1,36 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useStudySessionStore } from '../study-session'
+
+const apiMock = vi.hoisted(() => ({
+  getCurrentStudySession: vi.fn<() => Promise<unknown>>(),
+  startStudySession: vi.fn<(objectiveId: string) => Promise<unknown>>(),
+  saveSessionCheckpoint:
+    vi.fn<(sessionId: string, state: Record<string, unknown>) => Promise<unknown>>(),
+}))
+
+vi.mock('@/lib/api', () => ({ api: apiMock }))
+
+describe('useStudySessionStore', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    apiMock.startStudySession.mockResolvedValue({ id: 'session-1', status: 'ACTIVE' })
+  })
+
+  it('starts and keeps the persisted session', async () => {
+    const store = useStudySessionStore()
+
+    await expect(store.start('objective-1')).resolves.toMatchObject({
+      id: 'session-1',
+    })
+    expect(store.current?.id).toBe('session-1')
+    expect(apiMock.startStudySession).toHaveBeenCalledWith('objective-1')
+  })
+
+  it('does not checkpoint without an active session', async () => {
+    const store = useStudySessionStore()
+
+    await expect(store.checkpoint({ step: 1 })).resolves.toBeNull()
+    expect(apiMock.saveSessionCheckpoint).not.toHaveBeenCalled()
+  })
+})
