@@ -1,10 +1,19 @@
 import { defineStore } from 'pinia'
 import { api } from '@/lib/api'
-import type { SessionCheckpoint, SessionStatus, StudyAttempt, StudySession } from '@/types/api'
+import type {
+  SessionCheckpoint,
+  SessionStatus,
+  SessionActivity,
+  StudyAttempt,
+  StudyObjective,
+  StudySession,
+} from '@/types/api'
 
 export const useStudySessionStore = defineStore('study-session', {
   state: () => ({
     current: null as StudySession | null,
+    objectives: [] as StudyObjective[],
+    activities: [] as SessionActivity[],
     loading: false,
     error: '',
   }),
@@ -23,11 +32,22 @@ export const useStudySessionStore = defineStore('study-session', {
       }
     },
 
+    async loadObjectives(): Promise<StudyObjective[]> {
+      try {
+        this.objectives = await api.getStudyObjectives()
+        return this.objectives
+      } catch {
+        this.error = 'Não foi possível carregar seus objetivos.'
+        return []
+      }
+    },
+
     async start(objectiveId: string): Promise<StudySession | null> {
       this.loading = true
       this.error = ''
       try {
         this.current = await api.startStudySession(objectiveId)
+        this.activities = await api.getSessionActivities(this.current.id)
         return this.current
       } catch {
         this.error = 'Não foi possível iniciar a sessão de estudo.'
@@ -35,6 +55,12 @@ export const useStudySessionStore = defineStore('study-session', {
       } finally {
         this.loading = false
       }
+    },
+
+    async loadActivities(): Promise<SessionActivity[]> {
+      if (!this.current) return []
+      this.activities = await api.getSessionActivities(this.current.id)
+      return this.activities
     },
 
     async checkpoint(state: Record<string, unknown>): Promise<SessionCheckpoint | null> {

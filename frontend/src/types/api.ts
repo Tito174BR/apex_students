@@ -40,6 +40,25 @@ export interface StudySession {
   version: number
 }
 
+export interface StudyObjective {
+  id: string
+  name: string
+  targetDate: string | null
+  priority: number
+}
+
+export interface SessionActivity {
+  id: string
+  conceptId: string | null
+  type: string
+  sequence: number
+  policy: string
+  reason: string
+  confidence: number | null
+  payload: Record<string, unknown>
+  completedAt: string | null
+}
+
 export interface SessionCheckpoint {
   id: string
   sequence: number

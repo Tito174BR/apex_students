@@ -14,6 +14,25 @@ export interface StudySession {
   version: number;
 }
 
+export interface StudyObjective {
+  id: string;
+  name: string;
+  targetDate: string | null;
+  priority: number;
+}
+
+export interface StudyActivity {
+  id: string;
+  conceptId: string | null;
+  type: string;
+  sequence: number;
+  policy: string;
+  reason: string;
+  confidence: number | null;
+  payload: Record<string, unknown>;
+  completedAt: string | null;
+}
+
 export interface SessionCheckpoint {
   id: string;
   sequence: number;
@@ -78,6 +97,38 @@ export class SessionRepository {
         [studentId],
       );
       return result.rows[0] ? toSession(result.rows[0]) : null;
+    });
+  }
+
+  async listObjectives(studentId: string): Promise<StudyObjective[]> {
+    return this.withServiceContext(async (client) => {
+      const result = await client.query<StudyObjectiveRow>(
+        `SELECT so.id, o.name, so.target_date, so.priority
+         FROM learning.student_objectives so
+         JOIN learning.objectives o ON o.id = so.objective_id
+         WHERE so.student_id = $1 AND so.active
+         ORDER BY so.priority DESC, o.name`,
+        [studentId],
+      );
+      return result.rows.map(toObjective);
+    });
+  }
+
+  async listActivities(
+    studentId: string,
+    sessionId: string,
+  ): Promise<StudyActivity[]> {
+    return this.withServiceContext(async (client) => {
+      const result = await client.query<StudyActivityRow>(
+        `SELECT a.id, a.concept_id, a.type, a.sequence, a.policy, a.reason,
+                a.confidence, a.payload, a.completed_at
+         FROM learning.activities a
+         JOIN learning.study_sessions s ON s.id = a.session_id
+         WHERE a.session_id = $1 AND s.student_id = $2
+         ORDER BY a.sequence`,
+        [sessionId, studentId],
+      );
+      return result.rows.map(toActivity);
     });
   }
 
@@ -250,6 +301,25 @@ interface SessionRow {
   version: number;
 }
 
+interface StudyObjectiveRow {
+  id: string;
+  name: string;
+  target_date: string | null;
+  priority: number;
+}
+
+interface StudyActivityRow {
+  id: string;
+  concept_id: string | null;
+  type: string;
+  sequence: number;
+  policy: string;
+  reason: string;
+  confidence: number | null;
+  payload: Record<string, unknown>;
+  completed_at: string | null;
+}
+
 interface CheckpointRow {
   id: string;
   sequence: number;
@@ -275,6 +345,29 @@ function toSession(row: SessionRow): StudySession {
     endedAt: row.ended_at,
     lastActivityAt: row.last_activity_at,
     version: row.version,
+  };
+}
+
+function toObjective(row: StudyObjectiveRow): StudyObjective {
+  return {
+    id: row.id,
+    name: row.name,
+    targetDate: row.target_date,
+    priority: row.priority,
+  };
+}
+
+function toActivity(row: StudyActivityRow): StudyActivity {
+  return {
+    id: row.id,
+    conceptId: row.concept_id,
+    type: row.type,
+    sequence: row.sequence,
+    policy: row.policy,
+    reason: row.reason,
+    confidence: row.confidence === null ? null : Number(row.confidence),
+    payload: row.payload,
+    completedAt: row.completed_at,
   };
 }
 

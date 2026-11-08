@@ -10,6 +10,7 @@ const checkpointError = ref('')
 
 onMounted(() => {
   void study.loadCurrent()
+  void study.loadObjectives()
 })
 
 async function start(): Promise<void> {
@@ -41,11 +42,18 @@ async function transition(status: SessionStatus): Promise<void> {
       </p>
 
       <form v-if="!study.current" class="session-start" @submit.prevent="start">
-        <label for="objective-id">ID do objetivo</label>
+        <label for="objective-id">Objetivo</label>
+        <select id="objective-id" v-model="objectiveId">
+          <option value="" disabled>Selecione um objetivo</option>
+          <option v-for="objective in study.objectives" :key="objective.id" :value="objective.id">
+            {{ objective.name }}
+          </option>
+        </select>
         <input
+          v-if="!study.objectives.length"
           id="objective-id"
           v-model="objectiveId"
-          placeholder="UUID do objetivo ativo"
+          placeholder="UUID do objetivo ativo (fallback)"
           autocomplete="off"
         />
         <button class="primary-button" type="submit" :disabled="study.loading">
@@ -68,6 +76,9 @@ async function transition(status: SessionStatus): Promise<void> {
             <dd>{{ study.current.objectiveId }}</dd>
           </div>
         </dl>
+        <p v-if="study.activities.length" class="activity-count">
+          {{ study.activities.length }} atividade(s) disponível(is) nesta sessão.
+        </p>
         <label for="checkpoint-state">Estado salvo</label>
         <textarea id="checkpoint-state" v-model="checkpointText" rows="5" />
         <p v-if="checkpointError" class="error">{{ checkpointError }}</p>
@@ -116,12 +127,16 @@ async function transition(status: SessionStatus): Promise<void> {
   margin-top: 28px;
 }
 input,
-textarea {
+textarea,
+select {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--line-color, #d9d9d9);
   border-radius: 10px;
   font: inherit;
+}
+.activity-count {
+  color: var(--muted-color, #667085);
 }
 dl {
   display: grid;

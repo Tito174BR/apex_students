@@ -71,6 +71,11 @@ export class SessionController {
     return this.sessions.findActive(await this.studentId(request));
   }
 
+  @Get('objectives')
+  async objectives(@Req() request: Request) {
+    return this.sessions.listObjectives(await this.studentId(request));
+  }
+
   @Post(':id/checkpoint')
   @HttpCode(201)
   async checkpoint(
@@ -84,6 +89,14 @@ export class SessionController {
       await this.studentId(request),
       this.requireId(sessionId, 'id'),
       body.state,
+    );
+  }
+
+  @Get(':id/activities')
+  async activities(@Param('id') sessionId: string, @Req() request: Request) {
+    return this.sessions.listActivities(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
     );
   }
 

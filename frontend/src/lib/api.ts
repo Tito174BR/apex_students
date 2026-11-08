@@ -13,6 +13,8 @@ import type {
   SessionCheckpoint,
   SessionStatus,
   StudyAttempt,
+  SessionActivity,
+  StudyObjective,
   StudySession,
 } from '@/types/api'
 
@@ -31,6 +33,9 @@ export const api = {
       body: JSON.stringify({ objectiveId }),
     }),
   getCurrentStudySession: () => request<StudySession | null>('/sessions/current'),
+  getStudyObjectives: () => request<StudyObjective[]>('/sessions/objectives'),
+  getSessionActivities: (sessionId: string) =>
+    request<SessionActivity[]>(`/sessions/${sessionId}/activities`),
   saveSessionCheckpoint: (sessionId: string, state: Record<string, unknown>) =>
     request<SessionCheckpoint>(`/sessions/${sessionId}/checkpoint`, {
       method: 'POST',
