@@ -50,11 +50,12 @@ async function handleGoogleCredential(credential: string): Promise<void> {
   isGoogleSubmitting.value = true
   try {
     const profile = await api.loginWithGoogle(credential)
-    const outcome = auth.loginWithGoogleProfile({ email: profile.email, name: profile.name })
-    if (outcome === 'needs-onboarding') {
-      onboarding.applyGooglePrefill({ email: profile.email, name: profile.name })
+    if (profile.needsOnboarding) {
+      onboarding.applyGooglePrefill(profile.user)
       auth.close()
       router.push('/comecar')
+    } else {
+      auth.setAuthenticatedUser(profile.user)
     }
   } catch {
     googleError.value = 'Não foi possível entrar com o Google agora. Tente novamente.'

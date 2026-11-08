@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { api } from '@/lib/api'
 
 export interface AuthUser {
   name: string
@@ -24,12 +25,6 @@ interface GoogleProfile {
 
 const STORAGE_KEY = 'apex-student-user'
 const REGISTERED_EMAILS_KEY = 'apex-student-registered-emails'
-const MOCK_LATENCY_MS = 600
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
@@ -49,6 +44,13 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => state.user !== null,
   },
   actions: {
+    setAuthenticatedUser(user: AuthUser): void {
+      this.user = user
+      this.persistUser()
+      this.addRegisteredEmail(user.email)
+      this.close()
+    },
+
     openLogin(): void {
       this.isModalOpen = true
     },
@@ -57,9 +59,6 @@ export const useAuthStore = defineStore('auth', {
       this.loginError = ''
     },
 
-    // NOTE: autenticação mock — não chama a API ainda. Quando o backend tiver
-    // um módulo de auth real (ex: POST /api/auth/login), troque o corpo destes
-    // métodos por chamadas fetch/axios reais, mantendo a mesma interface.
     async login(payload: LoginPayload): Promise<boolean> {
       this.loginError = ''
       if (!isValidEmail(payload.email)) {
@@ -72,15 +71,19 @@ export const useAuthStore = defineStore('auth', {
       }
 
       this.isSubmitting = true
-      await delay(MOCK_LATENCY_MS)
-      this.isSubmitting = false
-
-      const name = payload.email.split('@')[0] ?? payload.email
-      this.user = { name, email: payload.email }
-      this.persistUser()
-      this.addRegisteredEmail(payload.email)
-      this.close()
-      return true
+      try {
+        const context = await api.login(payload)
+        this.user = context.user
+        this.persistUser()
+        this.addRegisteredEmail(context.user.email)
+        this.close()
+        return true
+      } catch {
+        this.loginError = 'Não foi possível entrar agora. Tente novamente.'
+        return false
+      } finally {
+        this.isSubmitting = false
+      }
     },
 
     async register(payload: RegisterPayload): Promise<boolean> {
@@ -103,13 +106,22 @@ export const useAuthStore = defineStore('auth', {
       }
 
       this.isSubmitting = true
-      await delay(MOCK_LATENCY_MS)
-      this.isSubmitting = false
-
-      this.user = { name: payload.name, email: payload.email }
-      this.persistUser()
-      this.addRegisteredEmail(payload.email)
-      return true
+      try {
+        const context = await api.register({
+          name: payload.name,
+          email: payload.email,
+          password: payload.password,
+        })
+        this.user = context.user
+        this.persistUser()
+        this.addRegisteredEmail(context.user.email)
+        return true
+      } catch {
+        this.registerError = 'Não foi possível criar sua conta agora. Tente novamente.'
+        return false
+      } finally {
+        this.isSubmitting = false
+      }
     },
 
     // Login com Google (OAuth 2.0 / Google Identity Services): o backend já
@@ -158,6 +170,7 @@ export const useAuthStore = defineStore('auth', {
       } catch {
         // ignora se localStorage não estiver disponível
       }
+      void api.logout().catch(() => undefined)
     },
 
     persistUser(): void {

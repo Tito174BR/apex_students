@@ -5,6 +5,11 @@ export interface SystemContext {
   capabilities: string[]
 }
 
+export interface AuthContext {
+  user: { id: string; email: string; name: string }
+  needsOnboarding: boolean
+}
+
 export interface StudySignals {
   mastery: number
   retention: number

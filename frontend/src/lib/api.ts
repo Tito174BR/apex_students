@@ -9,6 +9,7 @@ import type {
   SystemContext,
   TutorChatRequest,
   TutorChatResponse,
+  AuthContext,
 } from '@/types/api'
 
 const API_BASE_URL = '/api/v1'
@@ -44,15 +45,32 @@ export const api = {
       body: JSON.stringify({ token }),
     }),
   loginWithGoogle: (credential: string) =>
-    request<{ email: string; emailVerified: boolean; name?: string; pictureUrl?: string }>(
-      '/auth/google',
-      { method: 'POST', body: JSON.stringify({ credential }) },
-    ),
+    request<AuthContext & { emailVerified: boolean; pictureUrl?: string }>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    }),
+  login: (payload: { email: string; password: string }) =>
+    request<AuthContext>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  register: (payload: { name: string; email: string; password: string }) =>
+    request<AuthContext>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateProfile: (payload: { name: string; preferences: Record<string, unknown> }) =>
+    request<{ displayName: string; preferences: Record<string, unknown> }>('/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  logout: () => request<void>('/auth/session', { method: 'DELETE' }),
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...init?.headers,

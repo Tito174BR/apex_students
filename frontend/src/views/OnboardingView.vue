@@ -13,6 +13,7 @@ import SearchableSelect from '@/components/widgets/SearchableSelect.vue'
 import SubjectTopicsPicker from '@/components/widgets/SubjectTopicsPicker.vue'
 import HCaptchaWidget from '@/components/widgets/HCaptchaWidget.vue'
 import type { CatalogOption, CourseLevel, SubjectTopics } from '@/types/api'
+import { api } from '@/lib/api'
 
 type StepId =
   | 'name'
@@ -311,8 +312,16 @@ async function advance(): Promise<void> {
       captchaToken.value = ''
       return
     }
-    // TODO: quando houver backend de perfil, enviar onboarding.answers junto
-    // do cadastro (ex: POST /api/v1/profile) em vez de só descartar aqui.
+    try {
+      await api.updateProfile({
+        name: onboarding.answers.name,
+        preferences: onboarding.answers,
+      })
+    } catch {
+      accountError.value =
+        'Sua conta foi criada, mas não salvamos suas preferências. Tente novamente.'
+      return
+    }
     onboarding.finish()
     return
   }

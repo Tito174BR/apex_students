@@ -2,6 +2,19 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuthStore } from '../auth'
 
+type MockAuthContext = {
+  user: { id: string; name: string; email: string }
+  needsOnboarding: boolean
+}
+
+const apiMock = vi.hoisted(() => ({
+  login: vi.fn<(payload: { email: string }) => Promise<MockAuthContext>>(),
+  register: vi.fn<(payload: { name: string; email: string }) => Promise<MockAuthContext>>(),
+  logout: vi.fn<() => Promise<void>>(),
+}))
+
+vi.mock('@/lib/api', () => ({ api: apiMock }))
+
 // Este ambiente (Vitest + Node 24 + jsdom) conflita com o localStorage global
 // do Node, então usamos um stub simples e determinístico só para os testes.
 function createMemoryStorage(): Storage {
@@ -22,6 +35,15 @@ describe('useAuthStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.stubGlobal('localStorage', createMemoryStorage())
+    apiMock.login.mockImplementation(async (payload: { email: string }) => ({
+      user: { id: 'student-1', name: 'Aluno', email: payload.email },
+      needsOnboarding: false,
+    }))
+    apiMock.register.mockImplementation(async (payload: { name: string; email: string }) => ({
+      user: { id: 'student-1', name: payload.name, email: payload.email },
+      needsOnboarding: false,
+    }))
+    apiMock.logout.mockResolvedValue(undefined)
   })
 
   it('rejeita login com e-mail inválido', async () => {
