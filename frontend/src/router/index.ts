@@ -49,6 +49,11 @@ const router = createRouter({
       component: () => import('../views/OnboardingView.vue'),
       meta: { layout: 'minimal' },
     },
+    {
+      path: '/estudar',
+      name: 'study-session',
+      component: () => import('../views/StudySessionView.vue'),
+    },
   ],
 })
 
