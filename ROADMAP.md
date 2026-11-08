@@ -43,10 +43,10 @@ e o contrato de dados.
 
 ## Próxima etapa
 
-1. validar o blueprint com fontes oficiais versionadas;
-2. conectar o frontend ao contexto real de autenticação e ao perfil persistido;
-3. criar a jornada operacional de objetivos, atividades e sessões no frontend;
-4. validar os repositories contra PostgreSQL real e revisar o contexto transacional de RLS;
+1. validar os repositories contra PostgreSQL real e revisar o contexto transacional de RLS;
+2. validar o blueprint com fontes oficiais versionadas;
+3. conectar o frontend ao contexto real de autenticação e ao perfil persistido;
+4. completar a jornada operacional de objetivos, atividades e sessões no frontend;
 5. expandir decisões pedagógicas com dados de atividade e testes de regra;
 6. substituir o scaffold visual restante do Vue pelos fluxos reais.
 

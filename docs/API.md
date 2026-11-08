@@ -60,6 +60,10 @@ Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar.
 
 - `POST /sessions` — inicia uma sessão para um objetivo ativo do estudante;
 - `GET /sessions/current` — retorna a sessão ativa;
+- `GET /sessions/objectives` — lista os objetivos ativos do estudante;
+- `GET /sessions/:id/activities` — lista as atividades da sessão;
+- `POST /sessions/:id/activities` — cria uma atividade manual na sessão;
+- `POST /sessions/:id/next-activity` — calcula, persiste e retorna a próxima atividade a partir dos sinais pedagógicos;
 - `POST /sessions/:id/checkpoint` — salva um estado JSON versionado;
 - `POST /sessions/:id/attempts/:activityId` — grava uma tentativa e atualiza o estado do conceito;
 - `POST /sessions/:id/transition` — persiste uma transição válida;

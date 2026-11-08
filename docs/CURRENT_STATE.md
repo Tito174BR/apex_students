@@ -1,6 +1,6 @@
 # Estado atual
 
-Revisado em: 2026-11-07
+Revisado em: 2026-11-08
 
 Este documento descreve somente o que existe no código.
 
@@ -32,12 +32,13 @@ Este documento descreve somente o que existe no código.
 - sessões de estudo persistidas com início, consulta da sessão ativa, transições e checkpoints;
 - tentativas de atividades persistidas com atualização determinística de `student_concept_state`;
 - decisões pedagógicas explicáveis persistidas em `cognition.decisions`;
+- atividades de sessão criadas manualmente ou geradas pela política pedagógica, com sequência e auditoria da decisão;
 - cobertura unitária e e2e para os novos contratos de autenticação e estudo.
 
 ## Parcial
 
 - o blueprint ENEM 2026 usa categorias iniciais, mas a fonte oficial ainda está marcada como pendente;
-- o motor de estudo contém uma política pequena e determinística; a persistência está conectada, mas ainda depende de atividades e objetivos catalogados para uma jornada completa;
+- o motor de estudo contém uma política pequena e determinística; atividades, tentativas e estado do conceito já estão conectados, mas a jornada ainda depende de objetivos e conceitos catalogados;
 - os tipos do frontend são manuais e deverão evoluir para schema gerado quando o contrato crescer;
 - autenticação: o frontend ainda usa localStorage e não chama os endpoints reais de sessão; o backend já persiste usuários, perfis e sessões, mas RBAC completo ainda não foi implementado.
 - as curvas do Radar do Futuro usam uma política pedagógica inicial e ainda não foram calibradas com dados longitudinais reais.
@@ -45,7 +46,8 @@ Este documento descreve somente o que existe no código.
 
 ## Não implementado
 
-- integração do wizard de onboarding do frontend com `PUT /api/v1/auth/profile`;
+- validação dos repositories contra PostgreSQL real e revisão do contexto transacional de RLS;
+- integração completa do wizard de onboarding do frontend com `PUT /api/v1/auth/profile`;
 - Redis, filas e worker;
 - ingestão e governança de conteúdo;
 - RAG e governança operacional de prompts;
