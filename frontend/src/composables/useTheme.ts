@@ -4,6 +4,8 @@ export type ThemeMode = 'light' | 'dark'
 
 const STORAGE_KEY = 'apex-student-theme'
 
+export const THEME_COLORS: Record<ThemeMode, string> = { light: '#f4f8ff', dark: '#0b1222' }
+
 const mode = ref<ThemeMode>('dark')
 
 function applyTheme(next: ThemeMode): void {
@@ -11,6 +13,8 @@ function applyTheme(next: ThemeMode): void {
   const root = document.documentElement
   root.classList.toggle('dark', next === 'dark')
   root.style.colorScheme = next
+  // Mantém a barra de título do app instalado (Windows/macOS/Linux) com a cor do tema.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[next])
   try {
     localStorage.setItem(STORAGE_KEY, next)
   } catch {

@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/pwa-64x64.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Cor da barra de título/janela no app instalado; useTheme a mantém em sincronia. -->
+    <meta name="theme-color" content="#0b1222" />
+    <meta name="application-name" content="Apex Student" />
+    <meta name="apple-mobile-web-app-title" content="Apex Student" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="msapplication-TileColor" content="#0b1222" />
     <meta
       name="description"
       content="Apex Student: tutor de estudos com IA que aprende com você, planos de estudo adaptativos e acompanhamento de progresso para estudantes."
@@ -21,6 +31,8 @@
         try {
           if (localStorage.getItem('apex-student-theme') !== 'light') {
             document.documentElement.classList.add('dark')
+          } else {
+            document.querySelector('meta[name="theme-color"]').content = '#f4f8ff'
           }
         } catch {
           document.documentElement.classList.add('dark')

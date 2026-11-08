@@ -19,7 +19,8 @@
     "lint:oxlint:fix": "oxlint . --fix",
     "lint:eslint:fix": "eslint . --fix --cache",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "icons": "node scripts/generate-pwa-icons.mjs"
   },
   "dependencies": {
     "bootstrap-icons": "^1.13.1",
