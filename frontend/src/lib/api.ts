@@ -36,6 +36,21 @@ export const api = {
   getStudyObjectives: () => request<StudyObjective[]>('/sessions/objectives'),
   getSessionActivities: (sessionId: string) =>
     request<SessionActivity[]>(`/sessions/${sessionId}/activities`),
+  createSessionActivity: (
+    sessionId: string,
+    input: {
+      conceptId?: string
+      type: string
+      policy: string
+      reason: string
+      confidence?: number
+      payload?: Record<string, unknown>
+    },
+  ) =>
+    request<SessionActivity>(`/sessions/${sessionId}/activities`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
   saveSessionCheckpoint: (sessionId: string, state: Record<string, unknown>) =>
     request<SessionCheckpoint>(`/sessions/${sessionId}/checkpoint`, {
       method: 'POST',

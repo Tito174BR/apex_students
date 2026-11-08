@@ -33,6 +33,15 @@ export interface StudyActivity {
   completedAt: string | null;
 }
 
+export interface ActivityInput {
+  conceptId?: string | null;
+  type: string;
+  policy: string;
+  reason: string;
+  confidence?: number | null;
+  payload?: Record<string, unknown>;
+}
+
 export interface SessionCheckpoint {
   id: string;
   sequence: number;
@@ -129,6 +138,49 @@ export class SessionRepository {
         [sessionId, studentId],
       );
       return result.rows.map(toActivity);
+    });
+  }
+
+  async createActivity(
+    studentId: string,
+    sessionId: string,
+    input: ActivityInput,
+  ): Promise<StudyActivity> {
+    return this.withServiceContext(async (client) => {
+      const session = await client.query<{ id: string }>(
+        `SELECT id FROM learning.study_sessions
+         WHERE id = $1 AND student_id = $2 AND status IN ('ACTIVE', 'PAUSED')
+         FOR UPDATE`,
+        [sessionId, studentId],
+      );
+      if (!session.rows[0]) throw new Error('session not found');
+
+      const result = await client.query<StudyActivityRow>(
+        `INSERT INTO learning.activities
+          (session_id, concept_id, type, sequence, policy, reason, confidence, payload)
+         SELECT $1, $2, $3::learning.activity_type,
+                COALESCE(MAX(sequence), 0) + 1, $4, $5, $6, $7::jsonb
+         FROM learning.activities
+         WHERE session_id = $1
+         RETURNING id, concept_id, type, sequence, policy, reason,
+                   confidence, payload, completed_at`,
+        [
+          sessionId,
+          input.conceptId || null,
+          input.type,
+          input.policy,
+          input.reason,
+          input.confidence ?? null,
+          JSON.stringify(input.payload || {}),
+        ],
+      );
+      await client.query(
+        `UPDATE learning.study_sessions
+         SET last_activity_at = now(), version = version + 1, updated_at = now()
+         WHERE id = $1`,
+        [sessionId],
+      );
+      return toActivity(result.rows[0]);
     });
   }
 

@@ -19,6 +19,7 @@ import {
   type SessionStatus,
 } from '../../core/session/session-state.js';
 import { SessionRepository } from './session.repository.js';
+import type { ActivityInput } from './session.repository.js';
 import type { AttemptInput } from './session.repository.js';
 
 interface TransitionRequest {
@@ -40,6 +41,15 @@ interface AttemptRequest {
   score?: unknown;
   latencyMs?: unknown;
   hintCount?: unknown;
+}
+
+interface ActivityRequest {
+  conceptId?: unknown;
+  type?: unknown;
+  policy?: unknown;
+  reason?: unknown;
+  confidence?: unknown;
+  payload?: unknown;
 }
 
 @Controller('sessions')
@@ -97,6 +107,21 @@ export class SessionController {
     return this.sessions.listActivities(
       await this.studentId(request),
       this.requireId(sessionId, 'id'),
+    );
+  }
+
+  @Post(':id/activities')
+  @HttpCode(201)
+  async createActivity(
+    @Param('id') sessionId: string,
+    @Body() body: ActivityRequest,
+    @Req() request: Request,
+  ) {
+    const input = parseActivity(body);
+    return this.sessions.createActivity(
+      await this.studentId(request),
+      this.requireId(sessionId, 'id'),
+      input,
     );
   }
 
@@ -214,5 +239,45 @@ function parseAttempt(body: AttemptRequest): AttemptInput {
     score: body.score,
     latencyMs: body.latencyMs as number | undefined,
     hintCount: body.hintCount as number | undefined,
+  };
+}
+
+function parseActivity(body: ActivityRequest): ActivityInput {
+  const types = [
+    'LEARN',
+    'PRACTICE',
+    'REVIEW',
+    'REMEDIATE',
+    'PREREQUISITE_REVIEW',
+    'ASSESS',
+    'ADVANCE',
+  ];
+  if (typeof body.type !== 'string' || !types.includes(body.type)) {
+    throw new BadRequestException('type must be a valid activity type');
+  }
+  if (typeof body.policy !== 'string' || !body.policy.trim()) {
+    throw new BadRequestException('policy is required');
+  }
+  if (typeof body.reason !== 'string' || !body.reason.trim()) {
+    throw new BadRequestException('reason is required');
+  }
+  if (
+    body.confidence !== undefined &&
+    (typeof body.confidence !== 'number' ||
+      body.confidence < 0 ||
+      body.confidence > 1)
+  ) {
+    throw new BadRequestException('confidence must be between 0 and 1');
+  }
+  if (body.payload !== undefined && !isRecord(body.payload)) {
+    throw new BadRequestException('payload must be an object');
+  }
+  return {
+    conceptId: typeof body.conceptId === 'string' ? body.conceptId : null,
+    type: body.type,
+    policy: body.policy.trim(),
+    reason: body.reason.trim(),
+    confidence: body.confidence as number | undefined,
+    payload: body.payload as Record<string, unknown> | undefined,
   };
 }

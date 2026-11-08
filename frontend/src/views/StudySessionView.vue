@@ -7,6 +7,13 @@ const study = useStudySessionStore()
 const objectiveId = ref('')
 const checkpointText = ref('{"step":1}')
 const checkpointError = ref('')
+const activityType = ref('PRACTICE')
+const activityReason = ref('Prática orientada')
+const activityConceptId = ref('')
+const attemptActivityId = ref('')
+const attemptAnswer = ref('{"answer":""}')
+const attemptScore = ref(1)
+const attemptError = ref('')
 
 onMounted(() => {
   void study.loadCurrent()
@@ -29,6 +36,29 @@ async function saveCheckpoint(): Promise<void> {
 
 async function transition(status: SessionStatus): Promise<void> {
   await study.transition(status)
+}
+
+async function createActivity(): Promise<void> {
+  const activity = await study.createActivity({
+    type: activityType.value,
+    policy: 'KAIRYA_STUDY_V1',
+    reason: activityReason.value,
+    conceptId: activityConceptId.value || undefined,
+  })
+  if (activity) attemptActivityId.value = activity.id
+}
+
+async function recordAttempt(): Promise<void> {
+  attemptError.value = ''
+  if (!attemptActivityId.value) return
+  try {
+    await study.recordAttempt(attemptActivityId.value, {
+      answer: JSON.parse(attemptAnswer.value) as Record<string, unknown>,
+      score: attemptScore.value,
+    })
+  } catch {
+    attemptError.value = 'Confira a atividade, a resposta JSON e a nota.'
+  }
 }
 </script>
 
@@ -79,6 +109,32 @@ async function transition(status: SessionStatus): Promise<void> {
         <p v-if="study.activities.length" class="activity-count">
           {{ study.activities.length }} atividade(s) disponível(is) nesta sessão.
         </p>
+        <div class="activity-panel">
+          <h2>Adicionar atividade</h2>
+          <select v-model="activityType" aria-label="Tipo da atividade">
+            <option>LEARN</option>
+            <option>PRACTICE</option>
+            <option>REVIEW</option>
+            <option>REMEDIATE</option>
+            <option>ASSESS</option>
+          </select>
+          <input v-model="activityReason" placeholder="Motivo da atividade" />
+          <input v-model="activityConceptId" placeholder="UUID do conceito (opcional)" />
+          <button type="button" @click="createActivity">Criar atividade</button>
+        </div>
+        <div v-if="study.activities.length" class="activity-panel">
+          <h2>Registrar tentativa</h2>
+          <select v-model="attemptActivityId" aria-label="Atividade da tentativa">
+            <option value="">Selecione uma atividade</option>
+            <option v-for="activity in study.activities" :key="activity.id" :value="activity.id">
+              {{ activity.sequence }} · {{ activity.type }}
+            </option>
+          </select>
+          <input v-model.number="attemptScore" type="number" min="0" max="1" step="0.1" />
+          <textarea v-model="attemptAnswer" rows="3" aria-label="Resposta JSON" />
+          <button type="button" @click="recordAttempt">Salvar tentativa</button>
+          <p v-if="attemptError" class="error">{{ attemptError }}</p>
+        </div>
         <label for="checkpoint-state">Estado salvo</label>
         <textarea id="checkpoint-state" v-model="checkpointText" rows="5" />
         <p v-if="checkpointError" class="error">{{ checkpointError }}</p>
@@ -137,6 +193,16 @@ select {
 }
 .activity-count {
   color: var(--muted-color, #667085);
+}
+.activity-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-color, #d9d9d9);
+}
+.activity-panel h2 {
+  font-size: 1.05rem;
+  margin: 0;
 }
 dl {
   display: grid;

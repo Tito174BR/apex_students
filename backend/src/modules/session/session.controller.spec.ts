@@ -10,12 +10,14 @@ describe('SessionController', () => {
     id: 'attempt-1',
     conceptState: { conceptId: 'concept-1', evidenceCount: 1 },
   });
+  const createActivity = vi.fn().mockResolvedValue({ id: 'activity-1' });
   const sessions = {
     available: true,
     start,
     findActive: vi.fn().mockResolvedValue(null),
     checkpoint,
     recordAttempt,
+    createActivity,
     transition: vi.fn().mockResolvedValue({ status: 'PAUSED' }),
   } as unknown as SessionRepository;
   const auth = {
@@ -56,5 +58,25 @@ describe('SessionController', () => {
       'activity-1',
       { answer: { option: 'A' }, correct: true, score: 1 },
     );
+  });
+
+  it('creates a persisted activity for the authenticated session', async () => {
+    await controller.createActivity(
+      'session-1',
+      {
+        type: 'PRACTICE',
+        policy: 'KAIRYA_STUDY_V1',
+        reason: 'Prática orientada',
+      },
+      request,
+    );
+    expect(createActivity).toHaveBeenCalledWith('student-1', 'session-1', {
+      type: 'PRACTICE',
+      policy: 'KAIRYA_STUDY_V1',
+      reason: 'Prática orientada',
+      confidence: undefined,
+      conceptId: null,
+      payload: undefined,
+    });
   });
 });

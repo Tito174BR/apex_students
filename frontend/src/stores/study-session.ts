@@ -63,6 +63,13 @@ export const useStudySessionStore = defineStore('study-session', {
       return this.activities
     },
 
+    async createActivity(input: Parameters<typeof api.createSessionActivity>[1]) {
+      if (!this.current) return null
+      const activity = await api.createSessionActivity(this.current.id, input)
+      this.activities.push(activity)
+      return activity
+    },
+
     async checkpoint(state: Record<string, unknown>): Promise<SessionCheckpoint | null> {
       if (!this.current) return null
       return api.saveSessionCheckpoint(this.current.id, state)
