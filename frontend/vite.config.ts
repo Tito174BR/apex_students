@@ -13,7 +13,7 @@ export default defineConfig({
     VitePWA({
       // O usuário decide quando atualizar: evita trocar a versão no meio de uma sessão de estudo.
       registerType: 'prompt',
-      injectRegister: 'auto',
+      injectRegister: false,
       manifest: {
         id: '/',
         name: 'Apex Student',
