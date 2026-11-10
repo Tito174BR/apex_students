@@ -1,7 +1,19 @@
+# Contexto do build é a raiz do monorepo; só manifests, lockfile e código entram.
 .git
 **/node_modules
 **/dist
+**/dev-dist
 **/coverage
-**/.yarn
-**/.pnp.*
+**/playwright-report
+**/test-results
+**/.eslintcache
+**/*.tsbuildinfo
 **/*.log
+**/.DS_Store
+# Lockfiles de outros gerenciadores não podem confundir o Yarn.
+**/package-lock.json
+# Segredos locais nunca entram na imagem.
+**/.env
+**/.env.*
+!.env.example
+browser-extension
