@@ -3,30 +3,30 @@
 ## Pré-requisitos
 
 - Node.js `^22.18.0` ou `>=24.12.0`;
-- npm compatível com a versão do Node;
+- Yarn 1.22 (`npm i -g yarn` ou `corepack enable`);
 - Docker e Docker Compose, se optar por containers.
 
 ## Preparação
 
 ```bash
-npm install
+yarn install
 cp .env.example .env
 docker compose up -d database
-npm run db:migrate --workspace @app-estudantes/backend
+yarn workspace @app-estudantes/backend db:migrate
 ```
 
-Não execute instalações separadas dentro de `backend/` ou `frontend/`: o monorepo mantém um único `package-lock.json`.
+Não execute instalações separadas dentro de `backend/` ou `frontend/`: o monorepo mantém um único `yarn.lock`.
 
 ## Antes de enviar uma mudança
 
 ```bash
-npm run check
+yarn run check
 ```
 
 Esse comando verifica formatação, lint, testes unitários e build. Testes e2e ficam separados porque podem exigir navegador ou serviços ativos:
 
 ```bash
-npm run test:e2e
+yarn test:e2e
 ```
 
 ## Onde alterar

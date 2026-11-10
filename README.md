@@ -1,6 +1,6 @@
 # app-estudantes
 
-Monorepo da aplicação para estudantes, composto por dois workspaces npm:
+Monorepo da aplicação para estudantes, composto por dois workspaces Yarn (v1, classic):
 
 - **`backend/`** — API em [NestJS](https://nestjs.com/) e TypeScript.
 - **`frontend/`** — frontend em [Vue 3](https://vuejs.org/) + Vite + Pinia + Vue Router.
@@ -15,7 +15,7 @@ A API expõe suas rotas sob o prefixo `/api/v1`. Em desenvolvimento, o Vite do f
 ├── frontend/         # frontend Vue
 ├── docs/             # decisões e visão de arquitetura
 ├── package.json      # workspaces e comandos do monorepo
-├── package-lock.json # lockfile único do monorepo
+├── yarn.lock         # lockfile único do monorepo
 └── docker-compose.yml # sobe API + frontend juntos, com hot-reload
 ```
 
@@ -44,10 +44,10 @@ docker compose down
 
 A API lê as variáveis de ambiente direto de `process.env` (não usa dotenv), então elas precisam estar exportadas no shell antes de rodar qualquer comando do backend — copiar `.env.example` para `.env` sozinho não é suficiente.
 
-**1. Instale as dependências** (sempre a partir da raiz, sempre com npm — este projeto não usa Yarn, nem gerenciado via corepack):
+**1. Instale as dependências** (sempre a partir da raiz, sempre com Yarn 1 — `npm i -g yarn` ou `corepack enable`):
 
 ```bash
-npm install
+yarn install
 ```
 
 **2. Suba um Postgres.** O mais simples é usar só o serviço de banco do Compose (não precisa subir API nem frontend em container):
@@ -61,7 +61,7 @@ docker compose up -d database
 
 ```bash
 set -a && source .env && set +a
-npm run db:migrate --workspace @app-estudantes/backend
+yarn workspace @app-estudantes/backend db:migrate
 ```
 
 **4. Suba a API e o frontend em terminais separados.** Cada processo novo precisa das variáveis exportadas de novo (são shells diferentes):
@@ -70,39 +70,39 @@ API (terminal 1):
 
 ```bash
 set -a && source .env && set +a
-npm run dev:backend        # http://localhost:3000/api/v1/health
+yarn dev:backend   # http://localhost:3000/api/v1/health
 ```
 
 Frontend (terminal 2):
 
 ```bash
-npm run dev:frontend       # http://localhost:5173
+yarn dev:frontend  # http://localhost:5173
 ```
 
-O atalho `npm run dev` (sem variável nenhuma) só inicia o frontend — a API precisa do passo 4 em outro terminal, com as variáveis exportadas.
+O atalho `yarn dev` (sem variável nenhuma) só inicia o frontend — a API precisa do passo 4 em outro terminal, com as variáveis exportadas.
 
 Para derrubar só o banco: `docker compose down`.
 
 ## Testes
 
 ```bash
-npm test                  # testes unitários de todos os workspaces
-npm run test:e2e          # testes e2e de todos os workspaces
-npm run check             # formato, lint, testes e build
+yarn test         # testes unitários de todos os workspaces
+yarn test:e2e     # testes e2e de todos os workspaces
+yarn run check    # formato, lint, testes e build
 ```
 
 ## Build de produção
 
 ```bash
-npm run build            # compila backend e frontend
+yarn build        # compila backend e frontend
 ```
 
 As imagens Docker também têm um estágio `prod`: `docker build -f backend/Dockerfile --target prod .` (API) e `docker build -f frontend/Dockerfile --target prod .` (frontend, servido via nginx com proxy de `/api` para o serviço `api`).
 
 ## Convenções do monorepo
 
-- Use npm a partir da raiz; não crie lockfiles dentro dos workspaces.
-- Não use Yarn neste projeto — nem instalado direto, nem gerenciado via corepack (`packageManager` no `package.json`, `corepack enable` no Dockerfile etc.). É só npm.
+- Use Yarn 1 (`packageManager` no `package.json`) a partir da raiz; o único lockfile é o `yarn.lock` da raiz. Não use npm/pnpm para instalar: eles gerariam outro lockfile (ignorado pelo Git).
+- Rode a verificação com `yarn run check`: `yarn check` sem `run` é um comando nativo do Yarn 1, não o script do projeto.
 - Código da API fica somente em `backend/` e código da interface somente em `frontend/`.
 - Comandos compartilhados pertencem ao `package.json` da raiz; comandos específicos pertencem ao workspace.
 - Arquivos gerados (`dist`, `coverage`, `node_modules`) não entram no Git.

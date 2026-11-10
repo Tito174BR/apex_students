@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
-    "test": "npm run test:unit",
+    "test": "yarn test:unit",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "build-only": "vite build",

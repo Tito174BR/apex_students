@@ -20,4 +20,4 @@ O frontend precisa ser instalável como aplicativo em Windows, macOS e Linux sem
 
 - Offline, o estudante abre o app e navega pelas telas, mas ações que dependem do servidor falham e o app exibe o aviso de conexão perdida.
 - Fila de sincronização offline (ex. registrar tentativas sem rede) exige decisão de produto e regra no Core antes de existir.
-- Os ícones são gerados a partir de `frontend/public/favicon.svg` com `npm run icons --workspace frontend`.
+- Os ícones são gerados a partir de `frontend/public/favicon.svg` com `yarn workspace @app-estudantes/frontend icons`.

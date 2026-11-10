@@ -7,22 +7,23 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "npm run dev:frontend",
-    "dev:backend": "npm run start:dev --workspace backend",
-    "dev:frontend": "npm run dev --workspace frontend",
-    "build": "npm run build --workspaces --if-present",
-    "build:backend": "npm run build --workspace backend",
-    "build:frontend": "npm run build --workspace frontend",
-    "lint": "npm run lint --workspaces --if-present",
-    "lint:fix": "npm run lint:fix --workspaces --if-present",
-    "format": "npm run format --workspaces --if-present",
-    "format:check": "npm run format:check --workspaces --if-present",
-    "test": "npm run test:unit --workspaces --if-present",
-    "test:unit": "npm run test:unit --workspaces --if-present",
-    "test:e2e": "npm run test:e2e --workspaces --if-present",
-    "check": "npm run format:check && npm run lint && npm run test && npm run build"
+    "dev": "yarn dev:frontend",
+    "dev:backend": "yarn workspace @app-estudantes/backend start:dev",
+    "dev:frontend": "yarn workspace @app-estudantes/frontend dev",
+    "build": "yarn workspaces run build",
+    "build:backend": "yarn workspace @app-estudantes/backend build",
+    "build:frontend": "yarn workspace @app-estudantes/frontend build",
+    "lint": "yarn workspaces run lint",
+    "lint:fix": "yarn workspaces run lint:fix",
+    "format": "yarn workspaces run format",
+    "format:check": "yarn workspaces run format:check",
+    "test": "yarn workspaces run test:unit",
+    "test:unit": "yarn workspaces run test:unit",
+    "test:e2e": "yarn workspaces run test:e2e",
+    "check": "yarn format:check && yarn lint && yarn test && yarn build"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
-  }
+  },
+  "packageManager": "yarn@1.22.22"
 }

@@ -8,18 +8,18 @@ Para rodar os dois projetos juntos via Docker, veja o [README principal](../READ
 
 ## PWA (instalação em Windows, macOS e Linux)
 
-O build de produção gera `manifest.webmanifest` e `sw.js` via `vite-plugin-pwa` (configuração em `vite.config.ts`). O service worker não roda no `npm run dev`; para testar, use o build:
+O build de produção gera `manifest.webmanifest` e `sw.js` via `vite-plugin-pwa` (configuração em `vite.config.ts`). O service worker não roda no `yarn dev`; para testar, use o build:
 
 ```sh
-npm run build --workspace frontend
-npm run preview --workspace frontend   # http://localhost:4173
+yarn workspace @app-estudantes/frontend build
+yarn workspace @app-estudantes/frontend preview   # http://localhost:4173
 ```
 
 - **Chrome/Edge (Windows, macOS, Linux):** ícone de instalar na barra de endereço ou o botão de download no header.
 - **Safari (macOS 14+):** Arquivo › Adicionar ao Dock.
 - **iOS/iPadOS:** Compartilhar › Adicionar à Tela de Início.
 
-A API (`/api/*`) nunca é cacheada; offline, só o app shell funciona (ver `docs/adr/003-pwa-offline-sem-cache-de-api.md`). Para regenerar os ícones a partir de `public/favicon.svg`: `npm run icons --workspace frontend`. O e2e de offline roda contra o build: `CI=1 npm run test:e2e --workspace frontend`.
+A API (`/api/*`) nunca é cacheada; offline, só o app shell funciona (ver `docs/adr/003-pwa-offline-sem-cache-de-api.md`). Para regenerar os ícones a partir de `public/favicon.svg`: `yarn workspace @app-estudantes/frontend icons`. O e2e de offline roda contra o build: `CI=1 yarn workspace @app-estudantes/frontend test:e2e`.
 
 ## Recommended IDE Setup
 
@@ -45,28 +45,28 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 ## Uso pelo monorepo (recomendado)
 
 ```sh
-npm install
-npm run dev:frontend
+yarn install
+yarn dev:frontend
 ```
 
-Execute esses comandos na raiz do repositório. Para trabalhar diretamente neste workspace, use `npm run <script> --workspace @app-estudantes/frontend`.
+Execute esses comandos na raiz do repositório. Para trabalhar diretamente neste workspace, use `yarn workspace @app-estudantes/frontend <script>`.
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-npm run dev
+yarn dev
 ```
 
 ### Type-Check, Compile and Minify for Production
 
 ```sh
-npm run build
+yarn build
 ```
 
 ### Run Unit Tests with [Vitest](https://vitest.dev/)
 
 ```sh
-npm run test:unit
+yarn test:unit
 ```
 
 ### Run End-to-End Tests with [Playwright](https://playwright.dev)
@@ -76,20 +76,20 @@ npm run test:unit
 npx playwright install
 
 # When testing on CI, must build the project first
-npm run build
+yarn build
 
 # Runs the end-to-end tests
-npm run test:e2e
+yarn test:e2e
 # Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
+yarn test:e2e --project=chromium
 # Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
+yarn test:e2e tests/example.spec.ts
 # Runs the tests in debug mode
-npm run test:e2e -- --debug
+yarn test:e2e --debug
 ```
 
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
-npm run lint
+yarn lint
 ```

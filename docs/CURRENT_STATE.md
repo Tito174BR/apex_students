@@ -6,7 +6,7 @@ Este documento descreve somente o que existe no código.
 
 ## Implementado
 
-- monorepo npm com workspaces `backend` e `frontend`;
+- monorepo Yarn 1 com workspaces `backend` e `frontend`;
 - API NestJS com prefixo `/api/v1`;
 - frontend Vue 3 com proxy de desenvolvimento para `/api`;
 - monólito modular com Core separado de HTTP;

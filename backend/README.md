@@ -7,8 +7,8 @@ API NestJS do [app-estudantes](../README.md). Todas as rotas recebem o prefixo `
 Execute a partir da raiz do monorepo:
 
 ```bash
-npm install
-npm run dev:backend
+yarn install
+yarn dev:backend
 ```
 
 A porta padrão é `3000` e pode ser alterada com a variável `PORT`.
@@ -16,10 +16,10 @@ A porta padrão é `3000` e pode ser alterada com a variável `PORT`.
 ## Comandos
 
 ```bash
-npm run build:backend
-npm run test:unit --workspace @app-estudantes/backend
-npm run test:e2e --workspace @app-estudantes/backend
-npm run lint --workspace @app-estudantes/backend
+yarn build:backend
+yarn workspace @app-estudantes/backend test:unit
+yarn workspace @app-estudantes/backend test:e2e
+yarn workspace @app-estudantes/backend lint
 ```
 
 O código de produção fica em `src/`, os testes unitários acompanham os arquivos como `*.spec.ts` e os testes de integração ficam em `test/`.
@@ -35,4 +35,4 @@ O código de produção fica em `src/`, os testes unitários acompanham os arqui
 - `GET /api/v1/ai/models`: modelos visíveis pela credencial configurada;
 - `POST /api/v1/tutor/chat`: resposta educacional com budget controlado.
 
-O PostgreSQL possui migrations em `src/platform/database/migrations`. Execute `npm run db:migrate --workspace @app-estudantes/backend` a partir da raiz.
+O PostgreSQL possui migrations em `src/platform/database/migrations`. Execute `yarn workspace @app-estudantes/backend db:migrate` a partir da raiz.
