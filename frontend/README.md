@@ -6,7 +6,7 @@ O cliente inicial está em `src/lib/api.ts`; tipos de requests e responses ficam
 
 Para rodar os dois projetos juntos via Docker, veja o [README principal](../README.md).
 
-## PWA (instalação em Windows, macOS e Linux)
+## PWA (instalação em Windows, macOS, Linux, Android e iOS)
 
 O build de produção gera `manifest.webmanifest` e `sw.js` via `vite-plugin-pwa` (configuração em `vite.config.ts`). O service worker não roda no `yarn dev`; para testar, use o build:
 
@@ -16,10 +16,11 @@ yarn workspace @app-estudantes/frontend preview   # http://localhost:4173
 ```
 
 - **Chrome/Edge (Windows, macOS, Linux):** ícone de instalar na barra de endereço ou o botão de download no header.
+- **Chrome Android:** menu › Instalar app (ou o botão de download no header); o diálogo mostra os screenshots do manifest e o ícone monocromático entra nos ícones temáticos do Android 13+.
 - **Safari (macOS 14+):** Arquivo › Adicionar ao Dock.
-- **iOS/iPadOS:** Compartilhar › Adicionar à Tela de Início.
+- **iOS/iPadOS:** Compartilhar › Adicionar à Tela de Início. O app abre com splash própria (`public/splash/`) e respeita notch e indicador de início (`viewport-fit=cover` + `env(safe-area-inset-*)`).
 
-A API (`/api/*`) nunca é cacheada; offline, só o app shell funciona (ver `docs/adr/003-pwa-offline-sem-cache-de-api.md`). Para regenerar os ícones a partir de `public/favicon.svg`: `yarn workspace @app-estudantes/frontend icons`. O e2e de offline roda contra o build: `CI=1 yarn workspace @app-estudantes/frontend test:e2e`.
+A API (`/api/*`) nunca é cacheada; offline, só o app shell funciona (ver `docs/adr/003-pwa-offline-sem-cache-de-api.md`). Para regenerar ícones e splash do iOS a partir de `public/favicon.svg`: `yarn workspace @app-estudantes/frontend icons` (a lista de splash fica no script e no `index.html`; mantenha as duas em sincronia). Com o preview no ar, `PWA_BASE_URL=http://localhost:4173` também recaptura os screenshots do manifest. O e2e de offline roda contra o build: `CI=1 yarn workspace @app-estudantes/frontend test:e2e`.
 
 ## Recommended IDE Setup
 

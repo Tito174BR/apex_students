@@ -323,6 +323,7 @@ const impact = [
   position: relative;
   width: min(560px, 100%);
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 36px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));

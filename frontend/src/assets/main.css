@@ -76,6 +76,9 @@ body {
 }
 
 body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background-color: var(--bg);
   background-image: var(--bg-wash);
   background-attachment: fixed;
@@ -89,6 +92,12 @@ body {
 
 #app {
   min-height: 100vh;
+  /* dvh acompanha a barra de endereço retrátil do Chrome Android e do Safari iOS. */
+  min-height: 100dvh;
+  /* Com viewport-fit=cover o conteúdo não pode ficar sob o notch nem sob o indicador de início. */
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
 a {
@@ -508,5 +517,20 @@ button {
   .app-titlebar :is(a, button, input, select) {
     app-region: no-drag;
     -webkit-app-region: no-drag;
+  }
+}
+
+/* --- Android e iOS (telas de toque) --- */
+@media (pointer: coarse) {
+  /* Safari iOS dá zoom ao focar campo com fonte < 16px; !important vence os estilos scoped. */
+  input:not([type='range'], [type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* background-attachment: fixed é ignorado no iOS e custa repaint no Android. */
+  body {
+    background-attachment: scroll;
   }
 }

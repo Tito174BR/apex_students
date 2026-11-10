@@ -34,6 +34,7 @@ onMounted(() => {
 .public-shell {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
 }
 </style>

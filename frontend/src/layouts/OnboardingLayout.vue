@@ -44,6 +44,7 @@ onMounted(() => initTheme())
 .onboarding-shell {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
   display: flex;
   flex-direction: column;

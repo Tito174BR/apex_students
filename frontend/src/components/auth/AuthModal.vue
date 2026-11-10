@@ -235,6 +235,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 320px minmax(0, 1fr);
   width: min(920px, 100%);
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
   border-radius: 22px;

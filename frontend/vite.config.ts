@@ -41,6 +41,29 @@ export default defineConfig({
             type: 'image/png',
             purpose: 'maskable',
           },
+          {
+            src: '/monochrome-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'monochrome',
+          },
+        ],
+        // Ativam o diálogo de instalação rico do Chrome (Android: narrow; desktop: wide).
+        screenshots: [
+          {
+            src: '/screenshots/home-narrow.jpg',
+            sizes: '412x915',
+            type: 'image/jpeg',
+            form_factor: 'narrow',
+            label: 'Página inicial do Apex Student no celular',
+          },
+          {
+            src: '/screenshots/home-wide.jpg',
+            sizes: '1280x800',
+            type: 'image/jpeg',
+            form_factor: 'wide',
+            label: 'Página inicial do Apex Student no computador',
+          },
         ],
         shortcuts: [
           {
@@ -60,6 +83,8 @@ export default defineConfig({
       workbox: {
         // App shell completo (inclui chunks lazy das rotas) disponível offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Splash do iOS e screenshots só são lidos na instalação; não pesam no precache.
+        globIgnores: ['splash/**', 'screenshots/**'],
         navigateFallback: '/index.html',
         // A API nunca cai no fallback de SPA nem vai para cache: dados de estudante são
         // por sessão (cookie HttpOnly) e não podem vazar em computador compartilhado.

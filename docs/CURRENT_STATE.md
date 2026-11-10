@@ -34,7 +34,7 @@ Este documento descreve somente o que existe no código.
 - decisões pedagógicas explicáveis persistidas em `cognition.decisions`;
 - atividades de sessão criadas manualmente ou geradas pela política pedagógica, com sequência e auditoria da decisão;
 - cobertura unitária e e2e para os novos contratos de autenticação e estudo.
-- frontend como PWA instalável em Windows, macOS e Linux (Chrome/Edge pelo diálogo nativo; Safari no macOS por "Adicionar ao Dock"; iOS/iPadOS pela Tela de Início): manifest, ícones, app shell offline em precache, aviso de nova versão sob confirmação, indicador de conexão perdida e barra de título com Window Controls Overlay no desktop. A API nunca é cacheada pelo service worker (ADR-003).
+- frontend como PWA instalável em Windows, macOS, Linux, Android e iOS (Chrome/Edge pelo diálogo nativo, inclusive no Android com screenshots e ícone monocromático; Safari no macOS por "Adicionar ao Dock"; iOS/iPadOS pela Tela de Início, com splash própria): manifest, ícones, app shell offline em precache, aviso de nova versão sob confirmação, indicador de conexão perdida e barra de título com Window Controls Overlay no desktop. No celular: altura com `dvh`, safe areas do notch, campos com 16px em telas de toque (sem zoom no iOS) e teclado redimensionando o layout. A API nunca é cacheada pelo service worker (ADR-003).
 
 ## Parcial
 

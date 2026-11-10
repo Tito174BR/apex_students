@@ -18,6 +18,14 @@ test.describe('PWA', () => {
     expect(manifest.icons.some((icon: { purpose?: string }) => icon.purpose === 'maskable')).toBe(
       true,
     )
+    // Android: ícone temático (monochrome) e diálogo rico de instalação (screenshots).
+    expect(manifest.icons.map((icon: { purpose?: string }) => icon.purpose)).toContain('monochrome')
+    expect(
+      manifest.screenshots.map((shot: { form_factor: string }) => shot.form_factor).sort(),
+    ).toEqual(['narrow', 'wide'])
+    for (const shot of manifest.screenshots) {
+      expect((await request.get(shot.src)).headers()['content-type']).toContain('image/jpeg')
+    }
 
     for (const icon of manifest.icons) {
       const response = await request.get(icon.src)
@@ -47,5 +55,30 @@ test.describe('PWA', () => {
       ),
     )
     expect(apiStatus).toBe('network-error')
+  })
+})
+
+test.describe('PWA no iOS', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  })
+
+  test('ensina a adicionar à Tela de Início e tem splash para o aparelho', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Instalar o Apex Student como aplicativo' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Instalar o Apex Student' })
+    await expect(dialog).toContainText('Adicionar à Tela de Início')
+
+    // iPhone 12–14 (390×844 @3x): o iOS só usa a splash com o tamanho exato do aparelho.
+    const splash = page.locator(
+      'link[rel="apple-touch-startup-image"][media*="device-width: 390px"][media*="ratio: 3"]',
+    )
+    const response = await request.get((await splash.getAttribute('href'))!)
+    expect(response.headers()['content-type']).toContain('image/png')
   })
 })
