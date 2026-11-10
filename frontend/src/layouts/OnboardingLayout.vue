@@ -19,7 +19,7 @@ onMounted(() => initTheme())
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <AmbientBackground />
 
-    <header class="onboarding-header">
+    <header class="onboarding-header app-titlebar">
       <RouterLink to="/" class="brand">
         <AppBrand compact />
       </RouterLink>

@@ -487,3 +487,26 @@ button {
     width: 100%;
   }
 }
+
+/*
+ * App instalado no desktop (Windows/macOS/Linux) com Window Controls Overlay:
+ * o header vira a barra de título. Abre espaço para os botões da janela
+ * (à direita no Windows/Linux, à esquerda no macOS) e permite arrastar a janela.
+ * !important vence o padding responsivo dos estilos scoped dos headers.
+ */
+@media (display-mode: window-controls-overlay) {
+  .app-titlebar {
+    padding-left: max(18px, calc(env(titlebar-area-x, 0px) + 12px)) !important;
+    padding-right: max(
+      18px,
+      calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px)
+    ) !important;
+    app-region: drag;
+    -webkit-app-region: drag;
+  }
+
+  .app-titlebar :is(a, button, input, select) {
+    app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+}
