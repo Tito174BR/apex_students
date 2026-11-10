@@ -6,6 +6,21 @@ O cliente inicial está em `src/lib/api.ts`; tipos de requests e responses ficam
 
 Para rodar os dois projetos juntos via Docker, veja o [README principal](../README.md).
 
+## PWA (instalação em Windows, macOS e Linux)
+
+O build de produção gera `manifest.webmanifest` e `sw.js` via `vite-plugin-pwa` (configuração em `vite.config.ts`). O service worker não roda no `npm run dev`; para testar, use o build:
+
+```sh
+npm run build --workspace frontend
+npm run preview --workspace frontend   # http://localhost:4173
+```
+
+- **Chrome/Edge (Windows, macOS, Linux):** ícone de instalar na barra de endereço ou o botão de download no header.
+- **Safari (macOS 14+):** Arquivo › Adicionar ao Dock.
+- **iOS/iPadOS:** Compartilhar › Adicionar à Tela de Início.
+
+A API (`/api/*`) nunca é cacheada; offline, só o app shell funciona (ver `docs/adr/003-pwa-offline-sem-cache-de-api.md`). Para regenerar os ícones a partir de `public/favicon.svg`: `npm run icons --workspace frontend`. O e2e de offline roda contra o build: `CI=1 npm run test:e2e --workspace frontend`.
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
