@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "yarn dev:frontend",
     "dev:backend": "yarn workspace @app-estudantes/backend start:dev",
+    "dev:worker": "yarn workspace @app-estudantes/backend start:worker",
     "dev:frontend": "yarn workspace @app-estudantes/frontend dev",
     "build": "yarn workspaces run build",
     "build:backend": "yarn workspace @app-estudantes/backend build",

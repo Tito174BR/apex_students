@@ -41,14 +41,23 @@ Esse padrão pode ser copiado. O código específico do Apex Lens não deve ser
 copiado para outras features sem antes confirmar o caso de uso, a autorização
 e o contrato de dados.
 
+## Entregas de fundação concluídas
+
+1. repositories validados contra PostgreSQL real, incluindo contexto transacional de RLS;
+2. planos persistidos e cotas aplicadas ao tutor com liquidação assíncrona;
+3. catálogo de onboarding persistido, aprovado/versionado e com revisão por REVIEWER/ADMIN;
+4. worker com liquidação de IA e geração idempotente de próxima atividade de estudo;
+5. jornada adaptativa persistida com checkpoints, tentativas e estado por conceito;
+6. grupos sociais e moderação administrativa com denúncias, ocultação e restauração;
+7. health operacional com estado do banco e backlog da outbox.
+
 ## Próxima etapa
 
-1. validar os repositories contra PostgreSQL real e revisar o contexto transacional de RLS;
-2. validar o blueprint com fontes oficiais versionadas;
-3. conectar o frontend ao contexto real de autenticação e ao perfil persistido;
-4. completar a jornada operacional de objetivos, atividades e sessões no frontend;
-5. expandir decisões pedagógicas com dados de atividade e testes de regra;
-6. substituir o scaffold visual restante do Vue pelos fluxos reais.
+1. validar os repositories contra fontes oficiais versionadas e ampliar o catálogo para todas as modalidades;
+2. adicionar métricas de produto e heartbeat/latência do worker;
+3. aplicar limites dos planos a objetivos e atividades;
+4. avançar content governance, RAG e memória cognitiva;
+5. substituir o scaffold visual restante por jornadas de produto completas.
 
 ## Depois da validação do Core
 

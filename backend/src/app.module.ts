@@ -6,6 +6,9 @@ import { StudyModule } from './modules/study/study.module.js';
 import { SystemModule } from './modules/system/system.module.js';
 import { OnboardingModule } from './modules/onboarding/onboarding.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { PlansModule } from './modules/plans/plans.module.js';
+import { JobsModule } from './platform/jobs/jobs.module.js';
+import { SocialModule } from './modules/social/social.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
 
 @Module({
@@ -18,6 +21,9 @@ import { DatabaseModule } from './platform/database/database.module.js';
     AiModule,
     OnboardingModule,
     AuthModule,
+    PlansModule,
+    JobsModule,
+    SocialModule,
   ],
 })
 export class AppModule {}

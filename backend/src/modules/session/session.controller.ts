@@ -12,6 +12,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { JOB_QUEUE, type JobQueue } from '../../core/ports/job-queue.js';
 import { AuthContextRepository } from '../auth/auth-context.repository.js';
 import {
   isSessionStatus,
@@ -64,6 +65,7 @@ export class SessionController {
     private readonly sessions: SessionRepository,
     @Inject(AuthContextRepository)
     private readonly auth: AuthContextRepository,
+    @Inject(JOB_QUEUE) private readonly jobs: JobQueue,
   ) {}
 
   @Post()
@@ -89,6 +91,11 @@ export class SessionController {
   @Get('objectives')
   async objectives(@Req() request: Request) {
     return this.sessions.listObjectives(await this.studentId(request));
+  }
+
+  @Get('progress')
+  async progress(@Req() request: Request) {
+    return this.sessions.listProgress(await this.studentId(request));
   }
 
   @Post(':id/checkpoint')
@@ -137,9 +144,18 @@ export class SessionController {
     @Body() body: NextActivityRequest,
     @Req() request: Request,
   ) {
-    if (!hasStudySignals(body)) {
+    if (body && Object.keys(body).length > 0 && !hasStudySignals(body)) {
       throw new BadRequestException('invalid study signals');
     }
+    const studentId = await this.studentId(request);
+    if (!body || Object.keys(body).length === 0) {
+      return this.sessions.generateNextActivityFromState(
+        studentId,
+        this.requireId(sessionId, 'id'),
+      );
+    }
+    if (!hasStudySignals(body))
+      throw new BadRequestException('invalid study signals');
     const conceptId = (body as NextActivityRequest).conceptId;
     const signals: StudySignals = {
       mastery: body.mastery,
@@ -149,11 +165,27 @@ export class SessionController {
       reviewDue: body.reviewDue,
     };
     return this.sessions.generateNextActivity(
-      await this.studentId(request),
+      studentId,
       this.requireId(sessionId, 'id'),
       signals,
       typeof conceptId === 'string' ? conceptId : null,
     );
+  }
+
+  @Post(':id/next-activity/async')
+  @HttpCode(202)
+  async queueNextActivity(
+    @Param('id') sessionId: string,
+    @Req() request: Request,
+  ) {
+    const studentId = await this.studentId(request);
+    const id = this.requireId(sessionId, 'id');
+    const job = await this.jobs.enqueue(
+      'STUDY_ACTIVITY_GENERATE',
+      { studentId, sessionId: id },
+      { idempotencyKey: `study-next:${id}` },
+    );
+    return { ...job, sessionId: id };
   }
 
   @Post(':id/attempts/:activityId')

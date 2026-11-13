@@ -10,7 +10,11 @@ export interface AuthenticatedUser {
   id: string;
   email: string;
   name: string;
+  role: UserRole;
 }
+
+export type UserRole =
+  'STUDENT' | 'EDUCATOR' | 'REVIEWER' | 'ADMIN' | 'SERVICE';
 
 export interface AuthContext {
   user: AuthenticatedUser;
@@ -83,8 +87,9 @@ export class AuthContextRepository {
         email: string;
         name: string | null;
         password_hash: string | null;
+        role: UserRole;
       }>(
-        `SELECT u.id, u.email, u.password_hash, p.display_name AS name
+        `SELECT u.id, u.email, u.password_hash, u.role, p.display_name AS name
          FROM identity.users u
          LEFT JOIN identity.student_profiles p ON p.user_id = u.id
          WHERE u.email = $1 AND u.deleted_at IS NULL AND u.status <> 'SUSPENDED'`,
@@ -102,6 +107,7 @@ export class AuthContextRepository {
         id: user.id,
         email: user.email,
         name: user.name || user.email.split('@')[0] || user.email,
+        role: user.role,
       });
     });
   }
@@ -111,13 +117,17 @@ export class AuthContextRepository {
     metadata: SessionMetadata,
   ): Promise<{ context: AuthContext; token: string }> {
     return this.withServiceContext(async (client) => {
-      const result = await client.query<{ id: string; email: string }>(
+      const result = await client.query<{
+        id: string;
+        email: string;
+        role: UserRole;
+      }>(
         `INSERT INTO identity.users (email, status, email_verified_at)
          VALUES ($1, 'PENDING', CASE WHEN $2 THEN now() ELSE NULL END)
          ON CONFLICT (email) WHERE deleted_at IS NULL
          DO UPDATE SET email_verified_at = CASE WHEN $2 THEN now() ELSE identity.users.email_verified_at END,
                        updated_at = now()
-         RETURNING id, email`,
+         RETURNING id, email, role`,
         [normalizeEmail(identity.email), identity.emailVerified],
       );
       const user = result.rows[0];
@@ -140,6 +150,7 @@ export class AuthContextRepository {
             identity.name?.trim() ||
             user.email.split('@')[0] ||
             user.email,
+          role: user.role,
         },
         profile.rows.length === 0,
       );
@@ -152,7 +163,7 @@ export class AuthContextRepository {
       const result = await client.query<
         AuthenticatedUser & { has_profile: boolean }
       >(
-        `SELECT u.id, u.email,
+        `SELECT u.id, u.email, u.role,
                 COALESCE(p.display_name, split_part(u.email, '@', 1)) AS name,
                 (p.user_id IS NOT NULL) AS has_profile
          FROM identity.auth_sessions s
@@ -168,7 +179,12 @@ export class AuthContextRepository {
       const row = result.rows[0];
       return row
         ? {
-            user: { id: row.id, email: row.email, name: row.name },
+            user: {
+              id: row.id,
+              email: row.email,
+              name: row.name,
+              role: row.role,
+            },
             needsOnboarding: !row.has_profile,
           }
         : null;
@@ -193,6 +209,7 @@ export class AuthContextRepository {
       );
       const profile = result.rows[0];
       if (!profile) throw new Error('profile was not saved');
+      await ensureStudentObjective(client, userId, preferences);
       return {
         displayName: profile.display_name,
         preferences: profile.preferences,
@@ -234,7 +251,7 @@ export class AuthContextRepository {
       user ||
       (
         await client.query<AuthenticatedUser & { has_profile: boolean }>(
-          `SELECT u.id, u.email,
+          `SELECT u.id, u.email, u.role,
                   COALESCE(p.display_name, split_part(u.email, '@', 1)) AS name,
                   (p.user_id IS NOT NULL) AS has_profile
            FROM identity.users u
@@ -271,6 +288,48 @@ export class AuthContextRepository {
       client.release();
     }
   }
+}
+
+async function ensureStudentObjective(
+  client: PoolClient,
+  studentId: string,
+  preferences: Record<string, unknown>,
+): Promise<void> {
+  const activeObjective = await client.query<{ id: string }>(
+    `SELECT id FROM learning.student_objectives
+     WHERE student_id = $1 AND active
+     LIMIT 1`,
+    [studentId],
+  );
+  if (activeObjective.rows[0]) return;
+
+  const goal = preferences.primaryGoal;
+  const name =
+    typeof goal === 'string' && goal.trim() ? goal.trim() : 'Plano inicial';
+  const existing = await client.query<{ id: string }>(
+    `SELECT id FROM learning.objectives
+     WHERE type = 'FREE_STUDY' AND name = $1
+     LIMIT 1`,
+    [name],
+  );
+  const objectiveId =
+    existing.rows[0]?.id ||
+    (
+      await client.query<{ id: string }>(
+        `INSERT INTO learning.objectives (type, name)
+         VALUES ('FREE_STUDY', $1)
+         RETURNING id`,
+        [name],
+      )
+    ).rows[0]?.id;
+  if (!objectiveId) throw new Error('objective was not created');
+
+  await client.query(
+    `INSERT INTO learning.student_objectives (student_id, objective_id)
+     VALUES ($1, $2)
+     ON CONFLICT (student_id, objective_id) WHERE active DO NOTHING`,
+    [studentId, objectiveId],
+  );
 }
 
 export function normalizeEmail(email: string): string {

@@ -15,7 +15,13 @@ import type {
   StudyAttempt,
   SessionActivity,
   StudyObjective,
+  StudyProgress,
   StudySession,
+  Plan,
+  PlanUsage,
+  SocialProfile,
+  SocialPost,
+  SocialGroup,
 } from '@/types/api'
 
 const API_BASE_URL = '/api/v1'
@@ -34,6 +40,7 @@ export const api = {
     }),
   getCurrentStudySession: () => request<StudySession | null>('/sessions/current'),
   getStudyObjectives: () => request<StudyObjective[]>('/sessions/objectives'),
+  getStudyProgress: () => request<StudyProgress[]>('/sessions/progress'),
   getSessionActivities: (sessionId: string) =>
     request<SessionActivity[]>(`/sessions/${sessionId}/activities`),
   createSessionActivity: (
@@ -51,14 +58,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     }),
-  generateNextActivity: (sessionId: string, signals: StudySignals, conceptId?: string) =>
+  generateNextActivity: (sessionId: string, signals?: StudySignals, conceptId?: string) =>
     request<{ activity: SessionActivity; decision: StudyDecision }>(
       `/sessions/${sessionId}/next-activity`,
       {
         method: 'POST',
-        body: JSON.stringify({ ...signals, conceptId }),
+        body: JSON.stringify(signals ? { ...signals, conceptId } : {}),
       },
     ),
+  queueNextActivity: (sessionId: string) =>
+    request<{ jobId: string; sessionId: string }>(`/sessions/${sessionId}/next-activity/async`, {
+      method: 'POST',
+    }),
   saveSessionCheckpoint: (sessionId: string, state: Record<string, unknown>) =>
     request<SessionCheckpoint>(`/sessions/${sessionId}/checkpoint`, {
       method: 'POST',
@@ -107,6 +118,17 @@ export const api = {
     request<{ items: CatalogOption[] }>(`/onboarding/courses?level=${encodeURIComponent(level)}`),
   getConcursoGrades: () => request<{ items: CatalogOption[] }>('/onboarding/concurso-grades'),
   getEnemSubjects: () => request<{ items: SubjectTopics[] }>('/onboarding/enem-subjects'),
+  getPlans: () => request<{ items: Plan[] }>('/plans'),
+  getMyPlan: () => request<Plan>('/users/me/plan'),
+  getMyAiUsage: () => request<PlanUsage>('/users/me/ai-usage'),
+  getSocialProfile: (username: string) =>
+    request<SocialProfile>(`/social/profiles/${encodeURIComponent(username)}`),
+  getSocialProfilePosts: (username: string) =>
+    request<SocialPost[]>(`/social/profiles/${encodeURIComponent(username)}/posts`),
+  getSocialFeed: () => request<SocialPost[]>('/social/feed'),
+  getSocialGroups: () => request<SocialGroup[]>('/social/groups'),
+  getSocialGroupPosts: (slug: string) =>
+    request<SocialPost[]>(`/social/groups/${encodeURIComponent(slug)}/posts`),
   verifyCaptcha: (token: string) =>
     request<{ success: boolean }>('/auth/captcha/verify', {
       method: 'POST',
@@ -122,6 +144,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getSession: () => request<AuthContext>('/auth/session'),
   register: (payload: { name: string; email: string; password: string }) =>
     request<AuthContext>('/auth/register', {
       method: 'POST',
@@ -149,5 +172,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(`API request failed with status ${response.status}`)
   }
 
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

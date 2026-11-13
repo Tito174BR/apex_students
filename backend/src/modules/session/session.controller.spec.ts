@@ -15,6 +15,10 @@ describe('SessionController', () => {
     activity: { id: 'activity-2' },
     decision: { activity: 'PRACTICE' },
   });
+  const generateNextActivityFromState = vi.fn().mockResolvedValue({
+    activity: { id: 'activity-3' },
+    decision: { activity: 'REVIEW' },
+  });
   const sessions = {
     available: true,
     start,
@@ -23,13 +27,18 @@ describe('SessionController', () => {
     recordAttempt,
     createActivity,
     generateNextActivity,
+    generateNextActivityFromState,
     transition: vi.fn().mockResolvedValue({ status: 'PAUSED' }),
   } as unknown as SessionRepository;
   const auth = {
     available: true,
     findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
   } as unknown as AuthContextRepository;
-  const controller = new SessionController(sessions, auth);
+  const enqueue = vi.fn().mockResolvedValue({ jobId: 'job-1' });
+  const jobs = {
+    enqueue,
+  } as unknown as import('../../core/ports/job-queue.js').JobQueue;
+  const controller = new SessionController(sessions, auth, jobs);
   const request = {
     headers: { cookie: 'other=value; apex_session=token' },
   } as never;
@@ -109,6 +118,26 @@ describe('SessionController', () => {
         reviewDue: false,
       },
       'concept-1',
+    );
+  });
+
+  it('derives the next activity from persisted study state when no signals are sent', async () => {
+    await controller.nextActivity('session-1', {}, request);
+
+    expect(generateNextActivityFromState).toHaveBeenCalledWith(
+      'student-1',
+      'session-1',
+    );
+  });
+
+  it('queues persisted study state evaluation', async () => {
+    await expect(
+      controller.queueNextActivity('session-1', request),
+    ).resolves.toEqual({ jobId: 'job-1', sessionId: 'session-1' });
+    expect(enqueue).toHaveBeenCalledWith(
+      'STUDY_ACTIVITY_GENERATE',
+      { studentId: 'student-1', sessionId: 'session-1' },
+      { idempotencyKey: 'study-next:session-1' },
     );
   });
 });

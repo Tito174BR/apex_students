@@ -6,6 +6,7 @@ const apiMock = vi.hoisted(() => ({
   getCurrentStudySession: vi.fn<() => Promise<unknown>>(),
   getStudyObjectives: vi.fn<() => Promise<unknown>>(),
   getSessionActivities: vi.fn<(sessionId: string) => Promise<unknown>>(),
+  getStudyProgress: vi.fn<() => Promise<unknown>>(),
   startStudySession: vi.fn<(objectiveId: string) => Promise<unknown>>(),
   saveSessionCheckpoint:
     vi.fn<(sessionId: string, state: Record<string, unknown>) => Promise<unknown>>(),
@@ -18,6 +19,7 @@ describe('useStudySessionStore', () => {
     setActivePinia(createPinia())
     apiMock.startStudySession.mockResolvedValue({ id: 'session-1', status: 'ACTIVE' })
     apiMock.getSessionActivities.mockResolvedValue([])
+    apiMock.getStudyProgress.mockResolvedValue([])
   })
 
   it('starts and keeps the persisted session', async () => {

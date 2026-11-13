@@ -3,6 +3,8 @@ export interface JobOptions {
   delayMs?: number;
 }
 
+export const JOB_QUEUE = Symbol('JOB_QUEUE');
+
 export interface JobQueue {
   enqueue<T>(
     name: string,

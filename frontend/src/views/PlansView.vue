@@ -1,64 +1,25 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { api } from '@/lib/api'
+import type { Plan } from '@/types/api'
 
-// NOTE: preços e limites são uma proposta inicial (regra de negócio a validar
-// com o time/produto) — ajuste livremente antes de considerar definitivo.
-type Plan = {
-  name: string
-  price: string
-  priceSuffix?: string
-  description: string
-  cta: string
-  featured?: boolean
-  features: Array<{ icon: string; label: string }>
+const plans = ref<Plan[]>([])
+const plansError = ref('')
+
+function price(plan: Plan): string {
+  return plan.priceCents === 0
+    ? 'R$ 0'
+    : `R$ ${(plan.priceCents / 100).toFixed(2).replace('.', ',')}`
 }
 
-const plans: Plan[] = [
-  {
-    name: 'Gratuito',
-    price: 'R$ 0',
-    description: 'O essencial para começar a estudar com IA hoje mesmo.',
-    cta: 'Começar gratuitamente',
-    features: [
-      { icon: 'bi-chat-dots', label: 'Tutor IA — até 10 perguntas por dia' },
-      { icon: 'bi-kanban', label: 'Plano de estudos básico' },
-      { icon: 'bi-journal-check', label: 'Banco de questões com acesso limitado' },
-      { icon: 'bi-layers', label: 'Flashcards manuais' },
-      { icon: 'bi-book', label: '1 matéria ativa por vez' },
-      { icon: 'bi-circle-half', label: 'Temas claro e escuro' },
-    ],
-  },
-  {
-    name: 'Pro',
-    price: 'R$ 19,90',
-    priceSuffix: '/mês',
-    description: 'Mais profundidade para quem estuda todos os dias.',
-    cta: 'Escolher Pro',
-    features: [
-      { icon: 'bi-check-circle', label: 'Tudo do Gratuito, sem limites diários' },
-      { icon: 'bi-chat-dots', label: 'Tutor IA com perguntas ilimitadas' },
-      { icon: 'bi-graph-up-arrow', label: 'Plano de estudos adaptativo completo' },
-      { icon: 'bi-layers', label: 'Resumos e flashcards automáticos' },
-      { icon: 'bi-book', label: 'Até 5 matérias ativas' },
-      { icon: 'bi-journal-check', label: 'Simulados ilimitados' },
-    ],
-  },
-  {
-    name: 'Apex',
-    price: 'R$ 34,90',
-    priceSuffix: '/mês',
-    description: 'Para quem quer o máximo de personalização e prioridade.',
-    cta: 'Conhecer Apex',
-    featured: true,
-    features: [
-      { icon: 'bi-check-circle', label: 'Tudo do Pro, sem limite de matérias' },
-      { icon: 'bi-lightning-charge', label: 'Prioridade nas respostas da IA' },
-      { icon: 'bi-graph-up-arrow', label: 'Acompanhamento avançado de progresso' },
-      { icon: 'bi-stars', label: 'Acesso antecipado a novas ferramentas' },
-      { icon: 'bi-headset', label: 'Suporte prioritário' },
-    ],
-  },
-]
+onMounted(async () => {
+  try {
+    plans.value = (await api.getPlans()).items
+  } catch {
+    plansError.value = 'Não foi possível carregar os planos agora.'
+  }
+})
 
 const pillars = [
   {
@@ -104,7 +65,7 @@ const pillars = [
         </div>
 
         <div class="plan-price">
-          <strong>{{ plan.price }}</strong>
+          <strong>{{ price(plan) }}</strong>
           <span v-if="plan.priceSuffix">{{ plan.priceSuffix }}</span>
           <small v-else>para sempre</small>
         </div>
@@ -117,10 +78,19 @@ const pillars = [
         </ul>
 
         <RouterLink to="/comecar" :class="plan.featured ? 'primary-button' : 'plan-button'">
-          {{ plan.cta }} <i class="bi bi-arrow-right" aria-hidden="true" />
+          {{
+            plan.code === 'FREE'
+              ? 'Começar gratuitamente'
+              : plan.code === 'PRO'
+                ? 'Escolher Pro'
+                : 'Conhecer Apex'
+          }}
+          <i class="bi bi-arrow-right" aria-hidden="true" />
         </RouterLink>
       </article>
     </section>
+
+    <p v-if="plansError" class="plans-error" role="status">{{ plansError }}</p>
 
     <section class="plan-pillars" aria-label="Como os planos evoluem">
       <article v-for="pillar in pillars" :key="pillar.title">

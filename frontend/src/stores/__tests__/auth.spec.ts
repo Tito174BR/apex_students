@@ -10,6 +10,7 @@ type MockAuthContext = {
 const apiMock = vi.hoisted(() => ({
   login: vi.fn<(payload: { email: string }) => Promise<MockAuthContext>>(),
   register: vi.fn<(payload: { name: string; email: string }) => Promise<MockAuthContext>>(),
+  getSession: vi.fn<() => Promise<MockAuthContext>>(),
   logout: vi.fn<() => Promise<void>>(),
 }))
 
@@ -43,6 +44,7 @@ describe('useAuthStore', () => {
       user: { id: 'student-1', name: payload.name, email: payload.email },
       needsOnboarding: false,
     }))
+    apiMock.getSession.mockRejectedValue(new Error('no session'))
     apiMock.logout.mockResolvedValue(undefined)
   })
 
@@ -92,39 +94,35 @@ describe('useAuthStore', () => {
     })
     expect(ok).toBe(true)
     expect(auth.user?.name).toBe('Aluno Exemplo')
-    expect(localStorage.getItem('apex-student-user')).toContain('aluno@exemplo.com')
+    expect(localStorage.getItem('apex-student-user')).toBeNull()
   })
 
   it('logout limpa o usuário e a sessão persistida', async () => {
     const auth = useAuthStore()
     await auth.login({ email: 'aluno@exemplo.com', password: 'senha1234' })
-    auth.logout()
+    await auth.logout()
     expect(auth.isAuthenticated).toBe(false)
-    expect(localStorage.getItem('apex-student-user')).toBeNull()
+    expect(apiMock.logout).toHaveBeenCalled()
   })
 
-  it('login com Google de quem já tem conta loga direto', async () => {
+  it('restaura a sessão pelo cookie HttpOnly do backend', async () => {
     const auth = useAuthStore()
-    await auth.register({
-      name: 'Aluna Exemplo',
-      email: 'aluna@exemplo.com',
-      password: 'senha1234',
-      passwordConfirmation: 'senha1234',
+    apiMock.getSession.mockResolvedValue({
+      user: { id: 'student-1', name: 'Aluna', email: 'aluna@exemplo.com' },
+      needsOnboarding: false,
     })
-    auth.logout()
-
-    const outcome = auth.loginWithGoogleProfile({ email: 'Aluna@Exemplo.com', name: 'Aluna' })
-
-    expect(outcome).toBe('logged-in')
+    await auth.restoreSession()
     expect(auth.isAuthenticated).toBe(true)
-    expect(auth.user?.email).toBe('Aluna@Exemplo.com')
+    expect(auth.user?.email).toBe('aluna@exemplo.com')
   })
 
-  it('login com Google de quem não tem conta pede onboarding sem autenticar', () => {
+  it('não considera dados locais como sessão autenticada', async () => {
     const auth = useAuthStore()
-    const outcome = auth.loginWithGoogleProfile({ email: 'novo@exemplo.com', name: 'Novo' })
-
-    expect(outcome).toBe('needs-onboarding')
+    localStorage.setItem(
+      'apex-student-user',
+      JSON.stringify({ name: 'Falso', email: 'falso@exemplo.com' }),
+    )
+    await auth.restoreSession()
     expect(auth.isAuthenticated).toBe(false)
   })
 })

@@ -15,6 +15,33 @@ Base local: `http://localhost:3000/api/v1`.
 O perfil aceita `name` e um objeto `preferences` com as respostas persistíveis do
 onboarding.
 
+## Planos
+
+- `GET /plans` — lista o catálogo persistido de planos e seus limites;
+- `GET /users/me/plan` — retorna o plano da conta autenticada.
+- `GET /users/me/ai-usage` — retorna o consumo de perguntas e tokens da conta.
+
+## Social
+
+- `GET /social/profiles/:username` — retorna um perfil público;
+- `GET /social/profiles/:username/posts` — retorna as publicações públicas do perfil;
+- `GET /social/me` — retorna o perfil social da conta autenticada;
+- `PUT /social/me` — cria ou atualiza username, bio e visibilidade.
+- `GET /social/feed` — lista as publicações recentes de perfis públicos;
+- `POST /social/posts` — cria uma publicação autenticada de até 1.000 caracteres.
+- `GET /social/groups` — lista grupos públicos e seus membros;
+- `POST /social/groups` — cria um grupo público ou privado;
+- `POST /social/groups/:slug/join` — entra em um grupo público;
+- `GET /social/groups/:slug/posts` — lista as publicações do grupo;
+- `DELETE /social/posts/:id` — remove uma publicação do próprio autor;
+- `POST /social/posts/:id/reports` — registra uma denúncia autenticada de até 280 caracteres.
+- `GET /social/moderation/reports` — lista denúncias abertas para REVIEWER/ADMIN;
+- `PATCH /social/moderation/reports/:id` — revisa uma denúncia e opcionalmente oculta/restaura o post.
+- `GET /health` — verifica o PostgreSQL e informa jobs pendentes da outbox.
+- `GET /metrics` — expõe contagens e idade do backlog por estado da outbox.
+- `GET /onboarding/catalog/options` — lista itens e estados do catálogo para REVIEWER/ADMIN.
+- `PATCH /onboarding/catalog/options/:kind/:code` — altera `approvalStatus` (`DRAFT`, `APPROVED` ou `ARCHIVED`) e incrementa a versão.
+
 ## Sistema
 
 - `GET /health`
@@ -61,9 +88,11 @@ Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar.
 - `POST /sessions` — inicia uma sessão para um objetivo ativo do estudante;
 - `GET /sessions/current` — retorna a sessão ativa;
 - `GET /sessions/objectives` — lista os objetivos ativos do estudante;
+- `GET /sessions/progress` — lista o estado cognitivo persistido por conceito;
 - `GET /sessions/:id/activities` — lista as atividades da sessão;
 - `POST /sessions/:id/activities` — cria uma atividade manual na sessão;
-- `POST /sessions/:id/next-activity` — calcula, persiste e retorna a próxima atividade a partir dos sinais pedagógicos;
+- `POST /sessions/:id/next-activity` — calcula, persiste e retorna a próxima atividade a partir dos sinais pedagógicos; com `{}` usa o estado persistido do estudante.
+- `POST /sessions/:id/next-activity/async` — agenda a mesma decisão baseada no estado persistido para o worker e retorna `202` com o identificador do job; a atividade pode ser consultada em `GET /sessions/:id/activities`.
 - `POST /sessions/:id/checkpoint` — salva um estado JSON versionado;
 - `POST /sessions/:id/attempts/:activityId` — grava uma tentativa e atualiza o estado do conceito;
 - `POST /sessions/:id/transition` — persiste uma transição válida;
@@ -87,6 +116,9 @@ sessão autenticada. O payload combina `sessionId` com os mesmos sinais de
 - `GET /ai/health`
 - `GET /ai/models`
 - `POST /tutor/chat`
+
+O tutor exige sessão autenticada, aplica as cotas do plano da conta e registra o
+uso de tokens em `ai.usage_events`.
 
 ```json
 {

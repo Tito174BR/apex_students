@@ -76,6 +76,17 @@ export interface ConceptState {
   nextReviewAt: string;
 }
 
+export interface StudyProgress {
+  conceptId: string;
+  conceptName: string;
+  topicName: string;
+  mastery: number;
+  retention: number;
+  confidence: number;
+  evidenceCount: number;
+  nextReviewAt: string | null;
+}
+
 export interface AttemptResult {
   id: string;
   conceptState: ConceptState;
@@ -130,6 +141,32 @@ export class SessionRepository {
         [studentId],
       );
       return result.rows.map(toObjective);
+    });
+  }
+
+  async listProgress(studentId: string): Promise<StudyProgress[]> {
+    return this.withServiceContext(async (client) => {
+      const result = await client.query<StudyProgressRow>(
+        `SELECT state.concept_id, concept.name AS concept_name, topic.name AS topic_name,
+                state.mastery, state.retention, state.confidence,
+                state.evidence_count, state.next_review_at
+         FROM cognition.student_concept_state state
+         JOIN catalog.concepts concept ON concept.id = state.concept_id
+         JOIN catalog.topics topic ON topic.id = concept.topic_id
+         WHERE state.student_id = $1
+         ORDER BY state.next_review_at NULLS FIRST, state.mastery, concept.name`,
+        [studentId],
+      );
+      return result.rows.map((row) => ({
+        conceptId: row.concept_id,
+        conceptName: row.concept_name,
+        topicName: row.topic_name,
+        mastery: Number(row.mastery),
+        retention: Number(row.retention),
+        confidence: Number(row.confidence),
+        evidenceCount: Number(row.evidence_count),
+        nextReviewAt: row.next_review_at,
+      }));
     });
   }
 
@@ -201,55 +238,61 @@ export class SessionRepository {
     conceptId?: string | null,
   ): Promise<GeneratedActivity> {
     const decision = decideNextActivity(signals);
-    return this.withServiceContext(async (client) => {
-      const session = await client.query<{ id: string }>(
-        `SELECT id FROM learning.study_sessions
-         WHERE id = $1 AND student_id = $2 AND status IN ('ACTIVE', 'PAUSED')
-         FOR UPDATE`,
-        [sessionId, studentId],
-      );
-      if (!session.rows[0]) throw new Error('session not found');
+    return this.withServiceContext((client) =>
+      this.appendGeneratedActivity(
+        client,
+        studentId,
+        sessionId,
+        decision,
+        signals,
+        conceptId,
+      ),
+    );
+  }
 
-      const activity = await client.query<StudyActivityRow>(
-        `INSERT INTO learning.activities
-          (session_id, concept_id, type, sequence, policy, reason, confidence)
-         SELECT $1, $2, $3::learning.activity_type,
-                COALESCE(MAX(sequence), 0) + 1, $4, $5, $6
-         FROM learning.activities
-         WHERE session_id = $1
-         RETURNING id, concept_id, type, sequence, policy, reason,
-                   confidence, payload, completed_at`,
-        [
-          sessionId,
-          conceptId || null,
-          decision.activity,
-          decision.policy,
-          decision.reason,
-          decision.confidence,
-        ],
+  async generateNextActivityFromState(
+    studentId: string,
+    sessionId: string,
+  ): Promise<GeneratedActivity> {
+    return this.withServiceContext(async (client) => {
+      const target = await client.query<AdaptiveTargetRow>(
+        `SELECT concept.id AS concept_id,
+                COALESCE(state.mastery, 0) AS mastery,
+                COALESCE(state.retention, 0) AS retention,
+                COALESCE(state.next_review_at <= now(), false) AS review_due,
+                COUNT(misconception.id) FILTER (
+                  WHERE misconception.status IN ('SUSPECTED', 'CONFIRMED')
+                )::integer AS misconception_count
+         FROM catalog.concepts concept
+         LEFT JOIN cognition.student_concept_state state
+           ON state.concept_id = concept.id AND state.student_id = $1
+         LEFT JOIN cognition.misconceptions misconception
+           ON misconception.concept_id = concept.id AND misconception.student_id = $1
+         WHERE concept.active
+         GROUP BY concept.id, state.mastery, state.retention, state.next_review_at
+         ORDER BY COALESCE(state.next_review_at <= now(), false) DESC,
+                  COALESCE(state.mastery, 0), COALESCE(state.retention, 0), concept.name
+         LIMIT 1`,
+        [studentId],
       );
-      await client.query(
-        `INSERT INTO cognition.decisions
-          (student_id, session_id, decision_type, decision, reason, policy,
-           confidence, evidence)
-         VALUES ($1, $2, 'NEXT_ACTIVITY', $3::jsonb, $4, $5, $6, $7::jsonb)`,
-        [
-          studentId,
-          sessionId,
-          JSON.stringify(decision),
-          decision.reason,
-          decision.policy,
-          decision.confidence,
-          JSON.stringify([signals]),
-        ],
+      const row = target.rows[0];
+      if (!row) throw new Error('no active concepts found');
+      const signals: StudySignals = {
+        mastery: Number(row.mastery),
+        retention: Number(row.retention),
+        prerequisiteMastery: 1,
+        misconceptionCount: Number(row.misconception_count),
+        reviewDue: row.review_due,
+      };
+      const decision = decideNextActivity(signals);
+      return this.appendGeneratedActivity(
+        client,
+        studentId,
+        sessionId,
+        decision,
+        signals,
+        row.concept_id,
       );
-      await client.query(
-        `UPDATE learning.study_sessions
-         SET last_activity_at = now(), version = version + 1, updated_at = now()
-         WHERE id = $1`,
-        [sessionId],
-      );
-      return { activity: toActivity(activity.rows[0]), decision };
     });
   }
 
@@ -390,6 +433,64 @@ export class SessionRepository {
     });
   }
 
+  private async appendGeneratedActivity(
+    client: PoolClient,
+    studentId: string,
+    sessionId: string,
+    decision: StudyDecision,
+    signals: StudySignals,
+    conceptId?: string | null,
+  ): Promise<GeneratedActivity> {
+    const session = await client.query<{ id: string }>(
+      `SELECT id FROM learning.study_sessions
+       WHERE id = $1 AND student_id = $2 AND status IN ('ACTIVE', 'PAUSED')
+       FOR UPDATE`,
+      [sessionId, studentId],
+    );
+    if (!session.rows[0]) throw new Error('session not found');
+
+    const activity = await client.query<StudyActivityRow>(
+      `INSERT INTO learning.activities
+        (session_id, concept_id, type, sequence, policy, reason, confidence)
+       SELECT $1, $2, $3::learning.activity_type,
+              COALESCE(MAX(sequence), 0) + 1, $4, $5, $6
+       FROM learning.activities
+       WHERE session_id = $1
+       RETURNING id, concept_id, type, sequence, policy, reason,
+                 confidence, payload, completed_at`,
+      [
+        sessionId,
+        conceptId || null,
+        decision.activity,
+        decision.policy,
+        decision.reason,
+        decision.confidence,
+      ],
+    );
+    await client.query(
+      `INSERT INTO cognition.decisions
+        (student_id, session_id, decision_type, decision, reason, policy,
+         confidence, evidence)
+       VALUES ($1, $2, 'NEXT_ACTIVITY', $3::jsonb, $4, $5, $6, $7::jsonb)`,
+      [
+        studentId,
+        sessionId,
+        JSON.stringify(decision),
+        decision.reason,
+        decision.policy,
+        decision.confidence,
+        JSON.stringify([signals]),
+      ],
+    );
+    await client.query(
+      `UPDATE learning.study_sessions
+       SET last_activity_at = now(), version = version + 1, updated_at = now()
+       WHERE id = $1`,
+      [sessionId],
+    );
+    return { activity: toActivity(activity.rows[0]), decision };
+  }
+
   private async withServiceContext<T>(
     operation: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
@@ -427,6 +528,25 @@ interface StudyObjectiveRow {
   name: string;
   target_date: string | null;
   priority: number;
+}
+
+interface StudyProgressRow {
+  concept_id: string;
+  concept_name: string;
+  topic_name: string;
+  mastery: number | string;
+  retention: number | string;
+  confidence: number | string;
+  evidence_count: number | string;
+  next_review_at: string | null;
+}
+
+interface AdaptiveTargetRow {
+  concept_id: string;
+  mastery: number | string;
+  retention: number | string;
+  review_due: boolean;
+  misconception_count: number | string;
 }
 
 interface StudyActivityRow {

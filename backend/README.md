@@ -17,6 +17,7 @@ A porta padrão é `3000` e pode ser alterada com a variável `PORT`.
 
 ```bash
 yarn build:backend
+yarn dev:worker # processa a outbox e liquida uso do tutor
 yarn workspace @app-estudantes/backend test:unit
 yarn workspace @app-estudantes/backend test:e2e
 yarn workspace @app-estudantes/backend lint
@@ -27,6 +28,9 @@ O código de produção fica em `src/`, os testes unitários acompanham os arqui
 ## Endpoints iniciais
 
 - `GET /api/v1/health`: disponibilidade do serviço;
+- `GET /api/v1/metrics`: contagens e idade dos jobs da outbox;
+- `GET /api/v1/onboarding/catalog/options`: catálogo para revisão por REVIEWER/ADMIN;
+- `PATCH /api/v1/onboarding/catalog/options/:kind/:code`: aprova, arquiva ou devolve um item para rascunho;
 - `GET /api/v1/system/context`: versão e capacidades disponíveis;
 - `POST /api/v1/exams/validate-subject`: valida disciplina contra o blueprint vigente;
 - `POST /api/v1/study/next-activity`: produz uma decisão pedagógica determinística;

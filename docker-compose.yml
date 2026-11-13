@@ -24,6 +24,22 @@ services:
       database:
         condition: service_healthy
 
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    init: true
+    command: ['sh', '-c', 'yarn workspace @app-estudantes/backend build && yarn workspace @app-estudantes/backend start:worker']
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}
+    volumes:
+      - ./backend/src:/app/backend/src
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:17-alpine
     environment:

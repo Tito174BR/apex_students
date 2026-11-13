@@ -6,6 +6,7 @@ import type {
   SessionActivity,
   StudyAttempt,
   StudyObjective,
+  StudyProgress,
   StudySession,
   StudySignals,
 } from '@/types/api'
@@ -15,6 +16,7 @@ export const useStudySessionStore = defineStore('study-session', {
     current: null as StudySession | null,
     objectives: [] as StudyObjective[],
     activities: [] as SessionActivity[],
+    progress: [] as StudyProgress[],
     loading: false,
     error: '',
   }),
@@ -24,6 +26,7 @@ export const useStudySessionStore = defineStore('study-session', {
       this.error = ''
       try {
         this.current = await api.getCurrentStudySession()
+        if (this.current) this.progress = await api.getStudyProgress()
         return this.current
       } catch {
         this.error = 'Não foi possível carregar sua sessão de estudo.'
@@ -49,6 +52,7 @@ export const useStudySessionStore = defineStore('study-session', {
       try {
         this.current = await api.startStudySession(objectiveId)
         this.activities = await api.getSessionActivities(this.current.id)
+        this.progress = await api.getStudyProgress()
         return this.current
       } catch {
         this.error = 'Não foi possível iniciar a sessão de estudo.'
@@ -71,7 +75,7 @@ export const useStudySessionStore = defineStore('study-session', {
       return activity
     },
 
-    async generateNextActivity(signals: StudySignals, conceptId?: string) {
+    async generateNextActivity(signals?: StudySignals, conceptId?: string) {
       if (!this.current) return null
       const result = await api.generateNextActivity(this.current.id, signals, conceptId)
       this.activities.push(result.activity)
@@ -88,7 +92,9 @@ export const useStudySessionStore = defineStore('study-session', {
       input: Parameters<typeof api.recordStudyAttempt>[2],
     ): Promise<StudyAttempt | null> {
       if (!this.current) return null
-      return api.recordStudyAttempt(this.current.id, activityId, input)
+      const attempt = await api.recordStudyAttempt(this.current.id, activityId, input)
+      this.progress = await api.getStudyProgress()
+      return attempt
     },
 
     async transition(to: SessionStatus): Promise<StudySession | null> {

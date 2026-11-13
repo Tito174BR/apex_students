@@ -12,8 +12,7 @@ const auth = useAuthStore()
 
 onMounted(() => {
   initTheme()
-  auth.restoreSession()
-  auth.restoreRegisteredEmails()
+  void auth.restoreSession()
 })
 </script>
 

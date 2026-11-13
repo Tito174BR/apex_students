@@ -66,16 +66,7 @@ async function recordAttempt(): Promise<void> {
 async function generateNextActivity(): Promise<void> {
   generating.value = true
   try {
-    const result = await study.generateNextActivity(
-      {
-        mastery: 0.5,
-        retention: 0.5,
-        prerequisiteMastery: 0.8,
-        misconceptionCount: 0,
-        reviewDue: false,
-      },
-      conceptId.value || undefined,
-    )
+    const result = await study.generateNextActivity(undefined, conceptId.value || undefined)
     if (result) attemptActivityId.value = result.activity.id
   } finally {
     generating.value = false
@@ -130,6 +121,16 @@ async function generateNextActivity(): Promise<void> {
         <p v-if="study.activities.length" class="activity-count">
           {{ study.activities.length }} atividade(s) disponível(is) nesta sessão.
         </p>
+
+        <div v-if="study.progress.length" class="progress-panel">
+          <h2>Seu estado de aprendizagem</h2>
+          <ul>
+            <li v-for="item in study.progress.slice(0, 5)" :key="item.conceptId">
+              <span>{{ item.conceptName }} · {{ item.topicName }}</span>
+              <strong>{{ Math.round(item.mastery * 100) }}% domínio</strong>
+            </li>
+          </ul>
+        </div>
         <div class="activity-panel">
           <h2>Próxima atividade</h2>
           <input v-model="conceptId" placeholder="UUID do conceito (opcional)" />
@@ -231,6 +232,40 @@ select {
 .activity-panel h2 {
   font-size: 1.05rem;
   margin: 0;
+}
+
+.progress-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.progress-panel h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.progress-panel ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-panel li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.progress-panel strong {
+  color: var(--text);
+  white-space: nowrap;
 }
 dl {
   display: grid;

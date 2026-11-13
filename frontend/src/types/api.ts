@@ -47,6 +47,17 @@ export interface StudyObjective {
   priority: number
 }
 
+export interface StudyProgress {
+  conceptId: string
+  conceptName: string
+  topicName: string
+  mastery: number
+  retention: number
+  confidence: number
+  evidenceCount: number
+  nextReviewAt: string | null
+}
+
 export interface SessionActivity {
   id: string
   conceptId: string | null
@@ -118,6 +129,57 @@ export interface CatalogOption {
   id: string
   label: string
   group?: string
+}
+
+export interface PlanFeature {
+  icon: string
+  label: string
+}
+
+export interface Plan {
+  code: 'FREE' | 'PRO' | 'APEX'
+  name: string
+  priceCents: number
+  priceSuffix: string | null
+  description: string
+  featured: boolean
+  monthlyAiTokens: number
+  dailyQuestions: number
+  maxActiveObjectives: number
+  features: PlanFeature[]
+}
+
+export interface PlanUsage {
+  planCode: Plan['code']
+  dailyQuestions: number
+  monthlyAiTokens: number
+  questionsToday: number
+  tokensThisMonth: number
+}
+
+export interface SocialProfile {
+  username: string
+  name: string
+  bio: string
+  visibility: 'PUBLIC' | 'PRIVATE'
+}
+
+export interface SocialPost {
+  id: string
+  username: string
+  name: string
+  body: string
+  createdAt: string
+  groupSlug: string | null
+}
+
+export interface SocialGroup {
+  id: string
+  slug: string
+  name: string
+  description: string
+  visibility: 'PUBLIC' | 'PRIVATE'
+  memberCount: number
 }
 
 export interface SubjectTopics {

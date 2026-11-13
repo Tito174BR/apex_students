@@ -54,6 +54,21 @@ const router = createRouter({
       name: 'study-session',
       component: () => import('../views/StudySessionView.vue'),
     },
+    {
+      path: '/u/:username',
+      name: 'social-profile',
+      component: () => import('../views/SocialProfileView.vue'),
+    },
+    {
+      path: '/grupos',
+      name: 'social-groups',
+      component: () => import('../views/SocialGroupsView.vue'),
+    },
+    {
+      path: '/grupos/:slug',
+      name: 'social-group',
+      component: () => import('../views/SocialGroupView.vue'),
+    },
   ],
 })
 

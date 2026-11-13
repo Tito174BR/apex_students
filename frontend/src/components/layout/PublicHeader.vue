@@ -15,6 +15,7 @@ const navLinks = [
   { to: '/', label: 'Início' },
   { to: '/ferramentas', label: 'Ferramentas' },
   { to: '/planos', label: 'Planos' },
+  { to: '/grupos', label: 'Grupos' },
   { to: '/quem-somos', label: 'Quem somos' },
   { to: '/apoie', label: 'Apoie o projeto' },
 ]

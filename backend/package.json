@@ -14,6 +14,7 @@
     "start:dev": "nodemon --watch src --ext ts,json --exec \"yarn build && node dist/main.js\" --delay 300ms",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "start:worker": "node dist/worker.js",
     "db:migrate": "yarn build && node dist/platform/database/migrate.js",
     "lint": "oxlint --type-aware src/ test/",
     "lint:fix": "oxlint --type-aware --fix src/ test/",

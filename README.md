@@ -32,6 +32,8 @@ docker compose up --build
 - API: http://localhost:3000/api/v1/health
 - Frontend: http://localhost:5173
 
+O Compose também sobe um `worker` separado para processar a outbox transacional.
+
 Ambos os serviços rodam em modo desenvolvimento com hot-reload: alterações em `backend/src/` reiniciam a API (via `nodemon`) e alterações em `frontend/src` são refletidas no navegador pelo Vite (HMR).
 
 Para derrubar:
@@ -77,6 +79,9 @@ Frontend (terminal 2):
 
 ```bash
 yarn dev:frontend  # http://localhost:5173
+
+# terminal 3, depois de compilar o backend
+yarn dev:worker
 ```
 
 O atalho `yarn dev` (sem variável nenhuma) só inicia o frontend — a API precisa do passo 4 em outro terminal, com as variáveis exportadas.
