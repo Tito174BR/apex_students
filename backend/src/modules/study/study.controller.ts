@@ -4,6 +4,9 @@ import {
   Controller,
   Inject,
   HttpCode,
+  NotFoundException,
+  Param,
+  Patch,
   Post,
   Req,
   ServiceUnavailableException,
@@ -20,6 +23,11 @@ import {
   type RetentionForecastInput,
 } from '../../core/study/retention-forecast.js';
 import { StudyDecisionRepository } from './study-decision.repository.js';
+import {
+  allowedMisconceptionSources,
+  confirmedMisconception,
+} from '../../core/study/misconception.js';
+import { MisconceptionRepository } from './misconception.repository.js';
 
 @Controller('study')
 export class StudyController {
@@ -28,6 +36,8 @@ export class StudyController {
     private readonly decisions: StudyDecisionRepository | null = null,
     @Inject(AuthContextRepository)
     private readonly auth: AuthContextRepository | null = null,
+    @Inject(MisconceptionRepository)
+    private readonly misconceptions: MisconceptionRepository | null = null,
   ) {}
 
   @Post('retention-forecast')
@@ -73,11 +83,79 @@ export class StudyController {
     const decision = decide(signals);
     return this.decisions.record(context.user.id, sessionId, signals, decision);
   }
+
+  @Post('misconceptions')
+  @HttpCode(200)
+  async confirmMisconception(
+    @Body() body: ConfirmMisconceptionRequest,
+    @Req() request: Request,
+  ) {
+    const context = await this.authenticated(request);
+    if (
+      typeof body.conceptId !== 'string' ||
+      !UUID_PATTERN.test(body.conceptId) ||
+      typeof body.description !== 'string' ||
+      typeof body.confidence !== 'number'
+    ) {
+      throw new BadRequestException('invalid misconception');
+    }
+    try {
+      return await this.misconceptions!.confirm(
+        context.user.id,
+        confirmedMisconception({
+          conceptId: body.conceptId,
+          description: body.description,
+          confidence: body.confidence,
+        }),
+      );
+    } catch (error) {
+      throw new BadRequestException(messageOf(error));
+    }
+  }
+
+  @Patch('misconceptions/:id')
+  async updateMisconception(
+    @Param('id') id: string,
+    @Body() body: { status?: unknown },
+    @Req() request: Request,
+  ) {
+    if (!UUID_PATTERN.test(id)) throw new BadRequestException('invalid id');
+    if (body.status !== 'WEAKENING' && body.status !== 'RESOLVED') {
+      throw new BadRequestException('invalid misconception status');
+    }
+    const context = await this.authenticated(request);
+    const updated = await this.misconceptions!.updateStatus(
+      context.user.id,
+      id,
+      body.status,
+      allowedMisconceptionSources(body.status),
+    );
+    if (!updated) throw new NotFoundException('misconception not found');
+    return updated;
+  }
+
+  private async authenticated(request: Request) {
+    if (!this.misconceptions?.available || !this.auth?.available) {
+      throw new ServiceUnavailableException('database is not configured');
+    }
+    const context = await this.auth.findByToken(readSessionToken(request));
+    if (!context) throw new BadRequestException('no active session');
+    return context;
+  }
 }
 
 interface PersistDecisionRequest extends Partial<StudySignals> {
   sessionId?: unknown;
 }
+
+interface ConfirmMisconceptionRequest {
+  conceptId?: unknown;
+  description?: unknown;
+  confidence?: unknown;
+}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function decide(body: Partial<StudySignals>): StudyDecision {
   if (!hasStudySignals(body)) {
@@ -119,4 +197,8 @@ function readSessionToken(request: Request): string {
     ?.split(';')
     .find((item) => item.trim().startsWith('apex_session='));
   return cookie?.trim().slice('apex_session='.length) || '';
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : 'invalid misconception';
 }

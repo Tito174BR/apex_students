@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthContextRepository } from '../auth/auth-context.repository.js';
 import { StudyController } from './study.controller.js';
 import { StudyDecisionRepository } from './study-decision.repository.js';
+import { MisconceptionRepository } from './misconception.repository.js';
 
 describe('StudyController', () => {
   it('records the explainable decision for the authenticated student', async () => {
@@ -35,5 +36,36 @@ describe('StudyController', () => {
       body,
       expect.objectContaining({ activity: 'REVIEW' }),
     );
+  });
+
+  it('persists only an explicitly confirmed hypothesis for the authenticated student', async () => {
+    const confirm = vi.fn().mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000004',
+      status: 'CONFIRMED',
+    });
+    const misconceptions = {
+      available: true,
+      confirm,
+    } as unknown as MisconceptionRepository;
+    const auth = {
+      available: true,
+      findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
+    } as unknown as AuthContextRepository;
+    const controller = new StudyController(null, auth, misconceptions);
+
+    await controller.confirmMisconception(
+      {
+        conceptId: '00000000-0000-4000-8000-000000000003',
+        description: '  Confunde numerador e denominador.  ',
+        confidence: 0.8,
+      },
+      { headers: { cookie: 'apex_session=token' } } as never,
+    );
+
+    expect(confirm).toHaveBeenCalledWith('student-1', {
+      conceptId: '00000000-0000-4000-8000-000000000003',
+      description: 'Confunde numerador e denominador.',
+      confidence: 0.8,
+    });
   });
 });
