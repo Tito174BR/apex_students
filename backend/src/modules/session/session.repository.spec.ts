@@ -7,8 +7,8 @@ describe('SessionRepository', () => {
       .fn()
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ rows: [{ id: 'session-1' }] })
       .mockResolvedValueOnce({ rows: [{ total: '2' }] })
+      .mockResolvedValueOnce({ rows: [{ id: 'session-1' }] })
       .mockResolvedValueOnce({
         rows: [
           {
@@ -46,8 +46,13 @@ describe('SessionRepository', () => {
     );
 
     expect(result.decision.activity).toBe('REMEDIATE');
-    expect(query.mock.calls[3]?.[1]).toEqual(['student-1', 'concept-1']);
+    // BEGIN, set_config, evidence, session lock, activity, decision, touch, COMMIT
+    expect(query.mock.calls[2]?.[0]).toContain("status = 'CONFIRMED'");
+    expect(query.mock.calls[2]?.[1]).toEqual(['student-1', 'concept-1']);
     expect(query.mock.calls[4]?.[1]?.[2]).toBe('REMEDIATE');
+    expect(JSON.parse(query.mock.calls[5]?.[1]?.[6])).toEqual([
+      expect.objectContaining({ misconceptionCount: 2 }),
+    ]);
     expect(release).toHaveBeenCalledOnce();
   });
 });
