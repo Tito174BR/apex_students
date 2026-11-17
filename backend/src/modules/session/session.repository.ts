@@ -237,17 +237,31 @@ export class SessionRepository {
     signals: StudySignals,
     conceptId?: string | null,
   ): Promise<GeneratedActivity> {
-    const decision = decideNextActivity(signals);
-    return this.withServiceContext((client) =>
-      this.appendGeneratedActivity(
+    return this.withServiceContext(async (client) => {
+      const evidence = conceptId
+        ? await client.query<{ total: string | number }>(
+            `SELECT coalesce(sum(evidence_count), 0) AS total
+             FROM cognition.misconceptions
+             WHERE student_id = $1 AND concept_id = $2 AND status = 'CONFIRMED'`,
+            [studentId, conceptId],
+          )
+        : null;
+      const effectiveSignals = {
+        ...signals,
+        ...(evidence
+          ? { misconceptionCount: Number(evidence.rows[0]?.total ?? 0) }
+          : {}),
+      };
+      const decision = decideNextActivity(effectiveSignals);
+      return this.appendGeneratedActivity(
         client,
         studentId,
         sessionId,
         decision,
-        signals,
+        effectiveSignals,
         conceptId,
-      ),
-    );
+      );
+    });
   }
 
   async generateNextActivityFromState(
@@ -260,9 +274,9 @@ export class SessionRepository {
                 COALESCE(state.mastery, 0) AS mastery,
                 COALESCE(state.retention, 0) AS retention,
                 COALESCE(state.next_review_at <= now(), false) AS review_due,
-                COUNT(misconception.id) FILTER (
-                  WHERE misconception.status IN ('SUSPECTED', 'CONFIRMED')
-                )::integer AS misconception_count
+                COALESCE(SUM(misconception.evidence_count) FILTER (
+                  WHERE misconception.status = 'CONFIRMED'
+                ), 0)::integer AS misconception_count
          FROM catalog.concepts concept
          LEFT JOIN cognition.student_concept_state state
            ON state.concept_id = concept.id AND state.student_id = $1
