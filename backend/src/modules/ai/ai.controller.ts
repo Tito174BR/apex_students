@@ -155,7 +155,7 @@ export class AiController {
 
   @Post('learning/reasoning/analyze')
   @HttpCode(200)
-  analyzeReasoning(
+  async analyzeReasoning(
     @Body() body: ReasoningBody,
     @Req() httpRequest: Request,
   ) {
@@ -167,7 +167,7 @@ export class AiController {
 
   @Post('learning/reasoning/socratic')
   @HttpCode(200)
-  socraticReasoning(
+  async socraticReasoning(
     @Body() body: ReasoningBody,
     @Req() httpRequest: Request,
   ) {
