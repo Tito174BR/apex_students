@@ -21,6 +21,10 @@ import {
 } from '../plans/plan-usage.repository.js';
 import { AI_PROVIDER, type AiProvider } from '../../core/ports/ai-provider.js';
 import { TutorService, type TutorRequest } from './tutor.service.js';
+import {
+  ReasoningCoachService,
+  type ReasoningContext,
+} from './reasoning-coach.service.js';
 
 interface TutorChatBody {
   message?: unknown;
@@ -28,11 +32,14 @@ interface TutorChatBody {
   maxOutputTokens?: unknown;
 }
 
+type ReasoningBody = Partial<Record<keyof ReasoningContext, unknown>>;
+
 @Controller()
 export class AiController {
   constructor(
     @Inject(AI_PROVIDER) private readonly aiProvider: AiProvider,
     private readonly tutorService: TutorService,
+    private readonly reasoningCoach: ReasoningCoachService,
     @Inject(AuthContextRepository) private readonly auth: AuthContextRepository,
     @Inject(PlanUsageRepository) private readonly usage: PlanUsageRepository,
     @Inject(JOB_QUEUE) private readonly jobs: JobQueue,
@@ -145,6 +152,120 @@ export class AiController {
       throw new BadGatewayException('AI provider is unavailable');
     }
   }
+
+  @Post('learning/reasoning/analyze')
+  @HttpCode(200)
+  analyzeReasoning(
+    @Body() body: ReasoningBody,
+    @Req() httpRequest: Request,
+  ) {
+    const context = reasoningContext(body);
+    return this.runReasoning(httpRequest, context, () =>
+      this.reasoningCoach.analyze(context),
+    );
+  }
+
+  @Post('learning/reasoning/socratic')
+  @HttpCode(200)
+  socraticReasoning(
+    @Body() body: ReasoningBody,
+    @Req() httpRequest: Request,
+  ) {
+    const context = reasoningContext(body);
+    return this.runReasoning(httpRequest, context, () =>
+      this.reasoningCoach.socratic(context),
+    );
+  }
+
+  private async runReasoning<
+    T extends {
+      model: string;
+      usage: {
+        promptTokens: number;
+        completionTokens: number;
+      };
+    },
+  >(
+    httpRequest: Request,
+    context: ReasoningContext,
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    if (!this.auth.available || !this.usage.available) {
+      throw new BadGatewayException('database is not configured');
+    }
+    const account = await this.auth.findByToken(readSessionToken(httpRequest));
+    if (!account) throw new BadRequestException('no active session');
+
+    const userId = account.user.id;
+    let reservationId: string | undefined;
+    let providerSucceeded = false;
+    try {
+      reservationId = await this.usage.reserveTutorQuota(
+        userId,
+        randomUUID(),
+        estimateTokens(JSON.stringify(context), 700),
+      );
+      const startedAt = Date.now();
+      const response = await operation();
+      providerSucceeded = true;
+      const usage = {
+        provider: 'configured',
+        model: response.model,
+        promptTokens: response.usage.promptTokens,
+        completionTokens: response.usage.completionTokens,
+        latencyMs: Date.now() - startedAt,
+        success: true,
+      };
+      try {
+        await this.jobs.enqueue(
+          'AI_USAGE_SETTLE',
+          { reservationId, userId, usage },
+          { idempotencyKey: `ai-usage:${reservationId}` },
+        );
+      } catch {
+        await this.usage.settleTutorUsage(reservationId, userId, usage);
+      }
+      return response;
+    } catch (error) {
+      if (reservationId && !providerSucceeded) {
+        await this.usage
+          .releaseTutorReservation(reservationId, userId)
+          .catch(() => undefined);
+      }
+      if (error instanceof PlanQuotaExceededError) {
+        throw new HttpException(error.message, HttpStatus.TOO_MANY_REQUESTS);
+      }
+      throw new BadGatewayException('reasoning coach is unavailable');
+    }
+  }
+}
+
+function reasoningContext(body: ReasoningBody): ReasoningContext {
+  for (const field of ['question', 'studentReasoning'] as const) {
+    const value = body[field];
+    if (typeof value !== 'string' || !value.trim() || value.length > 4_000) {
+      throw new BadRequestException(`invalid ${field}`);
+    }
+  }
+  for (const field of ['givenAnswer', 'correctAnswer'] as const) {
+    const value = body[field];
+    if (
+      value !== undefined &&
+      (typeof value !== 'string' || value.length > 2_000)
+    ) {
+      throw new BadRequestException(`invalid ${field}`);
+    }
+  }
+  return {
+    question: String(body.question).trim(),
+    studentReasoning: String(body.studentReasoning).trim(),
+    ...(typeof body.givenAnswer === 'string' && body.givenAnswer.trim()
+      ? { givenAnswer: body.givenAnswer.trim() }
+      : {}),
+    ...(typeof body.correctAnswer === 'string' && body.correctAnswer.trim()
+      ? { correctAnswer: body.correctAnswer.trim() }
+      : {}),
+  };
 }
 
 function estimateTokens(message: string, maxOutputTokens: number): number {

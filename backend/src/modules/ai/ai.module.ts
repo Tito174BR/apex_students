@@ -4,6 +4,7 @@ import { ApexAiProvider } from '../../infrastructure/ai/apex-ai.provider.js';
 import { loadAiConfig } from '../../platform/config/ai-config.js';
 import { AiController } from './ai.controller.js';
 import { TutorService } from './tutor.service.js';
+import { ReasoningCoachService } from './reasoning-coach.service.js';
 import { AuthContextRepository } from '../auth/auth-context.repository.js';
 import { PlanUsageRepository } from '../plans/plan-usage.repository.js';
 import { DATABASE_POOL } from '../../platform/database/database.module.js';
@@ -12,6 +13,7 @@ import { DATABASE_POOL } from '../../platform/database/database.module.js';
   controllers: [AiController],
   providers: [
     TutorService,
+    ReasoningCoachService,
     {
       provide: AuthContextRepository,
       inject: [DATABASE_POOL],
