@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useStudySessionStore } from '@/stores/study-session'
 import type { SessionStatus } from '@/types/api'
+import ReasoningCoach from '@/components/study/ReasoningCoach.vue'
 
 const study = useStudySessionStore()
 const objectiveId = ref('')
@@ -138,6 +139,7 @@ async function generateNextActivity(): Promise<void> {
             Gerar atividade recomendada
           </button>
         </div>
+        <ReasoningCoach :concept-id="conceptId" />
         <div class="activity-panel">
           <h2>Adicionar atividade</h2>
           <select v-model="activityType" aria-label="Tipo da atividade">

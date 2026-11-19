@@ -10,6 +10,9 @@ import type {
   TutorChatRequest,
   TutorChatResponse,
   AuthContext,
+  ReasoningAnalysis,
+  ReasoningContextRequest,
+  SocraticLadder,
   SessionCheckpoint,
   SessionStatus,
   StudyAttempt,
@@ -17,6 +20,7 @@ import type {
   StudyObjective,
   StudyProgress,
   StudySession,
+  StoredMisconception,
   Plan,
   PlanUsage,
   SocialProfile,
@@ -109,6 +113,26 @@ export const api = {
     request<TutorChatResponse>('/tutor/chat', {
       method: 'POST',
       body: JSON.stringify(input),
+    }),
+  analyzeReasoning: (input: ReasoningContextRequest) =>
+    request<ReasoningAnalysis>('/learning/reasoning/analyze', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  getSocraticLadder: (input: ReasoningContextRequest) =>
+    request<SocraticLadder>('/learning/reasoning/socratic', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  confirmMisconception: (input: { conceptId: string; description: string; confidence: number }) =>
+    request<StoredMisconception>('/study/misconceptions', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  updateMisconceptionStatus: (id: string, status: 'WEAKENING' | 'RESOLVED') =>
+    request<StoredMisconception>(`/study/misconceptions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
     }),
   getExamTargets: (goal: string) =>
     request<{ items: CatalogOption[] }>(

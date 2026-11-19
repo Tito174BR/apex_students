@@ -125,6 +125,38 @@ export interface TutorChatResponse {
   }
 }
 
+export interface ReasoningContextRequest {
+  question: string
+  studentReasoning: string
+  givenAnswer?: string
+  correctAnswer?: string
+}
+
+export interface ReasoningAnalysis {
+  hypothesis: string
+  followUpQuestion: string
+  confidence: number
+}
+
+export interface SocraticLadder {
+  openingQuestion: string
+  hints: [string, string, string]
+  directAnswer: string
+}
+
+export type MisconceptionStatus = 'CONFIRMED' | 'WEAKENING' | 'RESOLVED'
+
+export interface StoredMisconception {
+  id: string
+  conceptId: string
+  description: string
+  status: MisconceptionStatus
+  evidenceCount: number
+  confidence: number
+  createdAt: string
+  updatedAt: string
+}
+
 export interface CatalogOption {
   id: string
   label: string
