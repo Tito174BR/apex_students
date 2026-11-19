@@ -65,9 +65,14 @@ describe('ReasoningCoach', () => {
       wrapper
         .findAll('button')
         .find((button) =>
-          ['Quero uma pista', 'Próxima pista', 'Ver resposta direta'].includes(button.text()),
+          ['Quero uma pergunta guia', 'Próxima pista', 'Ver resposta direta'].includes(
+            button.text(),
+          ),
         )!
 
+    await next().trigger('click')
+    expect(wrapper.text()).toContain('O que representa o denominador?')
+    expect(wrapper.text()).not.toContain('Pista 1')
     await next().trigger('click')
     expect(wrapper.text()).toContain('Pista 1')
     expect(wrapper.text()).not.toContain('Pista 2')

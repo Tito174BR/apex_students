@@ -62,7 +62,7 @@ async function revealHint(): Promise<void> {
   }
   await run(async () => {
     const response = await api.getSocraticLadder(context.value)
-    ladder.value = { ...response, revealed: 1 }
+    ladder.value = { ...response, revealed: 0 }
   })
 }
 
@@ -111,7 +111,7 @@ async function run(operation: () => Promise<void>): Promise<void> {
       >
         {{
           !ladder
-            ? 'Quero uma pista'
+            ? 'Quero uma pergunta guia'
             : ladder.revealed < 3
               ? 'Próxima pista'
               : ladder.revealed === 3
