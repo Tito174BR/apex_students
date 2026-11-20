@@ -99,17 +99,24 @@ export class StudyController {
     ) {
       throw new BadRequestException('invalid misconception');
     }
+    let input: ReturnType<typeof confirmedMisconception>;
     try {
-      return await this.misconceptions!.confirm(
-        context.user.id,
-        confirmedMisconception({
-          conceptId: body.conceptId,
-          description: body.description,
-          confidence: body.confidence,
-        }),
-      );
+      input = confirmedMisconception({
+        conceptId: body.conceptId,
+        description: body.description,
+        confidence: body.confidence,
+      });
     } catch (error) {
       throw new BadRequestException(messageOf(error));
+    }
+    try {
+      return await this.misconceptions!.confirm(context.user.id, input);
+    } catch (error) {
+      // 23503: FK violation, the concept does not exist. Other database errors stay 500.
+      if ((error as { code?: unknown }).code === '23503') {
+        throw new NotFoundException('concept not found');
+      }
+      throw error;
     }
   }
 

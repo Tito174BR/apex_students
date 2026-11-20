@@ -1,3 +1,4 @@
+import { HttpException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthContextRepository } from '../auth/auth-context.repository.js';
 import { StudyController } from './study.controller.js';
@@ -67,5 +68,37 @@ describe('StudyController', () => {
       description: 'Confunde numerador e denominador.',
       confidence: 0.8,
     });
+  });
+
+  it('does not leak database errors when confirming a hypothesis', async () => {
+    const confirm = vi
+      .fn()
+      .mockRejectedValueOnce(
+        Object.assign(new Error('violates foreign key constraint'), {
+          code: '23503',
+        }),
+      )
+      .mockRejectedValueOnce(new Error('connection terminated'));
+    const misconceptions = {
+      available: true,
+      confirm,
+    } as unknown as MisconceptionRepository;
+    const auth = {
+      available: true,
+      findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
+    } as unknown as AuthContextRepository;
+    const controller = new StudyController(null, auth, misconceptions);
+    const confirmRequest = () =>
+      controller.confirmMisconception(
+        {
+          conceptId: '00000000-0000-4000-8000-000000000003',
+          description: 'Confunde numerador e denominador.',
+          confidence: 0.8,
+        },
+        { headers: { cookie: 'apex_session=token' } } as never,
+      );
+
+    await expect(confirmRequest()).rejects.toBeInstanceOf(NotFoundException);
+    await expect(confirmRequest()).rejects.not.toBeInstanceOf(HttpException);
   });
 });
