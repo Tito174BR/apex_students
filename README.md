@@ -7,6 +7,19 @@ Monorepo da aplicação para estudantes, composto por dois workspaces Yarn (v1, 
 
 A API expõe suas rotas sob o prefixo `/api/v1`. Em desenvolvimento, o Vite do frontend faz proxy de `/api` para a API, então o browser sempre fala com `http://localhost:5173` e as chamadas são encaminhadas automaticamente.
 
+## Funcionalidades
+
+- **Conta e onboarding:** cadastro, login, Google opcional, sessão por cookie HttpOnly e wizard em `/comecar`.
+- **Sessão de estudo (`/estudar`):** atividades geradas por uma política pedagógica determinística (`backend/src/core`), tentativas, estado por conceito e decisões auditáveis.
+- **Raio-X do raciocínio:** a IA sugere uma hipótese sobre o erro do aluno. Ela só é gravada em `cognition.misconceptions` quando o aluno confirma, e só misconceptions `CONFIRMED` pesam na próxima atividade. O aluno pode marcá-las como `WEAKENING` ou `RESOLVED`.
+- **Tutor socrático:** uma pergunta guia, três pistas liberadas uma por vez e a resposta direta só depois da terceira. Não altera nota nem mastery.
+- **Radar do Futuro (`/radar-do-futuro`):** compara a retenção projetada em três cenários.
+- **Planos Free, Pro e Apex:** cotas de IA por plano, com uso liquidado pelo worker.
+- **Social:** perfil público em `/u/:username`, feed, grupos e moderação de denúncias.
+- **PWA:** instalável em desktop e celular, sem cache da API.
+
+As regras de produto estão em [Regras de negócio](BUSINESS_RULES.md), e as rotas em [API](docs/API.md).
+
 ## Estrutura
 
 ```
@@ -58,6 +71,8 @@ yarn install
 cp .env.example .env
 docker compose up -d database
 ```
+
+As rotas de IA (tutor, Raio-X e pistas socráticas) precisam de `AI_API_KEY` no `.env` (`AI_BASE_URL` e `AI_MODEL` têm padrão em `backend/src/platform/config/ai-config.ts`). hCaptcha e Google são opcionais: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets somem do frontend. Nunca versione o `.env`.
 
 **3. Exporte as variáveis e rode as migrations** (uma vez, ou sempre que houver migration nova):
 

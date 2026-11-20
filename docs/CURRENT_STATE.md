@@ -1,6 +1,6 @@
 # Estado atual
 
-Revisado em: 2026-11-12
+Revisado em: 2026-11-20
 
 Este documento descreve somente o que existe no código.
 
