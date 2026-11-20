@@ -83,6 +83,19 @@ Probabilidades usam o intervalo inclusivo de `0` a `1`. `misconceptionCount` dev
 
 Retorna curvas estimadas para não revisar, fazer uma revisão curta e praticar. O horizonte deve ser um inteiro entre 1 e 90 dias. A projeção é uma política pedagógica determinística, não uma previsão científica calibrada.
 
+`POST /study/misconceptions` confirma uma hipótese para o estudante autenticado:
+
+```json
+{
+  "conceptId": "uuid",
+  "description": "Confunde numerador e denominador.",
+  "confidence": 0.8
+}
+```
+
+Confirmações repetidas da mesma descrição e conceito incrementam a evidência.
+`PATCH /study/misconceptions/:id` aceita `WEAKENING` ou `RESOLVED`.
+
 ## Session
 
 - `POST /sessions` — inicia uma sessão para um objetivo ativo do estudante;
@@ -116,6 +129,8 @@ sessão autenticada. O payload combina `sessionId` com os mesmos sinais de
 - `GET /ai/health`
 - `GET /ai/models`
 - `POST /tutor/chat`
+- `POST /learning/reasoning/analyze`
+- `POST /learning/reasoning/socratic`
 
 O tutor exige sessão autenticada, aplica as cotas do plano da conta e registra o
 uso de tokens em `ai.usage_events`.
@@ -129,3 +144,8 @@ uso de tokens em `ai.usage_events`.
 ```
 
 O limite atual é de 1.000 tokens de saída e 12.000 caracteres de entrada por chamada. A resposta inclui uso de tokens retornado pelo provider.
+
+As duas rotas de raciocínio recebem `question`, `studentReasoning`, `givenAnswer?`
+e `correctAnswer?`. A primeira devolve uma hipótese validada; a segunda devolve
+uma pergunta inicial, exatamente três pistas e a resposta direta. A interface
+revela esse conteúdo progressivamente.

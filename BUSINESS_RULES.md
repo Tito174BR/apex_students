@@ -19,15 +19,21 @@ As regras 001 e 002 possuem fundação executável e testes em `backend/src/core
 - **BR-STUDY-003**: erros recorrentes aumentam evidência de misconception e exigem remediação.
 - **BR-STUDY-004**: sessões seguem transições explícitas de estado.
 - **BR-STUDY-005**: projeções de retenção devem ser apresentadas como estimativas pedagógicas e nunca como previsões científicas calibradas.
+- **BR-STUDY-006**: o Raio-X do raciocínio produz somente uma hipótese. Ela vira
+  evidência persistida depois da confirmação explícita do estudante e pode ser
+  marcada como enfraquecendo ou resolvida. Somente evidência `CONFIRMED`
+  influencia a próxima atividade.
+- **BR-STUDY-007**: o tutor socrático oferece uma pergunta inicial e três pistas
+  progressivas antes da resposta direta; revelar pistas nunca altera nota ou domínio.
 
 Essas regras possuem implementação inicial em `backend/src/core/study` e `backend/src/core/session`.
 
 ## AI
 
 - **BR-AI-001**: LLM não é autoridade de regra de negócio.
-- **BR-AI-002**: saída estruturada de IA futura deverá ser validada antes de entrar no domínio.
+- **BR-AI-002**: saída estruturada de IA deve ser validada antes de entrar no domínio.
 
-Ainda não existe integração com IA neste repositório.
+O tutor e o coach de raciocínio usam o provider OpenAI-compatible existente.
 
 ## Quality
 

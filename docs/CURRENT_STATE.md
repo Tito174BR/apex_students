@@ -33,6 +33,8 @@ Este documento descreve somente o que existe no código.
 - tentativas de atividades persistidas com atualização determinística de `student_concept_state`;
 - decisões pedagógicas explicáveis persistidas em `cognition.decisions`;
 - atividades de sessão criadas manualmente ou geradas pela política pedagógica, com sequência e auditoria da decisão;
+- Raio-X do raciocínio na sessão de estudo: hipótese estruturada da IA, confirmação explícita vinculada ao conceito, estados de enfraquecimento/resolução e evidência confirmada alimentando remediação;
+- tutor socrático com pergunta inicial, três pistas progressivas e resposta direta revelada somente depois delas;
 - cobertura unitária e e2e para os novos contratos de autenticação e estudo.
 - catálogo persistido de planos Free, Pro e Apex com limites de IA, perguntas e objetivos;
 - cotas do plano aplicadas ao tutor, com consumo diário/mensal exposto por `GET /users/me/ai-usage`;
