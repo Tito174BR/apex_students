@@ -22,10 +22,13 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/api/v1/health')
       .expect(200)
-      .expect({
-        status: 'ok',
-        service: 'app-estudantes-api',
-        apiVersion: 'v1',
+      .expect(({ body }: { body: Record<string, unknown> }) => {
+        expect(body).toMatchObject({
+          service: 'app-estudantes-api',
+          apiVersion: 'v1',
+        });
+        // Without a reachable database the API stays up but reports degraded.
+        expect(body.status).toBe(body.database === 'ok' ? 'ok' : 'degraded');
       });
   });
 
