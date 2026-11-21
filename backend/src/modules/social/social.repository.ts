@@ -200,6 +200,7 @@ export class SocialRepository {
          LEFT JOIN identity.student_profiles sp ON sp.user_id = post.user_id
          LEFT JOIN social.groups g ON g.id = post.group_id
          WHERE post.status = 'PUBLISHED'
+           AND (g.id IS NULL OR g.visibility = 'PUBLIC')
            AND ($2::text IS NULL OR p.username = $2)
            AND ($3::text IS NULL OR g.slug = $3)
          ORDER BY post.created_at DESC

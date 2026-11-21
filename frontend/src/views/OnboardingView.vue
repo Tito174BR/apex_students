@@ -305,6 +305,7 @@ async function advance(): Promise<void> {
       email: email.value,
       password: password.value,
       passwordConfirmation: passwordConfirmation.value,
+      captchaToken: captchaToken.value,
     })
     if (!ok) {
       accountError.value = auth.registerError

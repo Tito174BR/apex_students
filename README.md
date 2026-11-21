@@ -72,7 +72,7 @@ cp .env.example .env
 docker compose up -d database
 ```
 
-As rotas de IA (tutor, Raio-X e pistas socráticas) precisam de `AI_API_KEY` no `.env` (`AI_BASE_URL` e `AI_MODEL` têm padrão em `backend/src/platform/config/ai-config.ts`). hCaptcha e Google são opcionais: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets somem do frontend. Nunca versione o `.env`.
+As rotas de IA (tutor, Raio-X e pistas socráticas) precisam de `AI_API_KEY` no `.env` (`AI_BASE_URL` e `AI_MODEL` têm padrão em `backend/src/platform/config/ai-config.ts`). hCaptcha e Google são opcionais: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets somem do frontend. Configure `HCAPTCHA_SECRET_KEY` e `VITE_HCAPTCHA_SITE_KEY` juntas: com a chave secreta, o backend exige o token do captcha no login e no cadastro, e sem a site key o frontend não tem como enviá-lo. Nunca versione o `.env`.
 
 **3. Exporte as variáveis e rode as migrations** (uma vez, ou sempre que houver migration nova):
 

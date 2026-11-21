@@ -117,6 +117,37 @@ export class AuthContextRepository {
     metadata: SessionMetadata,
   ): Promise<{ context: AuthContext; token: string }> {
     return this.withServiceContext(async (client) => {
+      const previous = await client.query<{
+        id: string;
+        email_verified_at: Date | null;
+      }>(
+        `SELECT id, email_verified_at FROM identity.users
+         WHERE email = $1 AND deleted_at IS NULL
+         FOR UPDATE`,
+        [normalizeEmail(identity.email)],
+      );
+      const unverifiedAccount = previous.rows[0];
+      if (
+        identity.emailVerified &&
+        unverifiedAccount &&
+        !unverifiedAccount.email_verified_at
+      ) {
+        // Conta criada com senha sem provar o e-mail: quem a criou pode não ser o dono.
+        // O dono comprovado pelo Google assume; a senha e as sessões antigas deixam de valer.
+        await client.query(
+          `UPDATE identity.users
+           SET password_hash = NULL,
+               status = CASE WHEN status = 'ACTIVE' THEN 'PENDING'::identity.user_status ELSE status END
+           WHERE id = $1`,
+          [unverifiedAccount.id],
+        );
+        await client.query(
+          `UPDATE identity.auth_sessions SET revoked_at = now()
+           WHERE user_id = $1 AND revoked_at IS NULL`,
+          [unverifiedAccount.id],
+        );
+      }
+
       const result = await client.query<{
         id: string;
         email: string;

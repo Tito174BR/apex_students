@@ -38,7 +38,7 @@ async function submitLogin(): Promise<void> {
     captchaError.value = 'Confirme que você não é um robô.'
     return
   }
-  const ok = await auth.login(loginForm.value)
+  const ok = await auth.login({ ...loginForm.value, captchaToken: captchaToken.value })
   if (!ok) {
     hcaptchaWidget.value?.reset()
     captchaToken.value = ''

@@ -163,13 +163,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ credential }),
     }),
-  login: (payload: { email: string; password: string }) =>
+  login: (payload: { email: string; password: string; captchaToken?: string }) =>
     request<AuthContext>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   getSession: () => request<AuthContext>('/auth/session'),
-  register: (payload: { name: string; email: string; password: string }) =>
+  register: (payload: { name: string; email: string; password: string; captchaToken?: string }) =>
     request<AuthContext>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),

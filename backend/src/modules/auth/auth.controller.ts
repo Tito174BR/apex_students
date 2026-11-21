@@ -5,6 +5,7 @@ import {
   Controller,
   ConflictException,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -41,6 +42,7 @@ interface PasswordAuthBody {
   email?: unknown;
   password?: unknown;
   name?: unknown;
+  captchaToken?: unknown;
 }
 
 interface ProfileBody {
@@ -85,6 +87,7 @@ export class AuthController {
         'password must have between 8 and 128 characters',
       );
     }
+    await this.requireCaptcha(body.captchaToken, request);
     if (!this.authContext?.available) throw this.databaseUnavailable();
 
     try {
@@ -113,6 +116,7 @@ export class AuthController {
     const email = this.requireText(body.email, 'email');
     const password = this.requireText(body.password, 'password');
     if (!isEmail(email)) throw new BadRequestException('email is invalid');
+    await this.requireCaptcha(body.captchaToken, request);
     if (!this.authContext?.available) throw this.databaseUnavailable();
     const result = await this.authContext.login(
       email,
@@ -183,6 +187,10 @@ export class AuthController {
         'Não foi possível verificar as credenciais do Google',
       );
     }
+    // Sem e-mail verificado pelo Google, qualquer um poderia assumir a conta com esse e-mail.
+    if (!identity.emailVerified) {
+      throw new ForbiddenException('Google account email is not verified');
+    }
     if (!this.authContext?.available) throw this.databaseUnavailable();
     const result = await this.authContext.loginWithGoogle(
       identity,
@@ -217,6 +225,21 @@ export class AuthController {
       await this.authContext.revoke(readSessionToken(request));
     }
     response.clearCookie(SESSION_COOKIE, { path: '/' });
+  }
+
+  // Com hCaptcha configurado, login e cadastro só passam com token validado no servidor.
+  private async requireCaptcha(token: unknown, request: Request) {
+    if (!this.captchaVerifier) return;
+    if (typeof token !== 'string' || !token.trim()) {
+      throw new BadRequestException('captcha token is required');
+    }
+    let success: boolean;
+    try {
+      ({ success } = await this.captchaVerifier.verify(token, request.ip));
+    } catch {
+      throw new BadGatewayException('captcha verification is unavailable');
+    }
+    if (!success) throw new BadRequestException('captcha verification failed');
   }
 
   private requireText(value: unknown, field: string): string {

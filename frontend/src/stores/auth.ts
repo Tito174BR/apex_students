@@ -9,6 +9,7 @@ export interface AuthUser {
 interface LoginPayload {
   email: string
   password: string
+  captchaToken?: string
 }
 
 interface RegisterPayload {
@@ -16,6 +17,7 @@ interface RegisterPayload {
   email: string
   password: string
   passwordConfirmation: string
+  captchaToken?: string
 }
 
 function isValidEmail(email: string): boolean {
@@ -98,6 +100,7 @@ export const useAuthStore = defineStore('auth', {
           name: payload.name,
           email: payload.email,
           password: payload.password,
+          captchaToken: payload.captchaToken,
         })
         this.user = context.user
         return true

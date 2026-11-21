@@ -97,6 +97,20 @@ describe('useAuthStore', () => {
     expect(localStorage.getItem('apex-student-user')).toBeNull()
   })
 
+  it('envia o token do captcha para o backend validar no cadastro', async () => {
+    const auth = useAuthStore()
+    await auth.register({
+      name: 'Aluno Exemplo',
+      email: 'aluno@exemplo.com',
+      password: 'senha1234',
+      passwordConfirmation: 'senha1234',
+      captchaToken: 'token-hcaptcha',
+    })
+    expect(apiMock.register).toHaveBeenCalledWith(
+      expect.objectContaining({ captchaToken: 'token-hcaptcha' }),
+    )
+  })
+
   it('logout limpa o usuário e a sessão persistida', async () => {
     const auth = useAuthStore()
     await auth.login({ email: 'aluno@exemplo.com', password: 'senha1234' })
