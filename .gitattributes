@@ -1,0 +1,3 @@
+# Checkout com LF em qualquer SO: o checksum das migrations .sql muda com CRLF
+# e o migrate recusa um arquivo "alterado depois de aplicado".
+* text=auto eol=lf

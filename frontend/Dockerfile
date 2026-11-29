@@ -17,6 +17,11 @@ CMD ["yarn", "workspace", "@app-estudantes/frontend", "dev", "--host", "0.0.0.0"
 
 # --- build: assets estáticos + manifest e service worker do PWA ---
 FROM dependencies AS build
+# Chaves públicas que o Vite embute no bundle; vazias, os widgets não aparecem.
+ARG VITE_HCAPTCHA_SITE_KEY=""
+ARG VITE_GOOGLE_CLIENT_ID=""
+ENV VITE_HCAPTCHA_SITE_KEY=$VITE_HCAPTCHA_SITE_KEY \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 COPY frontend ./frontend
 RUN yarn workspace @app-estudantes/frontend build
 

@@ -119,6 +119,8 @@ yarn build        # compila backend e frontend
 
 As imagens Docker também têm um estágio `prod`: `docker build -f backend/Dockerfile --target prod .` (API) e `docker build -f frontend/Dockerfile --target prod .` (frontend, servido via nginx com proxy de `/api` para o serviço `api`).
 
+Para subir o stack de produção (API, worker, frontend e, opcionalmente, Postgres na porta 5434) com `docker-compose.prod.yml`, siga o [guia de deploy](docs/DEPLOY.md).
+
 ## Convenções do monorepo
 
 - Use Yarn 1 (`packageManager` no `package.json`) a partir da raiz; o único lockfile é o `yarn.lock` da raiz. Não use npm/pnpm para instalar: eles gerariam outro lockfile (ignorado pelo Git).

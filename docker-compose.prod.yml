@@ -1,0 +1,87 @@
+# Produção: imagens `prod`, sem hot-reload e sem código montado do host.
+# Projeto com nome próprio para não colidir com outros stacks do mesmo Docker.
+# Guia: docs/DEPLOY.md
+name: apex-students
+
+x-backend-env: &backend-env
+  NODE_ENV: production
+  # Sem DATABASE_URL no .env, usa o Postgres deste stack (perfil local-db).
+  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@database:5432/${POSTGRES_DB:-app_estudantes}}
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: prod
+    init: true
+    environment:
+      <<: *backend-env
+      AI_PROVIDER: ${AI_PROVIDER:-apex}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api-llm.mvtech.dev.br/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-apex-qwen}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-45000}
+      HCAPTCHA_SECRET_KEY: ${HCAPTCHA_SECRET_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    # Permite apontar DATABASE_URL para um Postgres que roda no próprio host.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+        required: false
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: prod
+    init: true
+    command: ['node', 'backend/dist/worker.js']
+    environment:
+      <<: *backend-env
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+        required: false
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: prod
+      # O Vite grava essas chaves no bundle durante o build.
+      args:
+        VITE_HCAPTCHA_SITE_KEY: ${VITE_HCAPTCHA_SITE_KEY:-}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    ports:
+      - '${WEB_PORT:-8088}:80'
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  database:
+    image: postgres:17-alpine
+    profiles: ['local-db']
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app_estudantes}
+      POSTGRES_USER: ${POSTGRES_USER:-app_estudantes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    ports:
+      - '${DB_PORT:-5434}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-app_estudantes} -d ${POSTGRES_DB:-app_estudantes}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
