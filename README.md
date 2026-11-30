@@ -145,6 +145,3 @@ deploy/             esteira de produção
 | Paulo Sousa | Belém - PA | [GitLab @paulo-sousa06](https://gitlab.com/paulo-sousa06) | [LinkedIn](https://www.linkedin.com/in/paulo-sousa-2730853b2/) |
 | Marcus Vinicius | SP - Capital | [GitLab @Tito174BR](https://gitlab.com/Tito174BR) | [LinkedIn](https://www.linkedin.com/in/marcus-vinicius-fonseca-alhadef/) |
 
-## Licença
-
-[Escolher e adicionar um arquivo LICENSE. Exemplo: MIT. Nenhuma licença pode impedir os jurados de ler, executar e testar o código (item 6.6).]
