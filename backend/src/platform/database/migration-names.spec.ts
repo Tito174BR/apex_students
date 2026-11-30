@@ -9,14 +9,16 @@ describe('nomes das migrações', () => {
     .filter((name) => name.endsWith('.sql'))
     .sort();
 
-  it('seguem o formato NNN_descricao.sql', () => {
-    for (const name of names) expect(name).toMatch(/^\d{3}_[a-z0-9_]+\.sql$/);
+  // Letra depois do número (039a_) encaixa uma migração entre duas já aplicadas sem renumerar.
+  it('seguem o formato NNN_descricao.sql (ou NNNa_)', () => {
+    for (const name of names)
+      expect(name).toMatch(/^\d{3}[a-z]?_[a-z0-9_]+\.sql$/);
   });
 
   it('não repetem número', () => {
     const counts = new Map<string, number>();
     for (const name of names) {
-      const number = name.slice(0, 3);
+      const number = name.slice(0, name.indexOf('_'));
       counts.set(number, (counts.get(number) ?? 0) + 1);
     }
     const repeated = [...counts]
