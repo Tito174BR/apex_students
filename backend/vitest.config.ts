@@ -8,5 +8,10 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['src/**/*.spec.ts'],
+    exclude: [
+      'src/**/*.int.spec.ts',
+      'src/**/*.live.spec.ts',
+      'node_modules/**',
+    ],
   },
 });

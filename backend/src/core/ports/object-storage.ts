@@ -13,3 +13,5 @@ export interface ObjectStorage {
   get(key: string): Promise<Uint8Array | null>;
   remove(key: string): Promise<void>;
 }
+
+export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');

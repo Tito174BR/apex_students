@@ -2,147 +2,215 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   Get,
-  Inject,
-  Param,
-  Patch,
+  HttpCode,
+  Post,
   Query,
-  Req,
   ServiceUnavailableException,
+  UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express';
-import { AuthContextRepository } from '../auth/auth-context.repository.js';
+import type { AuthAccount } from '../../core/ports/auth-repository.js';
+import type { StudyGoalId } from '../../core/study/starter-topics.js';
 import {
-  getConcursoGrades,
-  getCourses,
-  getEnemSubjects,
-  getExamTargets,
-} from './onboarding.catalog.js';
+  MAX_OBJECTIVES_BY_PLAN,
+  type ObjectiveRef,
+} from '../../core/study/objectives.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { CurrentAccount } from '../auth/current-account.decorator.js';
 import {
-  OnboardingCatalogRepository,
-  type CatalogApprovalStatus,
-} from './onboarding.catalog.repository.js';
+  CatalogUnavailableError,
+  OnboardingService,
+  type StarterTopicsInput,
+} from './onboarding.service.js';
 
-interface ReviewCatalogBody {
-  approvalStatus?: unknown;
+const GOALS: readonly StudyGoalId[] = [
+  'enem',
+  'vestibular',
+  'concurso',
+  'faculdade-pos',
+  'tecnico',
+  'reforco',
+  'livre',
+];
+
+interface StarterTopicsBody {
+  goal?: unknown;
+  courseId?: unknown;
+  subjects?: unknown;
+  subjectTopics?: unknown;
+  excludedDisciplineIds?: unknown;
+  focusId?: unknown;
+}
+
+interface ObjectiveBody {
+  existing?: unknown;
+  candidate?: unknown;
 }
 
 @Controller('onboarding')
 export class OnboardingController {
-  constructor(
-    @Inject(OnboardingCatalogRepository)
-    private readonly catalog: OnboardingCatalogRepository,
-    @Inject(AuthContextRepository) private readonly auth: AuthContextRepository,
-  ) {}
-
-  @Get('catalog/options')
-  async adminOptions(
-    @Query('status') status: string | undefined,
-    @Req() request: Request,
-  ) {
-    await this.reviewer(request);
-    if (status && !isApprovalStatus(status))
-      throw new BadRequestException('status is invalid');
-    return this.catalog.listAdminOptions(
-      status as CatalogApprovalStatus | undefined,
-    );
-  }
-
-  @Patch('catalog/options/:kind/:code')
-  async reviewOption(
-    @Param('kind') kind: string,
-    @Param('code') code: string,
-    @Body() body: ReviewCatalogBody,
-    @Req() request: Request,
-  ) {
-    await this.reviewer(request);
-    if (!isCatalogKind(kind)) throw new BadRequestException('kind is invalid');
-    if (!isApprovalStatus(body.approvalStatus))
-      throw new BadRequestException('approvalStatus is invalid');
-    const option = await this.catalog.reviewOption(
-      kind,
-      code,
-      body.approvalStatus,
-    );
-    if (!option) throw new BadRequestException('catalog option not found');
-    return option;
-  }
+  constructor(private readonly service: OnboardingService) {}
 
   @Get('exam-targets')
   async examTargets(@Query('goal') goal = '') {
-    return {
-      items: await this.read(
-        () => this.catalog.examTargets(goal),
-        () => getExamTargets(goal),
-      ),
-    };
+    return { items: await this.service.examTargets(goal) };
   }
 
   @Get('courses')
   async courses(@Query('level') level?: string) {
-    return {
-      items: await this.read(
-        () => this.catalog.courses(level as 'tecnico' | 'superior' | undefined),
-        () => getCourses(level),
-      ),
-    };
+    return { items: await this.service.courses(level) };
   }
 
   @Get('concurso-grades')
   async concursoGrades() {
-    return {
-      items: await this.read(
-        () => this.catalog.concursoGrades(),
-        getConcursoGrades,
-      ),
-    };
+    return { items: await this.service.concursoGrades() };
   }
 
   @Get('enem-subjects')
   async enemSubjects() {
-    return {
-      items: await this.read(
-        () => this.catalog.enemSubjects(),
-        getEnemSubjects,
-      ),
-    };
+    return { items: await this.service.enemSubjects() };
   }
 
-  private async read<T>(
-    query: () => Promise<T>,
-    fallback: () => T,
-  ): Promise<T> {
-    if (!this.catalog.available) return fallback();
+  @Get('subjects')
+  async subjects(@Query('goal') goal?: string) {
+    if (!goal || !GOALS.includes(goal as StudyGoalId)) {
+      throw new BadRequestException('invalid goal');
+    }
+    return { items: await this.service.subjects(goal as StudyGoalId) };
+  }
+
+  @Post('starter-topics')
+  @HttpCode(200)
+  async starterTopics(@Body() body: StarterTopicsBody) {
+    return this.catalogResponse(async () => ({
+      items: await this.service.starterTopics(parsePlanInput(body)),
+    }));
+  }
+
+  @Get('objectives/limits')
+  objectiveLimits() {
+    return { limits: MAX_OBJECTIVES_BY_PLAN };
+  }
+
+  @Post('objectives/validate')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  async validateObjective(
+    @CurrentAccount() account: AuthAccount,
+    @Body() body: ObjectiveBody,
+  ) {
+    if (
+      !Array.isArray(body.existing) ||
+      body.existing.length > 20 ||
+      !body.existing.every(isObjectiveRef) ||
+      !isObjectiveRef(body.candidate)
+    ) {
+      throw new BadRequestException('invalid objectives');
+    }
+    return this.service.validateObjective({
+      existing: body.existing,
+      candidate: body.candidate,
+      plan: account.plan,
+    });
+  }
+
+  @Post('shared-topics')
+  @HttpCode(200)
+  async sharedTopics(@Body() body: { objectives?: unknown }) {
+    if (
+      !Array.isArray(body.objectives) ||
+      body.objectives.length > 10 ||
+      !body.objectives.every(
+        (objective: unknown) =>
+          typeof objective === 'object' &&
+          objective !== null &&
+          typeof (objective as { id?: unknown }).id === 'string',
+      )
+    ) {
+      throw new BadRequestException('objectives must be a list with ids');
+    }
+    return this.catalogResponse(() =>
+      this.service.sharedTopics(
+        (body.objectives as Array<StarterTopicsBody & { id: string }>).map(
+          (objective) => ({ id: objective.id, ...parsePlanInput(objective) }),
+        ),
+      ),
+    );
+  }
+
+  @Post('curriculum')
+  @HttpCode(200)
+  async curriculum(@Body() body: StarterTopicsBody) {
+    return this.catalogResponse(() =>
+      this.service.curriculum(parsePlanInput(body)),
+    );
+  }
+
+  private async catalogResponse<T>(operation: () => Promise<T>): Promise<T> {
     try {
-      return await query();
-    } catch {
-      throw new ServiceUnavailableException('catalog is unavailable');
+      return await operation();
+    } catch (error) {
+      if (error instanceof CatalogUnavailableError) {
+        throw new ServiceUnavailableException(error.message);
+      }
+      if (error instanceof BadRequestException) throw error;
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'invalid catalog request',
+      );
     }
   }
-
-  private async reviewer(request: Request): Promise<void> {
-    if (!this.catalog.available || !this.auth.available)
-      throw new ServiceUnavailableException('database is not configured');
-    const token =
-      request.headers.cookie
-        ?.split(';')
-        .find((item) => item.trim().startsWith('apex_session='))
-        ?.trim()
-        .slice('apex_session='.length) || '';
-    const context = await this.auth.findByToken(token);
-    if (!context) throw new BadRequestException('no active session');
-    if (context.user.role !== 'ADMIN' && context.user.role !== 'REVIEWER')
-      throw new ForbiddenException('reviewer role required');
-  }
 }
 
-function isApprovalStatus(value: unknown): value is CatalogApprovalStatus {
-  return value === 'DRAFT' || value === 'APPROVED' || value === 'ARCHIVED';
-}
-
-function isCatalogKind(value: string): boolean {
+function isObjectiveRef(value: unknown): value is ObjectiveRef {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
   return (
-    value === 'EXAM_TARGET' || value === 'COURSE' || value === 'CONCURSO_GRADE'
+    typeof candidate.goal === 'string' &&
+    GOALS.includes(candidate.goal as StudyGoalId) &&
+    (candidate.focusId === null || typeof candidate.focusId === 'string')
+  );
+}
+
+function parsePlanInput(body: StarterTopicsBody): StarterTopicsInput {
+  if (
+    typeof body.goal !== 'string' ||
+    !GOALS.includes(body.goal as StudyGoalId)
+  ) {
+    throw new BadRequestException('invalid goal');
+  }
+  if (
+    body.excludedDisciplineIds !== undefined &&
+    !isStringArray(body.excludedDisciplineIds)
+  ) {
+    throw new BadRequestException(
+      'excludedDisciplineIds must be a list of ids',
+    );
+  }
+  return {
+    goal: body.goal as StudyGoalId,
+    focusId:
+      typeof body.focusId === 'string'
+        ? body.focusId
+        : typeof body.courseId === 'string'
+          ? body.courseId
+          : null,
+    subjects: isStringArray(body.subjects) ? body.subjects : [],
+    subjectTopics: isSelections(body.subjectTopics) ? body.subjectTopics : {},
+    excludedDisciplineIds: body.excludedDisciplineIds ?? [],
+  };
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === 'string')
+  );
+}
+
+function isSelections(value: unknown): value is Record<string, string[]> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every(isStringArray)
   );
 }

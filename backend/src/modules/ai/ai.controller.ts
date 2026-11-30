@@ -1,3 +1,6 @@
+import { OneAiCallAtATimeInterceptor } from '../../platform/http/one-ai-call-at-a-time.interceptor.js';
+import { Throttle } from '@nestjs/throttler';
+import { ROUTE_LIMITS } from '../../platform/http/throttling.js';
 import {
   BadGatewayException,
   BadRequestException,
@@ -5,44 +8,48 @@ import {
   Controller,
   Get,
   HttpCode,
-  HttpException,
-  HttpStatus,
   Inject,
   Post,
-  Req,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
-import type { Request } from 'express';
-import { JOB_QUEUE, type JobQueue } from '../../core/ports/job-queue.js';
-import { AuthContextRepository } from '../auth/auth-context.repository.js';
-import {
-  PlanQuotaExceededError,
-  PlanUsageRepository,
-} from '../plans/plan-usage.repository.js';
+import type { AuthAccount } from '../../core/ports/auth-repository.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { EmailVerifiedGuard } from '../auth/email-verified.guard.js';
+import { CurrentAccount } from '../auth/current-account.decorator.js';
+import { PLAN_CATALOG } from '../../core/subscription/plan-catalog.js';
+import { AiUsageService } from './ai-usage.service.js';
+import { AiModelService, optionalModel } from './ai-model.service.js';
 import { AI_PROVIDER, type AiProvider } from '../../core/ports/ai-provider.js';
-import { TutorService, type TutorRequest } from './tutor.service.js';
+import type { ConversationTurn } from '../../core/tutor/conversation-window.js';
 import {
-  ReasoningCoachService,
-  type ReasoningContext,
-} from './reasoning-coach.service.js';
+  TutorService,
+  type TutorContext,
+  type TutorRequest,
+} from './tutor.service.js';
+
+import { guardTutorMessage } from './tutor-input.js';
+import { TutorContextService } from './tutor-context.service.js';
+
+const MAX_HISTORY_ITEMS = 50;
 
 interface TutorChatBody {
   message?: unknown;
+  history?: unknown;
+  context?: unknown;
   temperature?: unknown;
   maxOutputTokens?: unknown;
+  model?: unknown;
 }
-
-type ReasoningBody = Partial<Record<keyof ReasoningContext, unknown>>;
 
 @Controller()
 export class AiController {
   constructor(
     @Inject(AI_PROVIDER) private readonly aiProvider: AiProvider,
     private readonly tutorService: TutorService,
-    private readonly reasoningCoach: ReasoningCoachService,
-    @Inject(AuthContextRepository) private readonly auth: AuthContextRepository,
-    @Inject(PlanUsageRepository) private readonly usage: PlanUsageRepository,
-    @Inject(JOB_QUEUE) private readonly jobs: JobQueue,
+    private readonly aiUsage: AiUsageService,
+    private readonly aiModels: AiModelService,
+    private readonly tutorContext: TutorContextService,
   ) {}
 
   @Get('ai/health')
@@ -50,18 +57,22 @@ export class AiController {
     return { available: await this.aiProvider.health() };
   }
 
+  /** Modelos que o plano da conta pode escolher e que o provedor tem no ar. */
   @Get('ai/models')
-  async models() {
-    try {
-      return { data: await this.aiProvider.listModels() };
-    } catch {
-      throw new BadGatewayException('AI provider is unavailable');
-    }
+  @UseGuards(AuthGuard)
+  models(@CurrentAccount() account: AuthAccount) {
+    return this.aiModels.catalog(account.plan);
   }
 
   @Post('tutor/chat')
+  @UseInterceptors(OneAiCallAtATimeInterceptor)
+  @Throttle(ROUTE_LIMITS.tutorMessage)
   @HttpCode(200)
-  async chat(@Body() body: TutorChatBody, @Req() httpRequest: Request) {
+  @UseGuards(AuthGuard, EmailVerifiedGuard)
+  async chat(
+    @CurrentAccount() account: AuthAccount,
+    @Body() body: TutorChatBody,
+  ) {
     if (
       typeof body.message !== 'string' ||
       !body.message.trim() ||
@@ -84,8 +95,28 @@ export class AiController {
       throw new BadRequestException('maxOutputTokens must be a number');
     }
 
-    const tutorRequest: TutorRequest = {
-      message: body.message.trim(),
+    if (body.history !== undefined && !isHistory(body.history)) {
+      throw new BadRequestException(
+        `history must be a list of up to ${MAX_HISTORY_ITEMS} user/assistant messages`,
+      );
+    }
+    if (body.context !== undefined && !isContext(body.context)) {
+      throw new BadRequestException('context must have topic and discipline');
+    }
+
+    const message = guardTutorMessage(body.message, 12_000);
+    const models = await this.aiModels.candidates(
+      account.plan,
+      optionalModel(body.model),
+      message,
+    );
+    const request: TutorRequest = {
+      message,
+      models,
+      contextBlocks: await this.tutorContext.blocks(account),
+      maxResponseChars: PLAN_CATALOG[account.plan].limits.aiResponseMaxChars,
+      ...(body.history !== undefined ? { history: body.history } : {}),
+      ...(body.context !== undefined ? { context: body.context } : {}),
       ...(body.temperature !== undefined
         ? { temperature: body.temperature }
         : {}),
@@ -94,55 +125,20 @@ export class AiController {
         : {}),
     };
 
-    let reservationId: string | undefined;
-    let userId: string | undefined;
-    let providerSucceeded = false;
+    const reservation = await this.aiUsage.reserve(account);
+    const startedAt = Date.now();
     try {
-      if (!this.auth.available || !this.usage.available)
-        throw new Error('database is not configured');
-      const context = await this.auth.findByToken(
-        readSessionToken(httpRequest),
-      );
-      if (!context) throw new BadRequestException('no active session');
-      userId = context.user.id;
-      reservationId = await this.usage.reserveTutorQuota(
-        userId,
-        randomUUID(),
-        estimateTokens(
-          tutorRequest.message,
-          tutorRequest.maxOutputTokens ?? 500,
-        ),
-      );
-      const startedAt = Date.now();
-      const response = await this.tutorService.reply(tutorRequest);
-      providerSucceeded = true;
-      const usage = {
-        provider: 'configured',
+      const response = await this.tutorService.reply(request);
+      const quota = await this.aiUsage.record(account, reservation, {
         model: response.model,
+        operation: 'tutor.chat',
         promptTokens: response.usage.promptTokens,
         completionTokens: response.usage.completionTokens,
         latencyMs: Date.now() - startedAt,
-        success: true,
-      };
-      try {
-        await this.jobs.enqueue(
-          'AI_USAGE_SETTLE',
-          { reservationId, userId, usage },
-          { idempotencyKey: `ai-usage:${reservationId}` },
-        );
-      } catch {
-        await this.usage.settleTutorUsage(reservationId, userId, usage);
-      }
-      return response;
+      });
+      return { ...response, quota };
     } catch (error) {
-      if (error instanceof BadRequestException) throw error;
-      if (reservationId && userId && !providerSucceeded) {
-        await this.usage
-          .releaseTutorReservation(reservationId, userId)
-          .catch(() => undefined);
-      }
-      if (error instanceof PlanQuotaExceededError)
-        throw new HttpException(error.message, HttpStatus.TOO_MANY_REQUESTS);
+      await this.aiUsage.release(account, reservation);
       if (
         error instanceof Error &&
         /temperature|maxOutputTokens/.test(error.message)
@@ -152,129 +148,33 @@ export class AiController {
       throw new BadGatewayException('AI provider is unavailable');
     }
   }
+}
 
-  @Post('learning/reasoning/analyze')
-  @HttpCode(200)
-  async analyzeReasoning(
-    @Body() body: ReasoningBody,
-    @Req() httpRequest: Request,
-  ) {
-    const context = reasoningContext(body);
-    return this.runReasoning(httpRequest, context, () =>
-      this.reasoningCoach.analyze(context),
-    );
-  }
-
-  @Post('learning/reasoning/socratic')
-  @HttpCode(200)
-  async socraticReasoning(
-    @Body() body: ReasoningBody,
-    @Req() httpRequest: Request,
-  ) {
-    const context = reasoningContext(body);
-    return this.runReasoning(httpRequest, context, () =>
-      this.reasoningCoach.socratic(context),
-    );
-  }
-
-  private async runReasoning<
-    T extends {
-      model: string;
-      usage: {
-        promptTokens: number;
-        completionTokens: number;
-      };
-    },
-  >(
-    httpRequest: Request,
-    context: ReasoningContext,
-    operation: () => Promise<T>,
-  ): Promise<T> {
-    if (!this.auth.available || !this.usage.available) {
-      throw new BadGatewayException('database is not configured');
-    }
-    const account = await this.auth.findByToken(readSessionToken(httpRequest));
-    if (!account) throw new BadRequestException('no active session');
-
-    const userId = account.user.id;
-    let reservationId: string | undefined;
-    let providerSucceeded = false;
-    try {
-      reservationId = await this.usage.reserveTutorQuota(
-        userId,
-        randomUUID(),
-        estimateTokens(JSON.stringify(context), 700),
+function isHistory(value: unknown): value is ConversationTurn[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_HISTORY_ITEMS &&
+    value.every((item: unknown) => {
+      if (typeof item !== 'object' || item === null) return false;
+      const turn = item as Record<string, unknown>;
+      return (
+        (turn.role === 'user' || turn.role === 'assistant') &&
+        typeof turn.content === 'string' &&
+        turn.content.length <= 12_000
       );
-      const startedAt = Date.now();
-      const response = await operation();
-      providerSucceeded = true;
-      const usage = {
-        provider: 'configured',
-        model: response.model,
-        promptTokens: response.usage.promptTokens,
-        completionTokens: response.usage.completionTokens,
-        latencyMs: Date.now() - startedAt,
-        success: true,
-      };
-      try {
-        await this.jobs.enqueue(
-          'AI_USAGE_SETTLE',
-          { reservationId, userId, usage },
-          { idempotencyKey: `ai-usage:${reservationId}` },
-        );
-      } catch {
-        await this.usage.settleTutorUsage(reservationId, userId, usage);
-      }
-      return response;
-    } catch (error) {
-      if (reservationId && !providerSucceeded) {
-        await this.usage
-          .releaseTutorReservation(reservationId, userId)
-          .catch(() => undefined);
-      }
-      if (error instanceof PlanQuotaExceededError) {
-        throw new HttpException(error.message, HttpStatus.TOO_MANY_REQUESTS);
-      }
-      throw new BadGatewayException('reasoning coach is unavailable');
-    }
-  }
+    })
+  );
 }
 
-function reasoningContext(body: ReasoningBody): ReasoningContext {
-  for (const field of ['question', 'studentReasoning'] as const) {
-    const value = body[field];
-    if (typeof value !== 'string' || !value.trim() || value.length > 4_000) {
-      throw new BadRequestException(`invalid ${field}`);
-    }
-  }
-  for (const field of ['givenAnswer', 'correctAnswer'] as const) {
-    const value = body[field];
-    if (
-      value !== undefined &&
-      (typeof value !== 'string' || value.length > 2_000)
-    ) {
-      throw new BadRequestException(`invalid ${field}`);
-    }
-  }
-  return {
-    question: String(body.question).trim(),
-    studentReasoning: String(body.studentReasoning).trim(),
-    ...(typeof body.givenAnswer === 'string' && body.givenAnswer.trim()
-      ? { givenAnswer: body.givenAnswer.trim() }
-      : {}),
-    ...(typeof body.correctAnswer === 'string' && body.correctAnswer.trim()
-      ? { correctAnswer: body.correctAnswer.trim() }
-      : {}),
-  };
-}
-
-function estimateTokens(message: string, maxOutputTokens: number): number {
-  return Math.max(1, Math.ceil(message.length / 4) + maxOutputTokens);
-}
-
-function readSessionToken(request: Request): string {
-  const cookie = request.headers.cookie
-    ?.split(';')
-    .find((item) => item.trim().startsWith('apex_session='));
-  return cookie?.trim().slice('apex_session='.length) || '';
+function isContext(value: unknown): value is TutorContext {
+  if (typeof value !== 'object' || value === null) return false;
+  const context = value as Record<string, unknown>;
+  return (
+    typeof context.topic === 'string' &&
+    context.topic.trim().length > 0 &&
+    context.topic.length <= 200 &&
+    typeof context.discipline === 'string' &&
+    context.discipline.trim().length > 0 &&
+    context.discipline.length <= 200
+  );
 }

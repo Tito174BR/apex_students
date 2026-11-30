@@ -6,6 +6,8 @@ import type {
 type Fetcher = typeof fetch;
 
 const VERIFY_URL = 'https://hcaptcha.com/siteverify';
+/** Está no caminho do login e do cadastro: sem limite, uma lentidão do hCaptcha prende todos. */
+const VERIFY_TIMEOUT_MS = 5_000;
 
 interface HcaptchaApiResponse {
   success?: unknown;
@@ -33,6 +35,7 @@ export class HcaptchaProvider implements CaptchaVerifier {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
+      signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
     });
 
     const payload = (await response.json()) as HcaptchaApiResponse;

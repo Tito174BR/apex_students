@@ -1,73 +1,44 @@
-import { Controller, Get, Inject } from '@nestjs/common';
-import type { Pool } from 'pg';
-import { DATABASE_POOL } from '../../platform/database/database.module.js';
+import {
+  Controller,
+  Get,
+  Inject,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import type { Sequelize } from 'sequelize';
+import { DATABASE_SEQUELIZE } from '../../platform/database/database.module.js';
 
 @Controller()
 export class SystemController {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool | null) {}
+  constructor(
+    @Inject(DATABASE_SEQUELIZE) private readonly sequelize: Sequelize | null,
+  ) {}
 
+  /** Vivacidade: o processo responde. Usada pelo healthcheck do contêiner. */
   @Get('health')
-  async health() {
-    if (!this.pool) {
-      return {
-        status: 'degraded',
-        service: 'app-estudantes-api',
-        apiVersion: 'v1',
-        database: 'unconfigured',
-      };
-    }
-    try {
-      const result = await this.pool.query<{ pending: string }>(
-        `SELECT count(*) FILTER (WHERE status IN ('PENDING', 'PROCESSING', 'FAILED'))::text AS pending
-         FROM platform.outbox_jobs`,
-      );
-      return {
-        status: 'ok',
-        service: 'app-estudantes-api',
-        apiVersion: 'v1',
-        database: 'ok',
-        outboxPending: Number(result.rows[0]?.pending || 0),
-      };
-    } catch {
-      return {
-        status: 'degraded',
-        service: 'app-estudantes-api',
-        apiVersion: 'v1',
-        database: 'unavailable',
-      };
-    }
+  @SkipThrottle()
+  health() {
+    return { status: 'ok', service: 'app-estudantes-api', apiVersion: 'v1' };
   }
 
-  @Get('metrics')
-  async metrics() {
-    if (!this.pool) return { database: 'unconfigured', outbox: {} };
+  /**
+   * Prontidão: o banco responde. O balanceador só manda tráfego para quem está
+   * pronto; sem banco configurado (desenvolvimento) o estado é "disabled", não falha.
+   */
+  @Get('health/ready')
+  @SkipThrottle()
+  async ready() {
+    if (!this.sequelize) {
+      return { status: 'ok', database: 'disabled' as const };
+    }
     try {
-      const result = await this.pool.query<{
-        status: string;
-        count: string;
-        oldest_seconds: string | null;
-      }>(
-        `SELECT status::text, count(*)::text,
-                EXTRACT(EPOCH FROM (now() - min(created_at)))::text AS oldest_seconds
-         FROM platform.outbox_jobs
-         GROUP BY status`,
-      );
-      return {
-        database: 'ok',
-        outbox: Object.fromEntries(
-          result.rows.map((row) => [
-            row.status,
-            {
-              count: Number(row.count),
-              oldestSeconds: row.oldest_seconds
-                ? Number(row.oldest_seconds)
-                : 0,
-            },
-          ]),
-        ),
-      };
+      await this.sequelize.query('SELECT 1');
+      return { status: 'ok', database: 'up' as const };
     } catch {
-      return { database: 'unavailable', outbox: {} };
+      throw new ServiceUnavailableException({
+        status: 'unavailable',
+        database: 'down',
+      });
     }
   }
 

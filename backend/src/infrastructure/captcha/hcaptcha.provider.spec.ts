@@ -27,6 +27,15 @@ describe('HcaptchaProvider', () => {
     expect(result).toEqual({ success: true, hostname: 'app.test' });
   });
 
+  it('does not wait forever for hCaptcha (login and sign-up depend on it)', async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse({ success: true }));
+    await new HcaptchaProvider('my-secret', fetcher).verify('token');
+
+    const [, init] = fetcher.mock.calls[0] as [string, RequestInit];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.signal?.aborted).toBe(false);
+  });
+
   it('surfaces hCaptcha error codes on failure', async () => {
     const fetcher = vi.fn().mockResolvedValue(
       jsonResponse({
