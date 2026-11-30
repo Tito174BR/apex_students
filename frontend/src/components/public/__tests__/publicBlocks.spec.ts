@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import ObjectiveExplorer from '../ObjectiveExplorer.vue'
-import StartPlanner from '../StartPlanner.vue'
 import TestimonialsSection from '../TestimonialsSection.vue'
 import { PUBLIC_OBJECTIVES, popularObjectives } from '@/content/public/objectives'
 
@@ -39,24 +38,6 @@ describe('ObjectiveExplorer', () => {
     const wrapper = mountWith(ObjectiveExplorer, { popularOnly: true })
     const expected = popularObjectives().filter((o) => o.category === 'concursos')
     expect(wrapper.findAll('.objective-card')).toHaveLength(expected.length)
-  })
-})
-
-describe('StartPlanner', () => {
-  it('sem escolha leva ao cadastro puro; com escolhas monta a query', async () => {
-    const wrapper = mountWith(StartPlanner)
-    const cta = () => wrapper.get('[data-testid="planner-cta"]').attributes('href')
-    expect(cta()).toBe('/comecar')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('ENEM'))!
-      .trigger('click')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === '3h a 7h')!
-      .trigger('click')
-    expect(cta()).toBe('/comecar?objetivo=enem&horas=3a7')
-    expect(wrapper.get('[data-testid="planner-summary"]').text()).toBe('ENEM · 3h a 7h por semana')
   })
 })
 

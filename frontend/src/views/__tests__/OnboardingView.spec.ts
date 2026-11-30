@@ -20,11 +20,13 @@ function createMemoryStorage(): Storage {
   }
 }
 
-async function mountView() {
+async function mountView(url = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: {} }],
   })
+  await router.push(url)
+  await router.isReady()
   const wrapper = mount(OnboardingView, { global: { plugins: [router] } })
   await flushPromises()
   return wrapper
@@ -65,6 +67,37 @@ describe('OnboardingView (cadastro, sem sessão)', () => {
     expect(wrapper.findAll('button').some((b) => b.text().startsWith('Pular por agora'))).toBe(
       false,
     )
+  })
+
+  it('vindo do "Seu começo" da home, abre na primeira etapa que falta (aqui, a conta)', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.toggleGoal('livre')
+    onboarding.setField('primaryGoal', 'livre')
+    onboarding.setField('weeklyHours', '3a7')
+    onboarding.setField('timeToAchieve', '3a6meses')
+    const wrapper = await mountView('/?continuar=1')
+    expect(wrapper.text()).toContain('Crie sua conta')
+    expect(onboarding.answers.name).toBe('Ana')
+  })
+
+  it('vindo da home com concurso, para na escolha da prova antes de horas e prazo', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.toggleGoal('concurso')
+    onboarding.setField('primaryGoal', 'concurso')
+    onboarding.setField('weeklyHours', '3a7')
+    onboarding.setField('timeToAchieve', '3a6meses')
+    await mountView('/?continuar=1')
+    expect(onboarding.step).toBe(2)
+  })
+
+  it('sem ?continuar=1 o cadastro começa do nome, mesmo com respostas no store', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.toggleGoal('livre')
+    await mountView('/')
+    expect(onboarding.step).toBe(0)
   })
 
   it('vestibular, faculdade/pós e técnico ficam desabilitados "Em breve"; Personalizado é uma só opção', async () => {

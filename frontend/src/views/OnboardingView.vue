@@ -16,7 +16,7 @@ import SearchableSelect from '@/components/widgets/SearchableSelect.vue'
 import SubjectTopicsPicker from '@/components/widgets/SubjectTopicsPicker.vue'
 import HCaptchaWidget from '@/components/widgets/HCaptchaWidget.vue'
 import { captchaRequired } from '@/lib/env'
-import { parseStartQuery } from '@/lib/startQuery'
+import { CONTINUE_QUERY, firstPendingStep, parseStartQuery } from '@/lib/startQuery'
 import type { CatalogOption, CourseLevel, SubjectTopics } from '@/types/api'
 
 type StepId =
@@ -357,6 +357,22 @@ function applyPublicPrefill(): void {
     onboarding.setField('timeToAchieve', prefill.timeToAchieve)
 }
 
+// Veio do "Seu começo" da home (/comecar?continuar=1): nome, objetivo, horas e prazo já
+// estão no store; abre direto na primeira etapa que falta (prova, curso, foco ou a conta).
+function resumeFromHome(): void {
+  if (route.query[CONTINUE_QUERY] !== '1') return
+  void router.replace({ query: { ...route.query, [CONTINUE_QUERY]: undefined } })
+  if (onboarding.step !== 0) return
+  const answers = onboarding.answers
+  const answered = new Set<StepId>()
+  if (answers.name.trim()) answered.add('name')
+  if (answers.goals.length) answered.add('goals')
+  if (answers.goals.length === 1 || answers.primaryGoal) answered.add('primary-goal')
+  if (answers.weeklyHours) answered.add('weekly-hours')
+  if (answers.timeToAchieve) answered.add('time-to-achieve')
+  onboarding.goToStep(firstPendingStep(steps.value, answered))
+}
+
 onMounted(async () => {
   onboarding.restore()
   // Só chega aqui sem sessão (o router manda quem está logado pro app): plano de antes é descartado.
@@ -364,6 +380,7 @@ onMounted(async () => {
   dropUnavailableGoals()
   if (onboarding.prefillEmail) email.value = onboarding.prefillEmail
   applyPublicPrefill()
+  resumeFromHome()
   if (currentStepId.value === 'target-goal' && onboarding.answers.hasTargetGoal)
     await loadExamTargets()
   if (currentStepId.value === 'course') await loadCourseOptions()

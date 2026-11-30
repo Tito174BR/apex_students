@@ -48,3 +48,15 @@ export function startUrl(prefill: StartPrefill): string {
   const text = params.toString()
   return text ? `/comecar?${text}` : '/comecar'
 }
+
+/** `/comecar?continuar=1`: veio do "Seu começo" da home com respostas já no store. */
+export const CONTINUE_QUERY = 'continuar'
+
+/**
+ * Primeira etapa do cadastro que ainda não tem resposta (as da home já vêm preenchidas).
+ * Sem etapa pendente, vai para a última (a conta).
+ */
+export function firstPendingStep<S extends string>(steps: readonly S[], answered: Set<S>): number {
+  const index = steps.findIndex((step) => !answered.has(step))
+  return index === -1 ? steps.length - 1 : index
+}
