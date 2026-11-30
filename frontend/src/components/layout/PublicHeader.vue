@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppBrand from '@/components/brand/AppBrand.vue'
+import InstallAppButton from '@/components/pwa/InstallAppButton.vue'
 import { useUiStore } from '@/stores/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useTheme } from '@/composables/useTheme'
@@ -58,6 +59,7 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="header-actions">
+      <InstallAppButton />
       <button
         type="button"
         class="theme-toggle"

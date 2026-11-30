@@ -8,6 +8,7 @@ import LegalDocumentModal from '@/components/legal/LegalDocumentModal.vue'
 import FeedbackModal from '@/components/app/FeedbackModal.vue'
 import ConfirmDialog from '@/components/app/ConfirmDialog.vue'
 import VLibrasWidget from '@/components/widgets/VLibrasWidget.vue'
+import PwaStatus from '@/components/pwa/PwaStatus.vue'
 import { useConsentStore } from '@/stores/consent'
 
 // Import dinâmico de propósito: AppLayout.vue carrega src/assets/tailwind.css,
@@ -44,4 +45,5 @@ const layout = computed(() => {
   <LegalDocumentModal />
   <ConfirmDialog />
   <VLibrasWidget />
+  <PwaStatus />
 </template>
