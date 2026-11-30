@@ -93,7 +93,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Splash do iOS e screenshots só são lidos na instalação, e a logo dos e-mails nem é
         // da página: não pesam no precache.
-        globIgnores: ['splash/**', 'screenshots/**', 'email/**'],
+        // Pesos do modelo do nsfwjs (~3,5 MB): só baixam quando a moderação de imagem roda.
+        globIgnores: ['splash/**', 'screenshots/**', 'email/**', 'assets/group1-shard*'],
         navigateFallback: '/index.html',
         // A API nunca cai no fallback de SPA nem vai para cache: dados de estudante são
         // por sessão (cookie HttpOnly) e não podem vazar em computador compartilhado.
