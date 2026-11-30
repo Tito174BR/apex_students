@@ -1,6 +1,6 @@
 # Deploy com Docker (VM Windows Server)
 
-Sobe a API, o worker e o frontend com as imagens `prod`, usando `docker-compose.prod.yml`. O stack tem nome próprio (`apex-students`), então os containers, a rede e o volume não se misturam com outros stacks do mesmo Docker.
+Sobe a API, o worker e o frontend com as imagens `prod`, usando `docker-compose.prod.yml`. O stack tem nome próprio (`app_estudantes_hackathon`), então os containers, a rede e o volume não se misturam com outros stacks do mesmo Docker.
 
 | Serviço    | Porta no host            | Observação                                    |
 | ---------- | ------------------------ | --------------------------------------------- |
@@ -73,7 +73,7 @@ No `.env`:
 COMPOSE_PROFILES=local-db
 ```
 
-O banco fica no volume `apex-students_postgres_data` e aceita conexão do host em `localhost:5434` (DBeaver, pgAdmin, `psql`).
+O banco fica no volume `app_estudantes_hackathon_postgres_data` e escuta na 5434 dentro e fora do container: os outros containers usam `database:5434`; o host, `localhost:5434` (DBeaver, pgAdmin, `psql`).
 
 ### Modo B: Postgres que já existe
 

@@ -1,12 +1,12 @@
 # Produção: imagens `prod`, sem hot-reload e sem código montado do host.
 # Projeto com nome próprio para não colidir com outros stacks do mesmo Docker.
 # Guia: docs/DEPLOY.md
-name: apex-students
+name: app_estudantes_hackathon
 
 x-backend-env: &backend-env
   NODE_ENV: production
   # Sem DATABASE_URL no .env, usa o Postgres deste stack (perfil local-db).
-  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@database:5432/${POSTGRES_DB:-app_estudantes}}
+  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@database:5434/${POSTGRES_DB:-app_estudantes}}
 
 services:
   api:
@@ -72,8 +72,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-app_estudantes}
       POSTGRES_USER: ${POSTGRES_USER:-app_estudantes}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      # Postgres escuta na 5434 também dentro do container (servidor e pg_isready leem PGPORT).
+      PGPORT: 5434
     ports:
-      - '${DB_PORT:-5434}:5432'
+      - '${DB_PORT:-5434}:5434'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

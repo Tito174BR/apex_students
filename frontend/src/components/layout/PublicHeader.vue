@@ -76,9 +76,12 @@ onBeforeUnmount(() => {
         <button class="login-link" type="button" @click="auth.openLogin()">Entrar</button>
         <RouterLink to="/comecar" class="primary-button compact">Criar conta</RouterLink>
       </template>
-      <button v-else class="login-link" type="button" @click="auth.logout()">
-        Olá, {{ auth.user?.name }} · Sair
-      </button>
+      <template v-else>
+        <RouterLink to="/estudar" class="primary-button compact">Meu painel</RouterLink>
+        <button class="login-link" type="button" @click="auth.logout()">
+          Olá, {{ auth.user?.name }} · Sair
+        </button>
+      </template>
 
       <button
         class="menu-button"
@@ -112,6 +115,9 @@ onBeforeUnmount(() => {
           </RouterLink>
         </div>
         <div v-else class="mobile-menu-actions">
+          <RouterLink to="/estudar" class="highlight" @click="ui.closeMobileMenu()">
+            Meu painel
+          </RouterLink>
           <button type="button" @click="openFromMenu(auth.logout)">Sair</button>
         </div>
       </nav>
