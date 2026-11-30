@@ -2,12 +2,12 @@
 
 Sobe a API, o worker e o frontend com as imagens `prod`, usando `docker-compose.prod.yml`. O stack tem nome próprio (`app_estudantes_hackathon`), então os containers, a rede e o volume não se misturam com outros stacks do mesmo Docker.
 
-| Serviço    | Porta no host            | Observação                                    |
-| ---------- | ------------------------ | --------------------------------------------- |
-| `web`      | `WEB_PORT` (padrão 8088) | nginx: serve o PWA e faz proxy de `/api`      |
-| `api`      | não publicada            | só acessível pela rede interna do stack       |
-| `worker`   | não publicada            | processa a outbox                             |
-| `database` | `DB_PORT` (padrão 5434)  | só sobe com o perfil `local-db`               |
+| Serviço    | Porta no host            | Observação                               |
+| ---------- | ------------------------ | ---------------------------------------- |
+| `web`      | `WEB_PORT` (padrão 8088) | nginx: serve o PWA e faz proxy de `/api` |
+| `api`      | não publicada            | só acessível pela rede interna do stack  |
+| `worker`   | não publicada            | processa a outbox                        |
+| `database` | `DB_PORT` (padrão 5434)  | só sobe com o perfil `local-db`          |
 
 Comandos em PowerShell, a partir da pasta do repositório.
 
@@ -33,7 +33,7 @@ Se alguma estiver ocupada, escolha outra em `WEB_PORT`/`DB_PORT`.
 Primeira vez:
 
 ```powershell
-git clone -c core.autocrlf=false https://gitlab.com/cristianoliveira30/apex_students.git
+git clone -c core.autocrlf=false https://github.com/Tito174BR/apex_students.git
 cd apex_students
 ```
 
