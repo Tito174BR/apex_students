@@ -1,164 +1,150 @@
+<p align="center"><img src="docs/img/logo.png" alt="Apex Student" width="420"></p>
+
 # Apex Student
 
-App de estudos com sessões guiadas, tutor socrático e progresso por conceito. Versão do hackathon, publicada em [github.com/Tito174BR/apex_students](https://github.com/Tito174BR/apex_students).
+**Estudo guiado pelas técnicas que a ciência mostra que funcionam, com uma IA que explica e uma regra que decide.**
 
-```bash
-git clone https://github.com/Tito174BR/apex_students.git
-```
+![Trilha](https://img.shields.io/badge/Trilha-Acesso%20%C3%A0%20educa%C3%A7%C3%A3o-2563eb) ![Status](https://img.shields.io/badge/status-beta%20fechado-22d3ee) ![Stack](https://img.shields.io/badge/NestJS%20%C2%B7%20Vue%203%20%C2%B7%20PostgreSQL-0f766e)
 
-Monorepo com dois workspaces Yarn (v1, classic):
+**Trilha: Acesso à educação.** A função principal do produto é ajudar estudantes a aprender: diagnóstico, aula guiada, correção e revisão. Também traz acessibilidade (Libras, alto contraste, teclado). Não é ferramenta para colar em prova nem para burlar avaliação.
 
-- **`backend/`** — API em [NestJS](https://nestjs.com/) e TypeScript.
-- **`frontend/`** — frontend em [Vue 3](https://vuejs.org/) + Vite + Pinia + Vue Router.
+## Links rápidos
 
-A API expõe suas rotas sob o prefixo `/api/v1`. Em desenvolvimento, o Vite do frontend faz proxy de `/api` para a API, então o browser sempre fala com `http://localhost:5173` e as chamadas são encaminhadas automaticamente.
+| | |
+|---|---|
+| ▶ **Vídeo do pitch (≤ 3 min, sem login)** | https://www.youtube.com/watch?v=AKVnuvWun2k |
+| 🌐 **Demo no ar** | https://hackathon.sistemasapex.com.br/ |
+| 🎓 **Avaliação de uma mestra em Educação Especial** | https://youtu.be/Acl8QUTnfEQ |
+| 💻 **Repositório** | https://github.com/Tito174BR/apex_students |
+
+## O problema e o público
+
+Milhões de brasileiros estudam sozinhos para o ENEM, concursos e cursos técnicos, sem orientação e sem saber o que já aprenderam. Quem tem menos acesso a reforço é quem mais sofre. As técnicas mais usadas por quem estuda sozinho (reler, grifar, resumir) estão entre as de **baixa utilidade** numa revisão de dez técnicas de estudo (Dunlosky et al., 2013).
+
+**Público:** estudantes do ensino médio, vestibulandos, concurseiros e alunos de cursos técnicos e de graduação, incluindo estudantes com deficiência.
+
+## A solução
+
+O estudante escolhe um objetivo e recebe uma trilha. Cada assunto segue um método com base em evidência:
+
+1. **Diagnóstico sem nota**, com a opção "não sei". Tentar antes de estudar melhora o que vem depois (Kornell & Kao, 2009).
+2. **Aula que começa pelo erro**, com exemplo resolvido para iniciantes e menos apoio para quem já domina (Sweller; Kalyuga et al., 2003).
+3. **Recuperação ativa**: o estudante escreve de memória antes de ver a resposta (Roediger & Karpicke, 2006).
+4. **Correção com o porquê** de cada resposta (Hattie & Timperley, 2007).
+5. **Caderno de erros e revisão espaçada** em 1, 3, 7 e 21 dias (Cepeda et al., 2006). O chute **não conta como domínio**.
+
+**A IA explica, a regra decide.** O tutor responde mostrando as fontes. Quem calcula o domínio, a revisão e o progresso são regras fixas e testadas no servidor, nunca a IA.
+
+| Tutor que mostra as fontes | Correção de cada resposta |
+|---|---|
+| ![Tutor respondendo com as fontes do INEP](docs/img/tutor-fontes.png) | ![Correção do diagnóstico](docs/img/correcao.png) |
+| **Diagnóstico: começa pelo que errou** | **Trilha por assunto** |
+| ![Resultado do diagnóstico](docs/img/diagnostico.png) | ![Trilha](docs/img/trilha.png) |
+| **Acessibilidade: VLibras** | **APEX Agent: conhecimento e memória** |
+| ![VLibras traduzindo para Libras](docs/img/vlibras.png) | ![APEX Agent](docs/img/agent.png) |
 
 ## Funcionalidades
 
-- **Site público:** início, `/objetivos` (busca por objetivo), `/ferramentas`, `/planos`, `/grupos`, `/quem-somos` e `/apoie`. Na home, o planejador leva objetivo, horas por semana e prazo para o cadastro (`/comecar?objetivo=&horas=&prazo=`), que já abre com essas escolhas marcadas.
-- **Conta e onboarding:** cadastro, login, Google opcional, sessão por cookie HttpOnly e wizard em `/comecar`.
-- **Sessão de estudo (`/estudar`):** painel do aluno. A próxima atividade (aprender, praticar, revisar, corrigir um erro, reforçar uma base, avaliar ou avançar) vem de uma política pedagógica determinística (`backend/src/core`) e aparece com o motivo. Tentativas, domínio por conceito e decisões auditáveis.
-- **Raio-X do raciocínio:** a IA sugere uma hipótese sobre o erro do aluno. Ela só é gravada em `cognition.misconceptions` quando o aluno confirma, e só misconceptions `CONFIRMED` pesam na próxima atividade. O aluno pode marcá-las como `WEAKENING` ou `RESOLVED`.
-- **Tutor socrático:** uma pergunta guia, três pistas liberadas uma por vez e a resposta direta só depois da terceira. Não altera nota nem mastery.
-- **Radar do Futuro (`/radar-do-futuro`):** compara a retenção projetada em três cenários. É estimativa, sem persistência.
-- **Planos Free, Pro e Apex:** cotas aplicadas ao tutor, com consumo em `GET /users/me/ai-usage` e uso liquidado pelo worker. O enforcement das cotas nas demais chamadas de IA e estudo ainda falta.
-- **Social:** perfil público em `/u/:username`, feed, grupos e moderação de denúncias.
-- **PWA:** instalável em desktop e celular, sem cache da API.
-- **Apex Lens:** extensão de navegador experimental, sem distribuição publicada.
+| Status | Funcionalidade |
+|---|---|
+| ✅ Pronto | Cadastro e login (Google opcional), objetivos e trilha por assunto |
+| ✅ Pronto | Diagnóstico, sessão guiada, correção, caderno de erros e revisão espaçada |
+| ✅ Pronto | Tutor de IA com fontes e histórico de conversas |
+| ✅ Pronto | Flashcards, modo Praticar (quiz, jogo da memória e cartões) e progresso |
+| ✅ Pronto | APEX Agent: documentos e memórias por organização |
+| ✅ Pronto | Acessibilidade: VLibras, alto contraste, tema claro e escuro, teclado, leitor de tela |
+| 🟡 Parcial | Questões geradas por IA a partir do material, com botão para reportar. O banco revisado por humanos está em construção |
+| ⏳ Depois | Quiz por assunto com gabarito comentado e desafio entre amigos (aparecem como "em breve" no app) |
 
-O que já existe e o que falta está em [Estado atual](docs/CURRENT_STATE.md).
+## Arquitetura
 
-As regras de produto estão em [Regras de negócio](BUSINESS_RULES.md), e as rotas em [API](docs/API.md).
-
-## Estrutura
-
-```
-.
-├── backend/          # API NestJS, dependências e imagem Docker
-├── frontend/         # frontend Vue
-├── docs/             # decisões e visão de arquitetura
-├── package.json      # workspaces e comandos do monorepo
-├── yarn.lock         # lockfile único do monorepo
-├── docker-compose.yml      # desenvolvimento: API + worker + frontend + Postgres
-└── docker-compose.prod.yml # produção: stack app_estudantes_hackathon
+```mermaid
+flowchart LR
+  U[Estudante no navegador] --> W[Frontend Vue 3]
+  W -->|/api/v1| A[API NestJS]
+  A --> C[Core: regras puras e testadas]
+  A --> DB[(PostgreSQL 17 + Row-Level Security)]
+  A --> S3[(Object storage S3)]
+  A --> IA[Roteador de IA multi-provedor]
+  A --> RAG[apex-rag: busca nas fontes aprovadas]
+  WK[Worker: fila durável no Postgres] --> DB
+  RAG --> DB
 ```
 
-Comece por [Estado atual](docs/CURRENT_STATE.md), [Arquitetura](docs/ARCHITECTURE.md), [Domínio](DOMAIN.md), [Regras de negócio](BUSINESS_RULES.md) e [Guia de contribuição](CONTRIBUTING.md).
+- **Monólito modular:** controller → caso de uso → contrato do Core → adapter. As regras ficam no Core, sem depender de framework.
+- **O servidor é a autoridade** sobre identidade, progresso, cotas e permissões. O navegador nunca decide isso.
+- **Só conteúdo aprovado por humanos** entra na busca do tutor (DISCOVERED → FETCHED → REVIEW → APPROVED).
 
-## Rodando com Docker (recomendado)
+## Stack e decisões técnicas
 
-Requer Docker e Docker Compose.
+| Tecnologia | Por que escolhemos |
+|---|---|
+| NestJS + TypeScript | Módulos e injeção de dependência deixam as camadas separadas e testáveis |
+| Vue 3 + Vite + Pinia | Interface rápida e componentes simples de manter |
+| PostgreSQL 17 + RLS | Os dados de cada usuário ficam isolados no próprio banco, não só no código |
+| SQL bruto parametrizado (Sequelize só para pool e transação) | Consultas explícitas e auditáveis, sem mágica de ORM |
+| FastAPI (apex-rag) | Embeddings e recuperação de trechos isolados do resto da API |
+| Docker Compose | Ambiente idêntico em qualquer máquina, com um comando |
 
-```bash
-docker compose up --build
-```
+As decisões permanentes estão registradas em [`docs/adr/`](docs/adr).
 
-- API: http://localhost:3000/api/v1/health
-- Frontend: http://localhost:5173
+## Uso de IA
 
-O Compose também sobe um `worker` separado para processar a outbox transacional.
+- **No produto:** tutor que explica e cita as fontes, geração de questões de diagnóstico a partir do material e resumos. Há cotas controladas no servidor e troca de provedor em caso de falha. **A IA não decide progresso, não aprova conteúdo e não define o que cai na prova.**
+- **No desenvolvimento:** assistentes de código para revisão, testes, documentação e edição do vídeo. Toda mudança passa por testes e revisão humana.
 
-Ambos os serviços rodam em modo desenvolvimento: alterações em `backend/src/` recompilam e reiniciam a API (script `start:dev`) e alterações em `frontend/src` são refletidas no navegador pelo Vite (HMR).
+## Como rodar localmente
 
-Para derrubar:
-
-```bash
-docker compose down
-```
-
-## Rodando localmente (sem Docker)
-
-A API lê as variáveis de ambiente direto de `process.env` (não usa dotenv), então elas precisam estar exportadas no shell antes de rodar qualquer comando do backend — copiar `.env.example` para `.env` sozinho não é suficiente.
-
-**1. Instale as dependências** (sempre a partir da raiz, sempre com Yarn 1 — `npm i -g yarn` ou `corepack enable`):
-
-```bash
-yarn install
-```
-
-**2. Suba um Postgres.** O mais simples é usar só o serviço de banco do Compose (não precisa subir API nem frontend em container):
+Pré-requisitos: Docker e Docker Compose.
 
 ```bash
 cp .env.example .env
-docker compose up -d database
+docker compose up -d
 ```
 
-As rotas de IA (tutor, Raio-X e pistas socráticas) precisam de `AI_API_KEY` no `.env` (`AI_BASE_URL` e `AI_MODEL` têm padrão em `backend/src/platform/config/ai-config.ts`). hCaptcha e Google são opcionais: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets somem do frontend. Configure `HCAPTCHA_SECRET_KEY` e `VITE_HCAPTCHA_SITE_KEY` juntas: com a chave secreta, o backend exige o token do captcha no login e no cadastro, e sem a site key o frontend não tem como enviá-lo. Nunca versione o `.env`.
+- App: http://localhost:5173
+- Saúde da API: http://localhost:3000/api/v1/health
 
-**3. Exporte as variáveis e rode as migrations** (uma vez, ou sempre que houver migration nova):
+Crie uma conta pelo próprio app (`/comecar`). [Usuário de teste: criar uma conta de demonstração sem dados reais e documentar aqui, ou usar o script de seed.]
 
-```bash
-set -a && source .env && set +a
-yarn workspace @app-estudantes/backend db:migrate
+Testes: `npm run test:unit` · `npm run test:e2e`
+
+## Dados e conformidade
+
+A demo usa **apenas contas e dados de teste**. Não há dados pessoais reais de terceiros (item 6.9). As pessoas que aparecem nos vídeos autorizaram o uso da imagem.
+
+## Estrutura do repositório
+
+```
+backend/            API NestJS + worker
+  src/core/         regras de negócio puras e testadas
+  src/modules/      controllers e casos de uso
+  src/infrastructure/ PostgreSQL, S3, IA, e-mail
+frontend/           app do estudante (Vue 3)
+services/apex-rag/  serviço de RAG (FastAPI)
+docs/               arquitetura, ADRs, pedagogia, API
+deploy/             esteira de produção
 ```
 
-**4. Suba a API e o frontend em terminais separados.** Cada processo novo precisa das variáveis exportadas de novo (são shells diferentes):
+## Origem do código
 
-API (terminal 1):
+[Se nenhum código aberto público foi copiado, apagar esta seção. Se foi, citar o link do projeto e o commit em que entrou (item 6.2).]
 
-```bash
-set -a && source .env && set +a
-yarn dev:backend   # http://localhost:3000/api/v1/health
-```
+## Roadmap
 
-Frontend (terminal 2):
+- Banco de questões revisado por professores, com gabarito comentado.
+- Revisão adaptativa à data da prova.
+- Estudo em grupo e desafio entre amigos.
+- Parcerias com escolas e cursinhos populares da região Norte.
 
-```bash
-yarn dev:frontend  # http://localhost:5173
-```
+## Equipe
 
-Worker (terminal 3, depois de compilar o backend e com as variáveis exportadas):
+| Nome | Cidade | Código | LinkedIn |
+|---|---|---|---|
+| Cristian Roan | Belém - PA | [@cristianoliveira30](https://github.com/cristianoliveira30) · [portfólio](https://cristianoliveira30.github.io/) | [LinkedIn](https://www.linkedin.com/in/cristian-oliveira-317b0b20b/) |
+| Paulo Sousa | Belém - PA | [GitLab @paulo-sousa06](https://gitlab.com/paulo-sousa06) | [LinkedIn](https://www.linkedin.com/in/paulo-sousa-2730853b2/) |
+| Marcus Vinicius | SP - Capital | [GitLab @Tito174BR](https://gitlab.com/Tito174BR) | [LinkedIn](https://www.linkedin.com/in/marcus-vinicius-fonseca-alhadef/) |
 
-```bash
-yarn dev:worker
-```
+## Licença
 
-O atalho `yarn dev` (sem variável nenhuma) só inicia o frontend — a API precisa do passo 4 em outro terminal, com as variáveis exportadas.
-
-Para derrubar só o banco: `docker compose down`.
-
-## Testes
-
-```bash
-yarn test         # testes unitários de todos os workspaces
-yarn test:e2e     # testes e2e de todos os workspaces
-yarn run check    # formato, lint, testes e build
-```
-
-## Build de produção
-
-```bash
-yarn build        # compila backend e frontend
-```
-
-As imagens Docker também têm um estágio `prod`: `docker build -f backend/Dockerfile --target prod .` (API) e `docker build -f frontend/Dockerfile --target prod .` (frontend, servido via nginx com proxy de `/api` para o serviço `api`).
-
-## Deploy
-
-O stack de produção usa `docker-compose.prod.yml` com nome próprio, `app_estudantes_hackathon`, para não se misturar com outros stacks do mesmo Docker:
-
-| Serviço    | Porta no host            | Observação                                            |
-| ---------- | ------------------------ | ----------------------------------------------------- |
-| `web`      | `WEB_PORT` (padrão 8088) | nginx em `0.0.0.0`: serve o PWA e faz proxy de `/api` |
-| `api`      | não publicada            | só na rede interna do stack                           |
-| `worker`   | não publicada            | processa a outbox                                     |
-| `database` | `DB_PORT` (padrão 5434)  | só com o perfil `local-db`                            |
-
-Atualizar uma instalação existente:
-
-```bash
-git pull --ff-only
-docker compose -f docker-compose.prod.yml build
-docker compose -f docker-compose.prod.yml run --rm api node backend/dist/platform/database/migrate.js
-docker compose -f docker-compose.prod.yml up -d
-```
-
-Primeira instalação, `.env`, banco novo ou existente, HTTPS e backup: [guia de deploy](docs/DEPLOY.md).
-
-## Convenções do monorepo
-
-- Use Yarn 1 (`packageManager` no `package.json`) a partir da raiz; o único lockfile é o `yarn.lock` da raiz. Não use npm/pnpm para instalar: eles gerariam outro lockfile (ignorado pelo Git).
-- Rode a verificação com `yarn run check`: `yarn check` sem `run` é um comando nativo do Yarn 1, não o script do projeto.
-- Código da API fica somente em `backend/` e código da interface somente em `frontend/`.
-- Comandos compartilhados pertencem ao `package.json` da raiz; comandos específicos pertencem ao workspace.
-- Arquivos gerados (`dist`, `coverage`, `node_modules`) não entram no Git.
+[Escolher e adicionar um arquivo LICENSE. Exemplo: MIT. Nenhuma licença pode impedir os jurados de ler, executar e testar o código (item 6.6).]
