@@ -25,7 +25,7 @@ async function install(): Promise<void> {
       data-tooltip="Instalar app"
       @click="install"
     >
-      <i class="bi bi-download" aria-hidden="true" />
+      <i class="bi bi-arrow-down-circle" aria-hidden="true" />
     </button>
 
     <dialog ref="dialog" class="install-dialog" aria-labelledby="install-dialog-title">
