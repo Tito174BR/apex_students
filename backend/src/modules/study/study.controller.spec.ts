@@ -1,104 +1,118 @@
-import { HttpException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthContextRepository } from '../auth/auth-context.repository.js';
+import type { AuthAccount } from '../../core/ports/auth-repository.js';
+import type { CognitionRepository } from '../../core/ports/cognition-repository.js';
 import { StudyController } from './study.controller.js';
-import { StudyDecisionRepository } from './study-decision.repository.js';
-import { MisconceptionRepository } from './misconception.repository.js';
+
+const account = {
+  id: '00000000-0000-4000-8000-000000000001',
+  role: 'STUDENT',
+} as AuthAccount;
+const SESSION = '00000000-0000-4000-8000-000000000002';
+const CONCEPT = '00000000-0000-4000-8000-000000000003';
+const signals = {
+  mastery: 0.8,
+  retention: 0.4,
+  prerequisiteMastery: 0.9,
+  misconceptionCount: 0,
+  reviewDue: false,
+};
+
+function repository(overrides: Partial<CognitionRepository>) {
+  return {
+    recordDecision: vi.fn(),
+    confirmMisconception: vi.fn(),
+    updateMisconceptionStatus: vi.fn(),
+    ...overrides,
+  } as CognitionRepository;
+}
 
 describe('StudyController', () => {
-  it('records the explainable decision for the authenticated student', async () => {
-    const record = vi.fn().mockResolvedValue({ id: 'decision-1' });
-    const decisions = {
-      available: true,
-      record,
-    } as unknown as StudyDecisionRepository;
-    const auth = {
-      available: true,
-      findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
-    } as unknown as AuthContextRepository;
-    const controller = new StudyController(decisions, auth);
-    const body = {
-      sessionId: 'session-1',
-      mastery: 0.8,
-      retention: 0.4,
-      prerequisiteMastery: 0.9,
-      misconceptionCount: 0,
-      reviewDue: false,
-    };
+  it('grava a decisão explicável da conta autenticada', async () => {
+    const recordDecision = vi.fn().mockResolvedValue({ id: 'decision-1' });
+    const controller = new StudyController(repository({ recordDecision }));
 
     await expect(
-      controller.recordDecision(body, {
-        headers: { cookie: 'apex_session=token' },
-      } as never),
+      controller.recordDecision(account, { sessionId: SESSION, ...signals }),
     ).resolves.toEqual({ id: 'decision-1' });
-    expect(record).toHaveBeenCalledWith(
-      'student-1',
-      'session-1',
-      body,
+    expect(recordDecision).toHaveBeenCalledWith(
+      account,
+      SESSION,
+      signals,
       expect.objectContaining({ activity: 'REVIEW' }),
     );
   });
 
-  it('persists only an explicitly confirmed hypothesis for the authenticated student', async () => {
-    const confirm = vi.fn().mockResolvedValue({
-      id: '00000000-0000-4000-8000-000000000004',
-      status: 'CONFIRMED',
-    });
-    const misconceptions = {
-      available: true,
-      confirm,
-    } as unknown as MisconceptionRepository;
-    const auth = {
-      available: true,
-      findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
-    } as unknown as AuthContextRepository;
-    const controller = new StudyController(null, auth, misconceptions);
+  it('sessão de outro aluno vira 404', async () => {
+    const controller = new StudyController(
+      repository({ recordDecision: vi.fn().mockResolvedValue(null) }),
+    );
+    await expect(
+      controller.recordDecision(account, { sessionId: SESSION, ...signals }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
 
-    await controller.confirmMisconception(
-      {
-        conceptId: '00000000-0000-4000-8000-000000000003',
-        description: '  Confunde numerador e denominador.  ',
-        confidence: 0.8,
-      },
-      { headers: { cookie: 'apex_session=token' } } as never,
+  it('recusa sessionId que não é UUID antes de ir ao banco', async () => {
+    const recordDecision = vi.fn();
+    const controller = new StudyController(repository({ recordDecision }));
+    await expect(
+      controller.recordDecision(account, { sessionId: 'x', ...signals }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(recordDecision).not.toHaveBeenCalled();
+  });
+
+  it('confirma só a hipótese explícita, com a descrição aparada', async () => {
+    const confirmMisconception = vi
+      .fn()
+      .mockResolvedValue({ id: 'm-1', status: 'CONFIRMED' });
+    const controller = new StudyController(
+      repository({ confirmMisconception }),
     );
 
-    expect(confirm).toHaveBeenCalledWith('student-1', {
-      conceptId: '00000000-0000-4000-8000-000000000003',
+    await controller.confirmMisconception(account, {
+      conceptId: CONCEPT,
+      description: '  Confunde numerador e denominador.  ',
+      confidence: 0.8,
+    });
+
+    expect(confirmMisconception).toHaveBeenCalledWith(account, {
+      conceptId: CONCEPT,
       description: 'Confunde numerador e denominador.',
       confidence: 0.8,
     });
   });
 
-  it('does not leak database errors when confirming a hypothesis', async () => {
-    const confirm = vi
-      .fn()
-      .mockRejectedValueOnce(
-        Object.assign(new Error('violates foreign key constraint'), {
-          code: '23503',
-        }),
-      )
-      .mockRejectedValueOnce(new Error('connection terminated'));
-    const misconceptions = {
-      available: true,
-      confirm,
-    } as unknown as MisconceptionRepository;
-    const auth = {
-      available: true,
-      findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
-    } as unknown as AuthContextRepository;
-    const controller = new StudyController(null, auth, misconceptions);
-    const confirmRequest = () =>
-      controller.confirmMisconception(
-        {
-          conceptId: '00000000-0000-4000-8000-000000000003',
-          description: 'Confunde numerador e denominador.',
-          confidence: 0.8,
-        },
-        { headers: { cookie: 'apex_session=token' } } as never,
-      );
+  it('conceito inexistente vira 404', async () => {
+    const controller = new StudyController(
+      repository({ confirmMisconception: vi.fn().mockResolvedValue(null) }),
+    );
+    await expect(
+      controller.confirmMisconception(account, {
+        conceptId: CONCEPT,
+        description: 'Confunde numerador e denominador.',
+        confidence: 0.8,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
 
-    await expect(confirmRequest()).rejects.toBeInstanceOf(NotFoundException);
-    await expect(confirmRequest()).rejects.not.toBeInstanceOf(HttpException);
+  it('sem banco responde 503', async () => {
+    await expect(
+      new StudyController(null).updateMisconception(account, CONCEPT, {
+        status: 'RESOLVED',
+      }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
+  it('Radar do Futuro funciona sem conta', () => {
+    const forecast = new StudyController(null).retentionForecast({
+      mastery: 0.6,
+      retention: 0.5,
+      daysUntilGoal: 30,
+    });
+    expect(forecast).toBeTruthy();
   });
 });

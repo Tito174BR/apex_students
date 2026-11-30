@@ -45,6 +45,20 @@ describe('AppController (e2e)', () => {
       });
   });
 
+  it('/api/v1/study/retention-forecast compares future scenarios', () => {
+    return request(app.getHttpServer())
+      .post('/api/v1/study/retention-forecast')
+      .send({ mastery: 0.6, retention: 0.7, daysUntilGoal: 30 })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.policy).toBe('KAIRYA_RETENTION_V1');
+        expect(body.projections).toHaveLength(3);
+        expect(body.projections[2].points.at(-1).retention).toBeGreaterThan(
+          body.projections[0].points.at(-1).retention,
+        );
+      });
+  });
+
   it('/api/v1/learning: roteiro da sessão e progresso do assunto', async () => {
     const topic = {
       id: 'matematica:regra-de-tres',
@@ -273,6 +287,8 @@ describe('AppController (e2e)', () => {
       ['get', '/api/v1/users/me/ai-usage'],
       ['get', '/api/v1/users/me/ai-hearts'],
       ['post', '/api/v1/auth/email/resend'],
+      ['post', '/api/v1/study/decisions'],
+      ['post', '/api/v1/study/misconceptions'],
     ];
     for (const [method, path] of protegidas) {
       const res = await request(app.getHttpServer())[method as 'get' | 'post'](

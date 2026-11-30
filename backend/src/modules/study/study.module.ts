@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import type { Sequelize } from 'sequelize';
+import { COGNITION_REPOSITORY } from '../../core/ports/cognition-repository.js';
+import { PostgresCognitionRepository } from '../../infrastructure/study/postgres-cognition.repository.js';
 import { PostgresStudyPlanRepository } from '../../infrastructure/study/postgres-study-plan.repository.js';
 import { DATABASE_SEQUELIZE } from '../../platform/database/database.module.js';
 import { RlsDatabaseContext } from '../../platform/database/rls-database-context.js';
@@ -21,6 +23,14 @@ import { StudyController } from './study.controller.js';
             ? new PostgresStudyPlanRepository(new RlsDatabaseContext(sequelize))
             : null,
         ),
+      inject: [DATABASE_SEQUELIZE],
+    },
+    {
+      provide: COGNITION_REPOSITORY,
+      useFactory: (sequelize: Sequelize | null) =>
+        sequelize
+          ? new PostgresCognitionRepository(new RlsDatabaseContext(sequelize))
+          : null,
       inject: [DATABASE_SEQUELIZE],
     },
   ],
