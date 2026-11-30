@@ -26,6 +26,10 @@ import {
   type VerifiedIdentity,
 } from '../../core/ports/identity-provider.js';
 import {
+  normalizeOnboardingAnswers,
+  type OnboardingAnswers,
+} from '../../core/study/onboarding-answers.js';
+import {
   AuthContextRepository,
   type AuthContext,
 } from './auth-context.repository.js';
@@ -132,19 +136,18 @@ export class AuthController {
   async updateProfile(@Body() body: ProfileBody, @Req() request: Request) {
     const name = this.requireText(body.name, 'name');
     if (name.length > 120) throw new BadRequestException('name is too long');
-    if (!isRecord(body.preferences)) {
-      throw new BadRequestException('preferences must be an object');
+    let preferences: OnboardingAnswers;
+    try {
+      preferences = normalizeOnboardingAnswers(body.preferences);
+    } catch (error) {
+      throw new BadRequestException((error as Error).message);
     }
     if (!this.authContext?.available) throw this.databaseUnavailable();
     const context = await this.authContext.findByToken(
       readSessionToken(request),
     );
     if (!context) throw new BadRequestException('no active session');
-    return this.authContext.updateProfile(
-      context.user.id,
-      name,
-      body.preferences,
-    );
+    return this.authContext.updateProfile(context.user.id, name, preferences);
   }
 
   @Post('captcha/verify')
@@ -283,8 +286,4 @@ function readSessionToken(request: Request): string {
 
 function isEmail(email: string): boolean {
   return email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

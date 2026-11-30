@@ -231,9 +231,31 @@ describe('AuthController', () => {
         displayName: 'Ana',
         preferences: { primaryGoal: 'enem' },
       });
-      expect(updateProfile).toHaveBeenCalledWith('student-1', 'Ana', {
-        primaryGoal: 'enem',
-      });
+      expect(updateProfile).toHaveBeenCalledWith(
+        'student-1',
+        'Ana',
+        expect.objectContaining({ primaryGoal: 'enem', goals: ['enem'] }),
+      );
+    });
+
+    it('rejects onboarding answers outside the known options', async () => {
+      const updateProfile = vi.fn();
+      const authContext = {
+        available: true,
+        findByToken: vi.fn().mockResolvedValue({ user: { id: 'student-1' } }),
+        updateProfile,
+      } as unknown as AuthContextRepository;
+
+      await expect(
+        new AuthController(null, null, authContext).updateProfile(
+          {
+            name: 'Ana',
+            preferences: { primaryGoal: 'enem', weeklyHours: '40h' },
+          },
+          { headers: { cookie: 'apex_session=token' } } as never,
+        ),
+      ).rejects.toThrow('weeklyHours is invalid');
+      expect(updateProfile).not.toHaveBeenCalled();
     });
   });
 });
