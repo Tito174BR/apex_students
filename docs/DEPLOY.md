@@ -128,3 +128,11 @@ docker compose -f docker-compose.prod.yml cp database:/tmp/backup.dump .\backup.
 ```
 
 O backup é gerado dentro do container e copiado para fora porque o redirecionamento `>` do PowerShell regrava a saída em outra codificação e corrompe o dump.
+
+Clonar a produção para o banco local de desenvolvimento (no Mac/Linux, com Docker; só lê a produção e recria o banco local do compose, profile `local-db`):
+
+```bash
+SOURCE_DATABASE_URL='postgresql://app_estudantes:<senha>@<ip-da-vm>:5434/app_estudantes' yarn db:clone
+```
+
+A porta 5434 da VM precisa estar acessível da máquina que roda o clone. Se o dump falhar, o banco local fica como estava. Depois, `yarn db:migrate` aplica as migrations que o código local tiver a mais.

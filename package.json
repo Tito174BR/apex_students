@@ -23,6 +23,7 @@
     "test:e2e": "yarn workspaces run test:e2e",
     "check": "yarn format:check && yarn lint && yarn test && yarn build",
     "db:migrate": "yarn workspace @app-estudantes/backend db:migrate",
+    "db:clone": "bash scripts/clone-prod-db.sh",
     "ml:model": "yarn workspace @app-estudantes/backend ml:model",
     "test:integration": "yarn workspace @app-estudantes/backend test:integration",
     "test:live": "yarn workspace @app-estudantes/backend test:live",
