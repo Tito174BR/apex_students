@@ -85,14 +85,14 @@ function dismiss(): void {
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   box-shadow: 0 16px 40px color-mix(in srgb, var(--backdrop) 30%, transparent);
   pointer-events: auto;
 }
 
 .pwa-toast > i {
   color: var(--accent);
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
 }
 
 .pwa-toast.offline > i {

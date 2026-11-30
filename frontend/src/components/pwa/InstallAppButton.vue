@@ -84,7 +84,7 @@ async function install(): Promise<void> {
 
 .install-dialog h2 {
   margin: 0 0 12px;
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
 }
 
 .install-dialog ol {
@@ -97,7 +97,7 @@ async function install(): Promise<void> {
 .install-dialog p {
   margin: 0 0 16px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .install-dialog button {

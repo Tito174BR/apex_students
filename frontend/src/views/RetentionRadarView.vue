@@ -168,7 +168,7 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
 .radar-intro > p,
 .eyebrow {
   color: var(--accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 850;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -213,7 +213,7 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
   display: grid;
   gap: 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 750;
 }
 
@@ -299,7 +299,7 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
   justify-content: space-between;
   gap: 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 
 .chart-axis {
@@ -356,13 +356,13 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
 }
 
 .scenario-grid strong {
-  font-size: 36px;
+  font-size: calc(36px * var(--font-scale, 1));
   letter-spacing: -0.05em;
 }
 
 .estimate-note {
   margin: 26px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 
 .empty-result {
@@ -373,7 +373,7 @@ function chartPoints(points: Array<{ day: number; retention: number }>): string 
 
 .empty-result i {
   color: var(--accent);
-  font-size: 48px;
+  font-size: calc(48px * var(--font-scale, 1));
 }
 
 @media (max-width: 800px) {
