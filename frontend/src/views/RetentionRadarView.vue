@@ -40,7 +40,8 @@ async function simulate(): Promise<void> {
 }
 
 function finalPercentage(scenario: RetentionScenario): number {
-  const point = result.value?.projections.find((item) => item.scenario === scenario)?.points.at(-1)
+  const points = result.value?.projections.find((item) => item.scenario === scenario)?.points
+  const point = points?.[points.length - 1]
   return Math.round((point?.retention ?? 0) * 100)
 }
 
