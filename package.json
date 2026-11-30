@@ -21,7 +21,14 @@
     "test": "yarn workspaces run test:unit",
     "test:unit": "yarn workspaces run test:unit",
     "test:e2e": "yarn workspaces run test:e2e",
-    "check": "yarn format:check && yarn lint && yarn test && yarn build"
+    "check": "yarn format:check && yarn lint && yarn test && yarn build",
+    "db:migrate": "yarn workspace @app-estudantes/backend db:migrate",
+    "ml:model": "yarn workspace @app-estudantes/backend ml:model",
+    "test:integration": "yarn workspace @app-estudantes/backend test:integration",
+    "test:live": "yarn workspace @app-estudantes/backend test:live",
+    "admin:promote": "yarn workspace @app-estudantes/backend admin:promote",
+    "smtp:check": "yarn workspace @app-estudantes/backend smtp:check",
+    "email:send": "yarn workspace @app-estudantes/backend email:send"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"

@@ -72,3 +72,15 @@ desktop.ini
 .c9/
 *.launch
 .settings/
+
+# --- Python e runtime do apex-rag (SQLite, modelos baixados) ---
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/services/apex-rag/data/
+/services/apex-rag/models/
+*.onnx
+*.safetensors
+*.gguf

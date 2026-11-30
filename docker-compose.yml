@@ -1,21 +1,195 @@
+name: app-estudantes
 services:
+  migrations:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    # Mesma imagem para migrations, api e worker: um build atualiza os três (evita imagem velha sem dependência nova).
+    image: app-estudantes-backend:dev
+    environment:
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}}}
+    volumes:
+      - ./backend/src:/app/backend/src
+    command: ["yarn", "workspace", "@app-estudantes/backend", "db:migrate"]
+    depends_on:
+      database:
+        condition: service_healthy
+        # Banco local só sobe com `--profile local-db`; no padrão (compartilhado) não há o que esperar.
+        required: false
+    restart: "no"
+
   api:
     build:
       context: .
       dockerfile: backend/Dockerfile
       target: dev
+    # Mesma imagem para migrations, api e worker: um build atualiza os três (evita imagem velha sem dependência nova).
+    image: app-estudantes-backend:dev
     init: true
     ports:
-      - '3000:3000'
+      - "3000:3000"
     environment:
-      AI_PROVIDER: ${AI_PROVIDER:-apex}
-      AI_BASE_URL: ${AI_BASE_URL:-https://api-llm.mvtech.dev.br/v1}
+      AI_PROVIDER: ${AI_PROVIDER:-multi}
+      AI_ROUTING_STRATEGY: ${AI_ROUTING_STRATEGY:-automatic}
+      AI_PRIMARY_PROVIDER: ${AI_PRIMARY_PROVIDER:-groq}
+      AI_PROVIDER_COOLDOWN_MS: ${AI_PROVIDER_COOLDOWN_MS:-60000}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
       AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-apex-qwen}
-      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-45000}
+      AI_MODEL: ${AI_MODEL:-openai/gpt-oss-20b}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-60000}
+      AI_MAX_CONCURRENCY: ${AI_MAX_CONCURRENCY:-4}
+      AI_MAX_QUEUE: ${AI_MAX_QUEUE:-8}
+      AI_QUEUE_WAIT_MS: ${AI_QUEUE_WAIT_MS:-330000}
       HCAPTCHA_SECRET_KEY: ${HCAPTCHA_SECRET_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}
+      APP_ENV: ${APP_ENV:-development}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-local-development-auth-secret-change-me}
+      AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:-app-estudantes-api}
+      AUTH_JWT_AUDIENCE: ${AUTH_JWT_AUDIENCE:-app-estudantes-web}
+      AUTH_ACCESS_TOKEN_TTL_SECONDS: ${AUTH_ACCESS_TOKEN_TTL_SECONDS:-900}
+      AUTH_REFRESH_TOKEN_TTL_DAYS: ${AUTH_REFRESH_TOKEN_TTL_DAYS:-30}
+      AUTH_GOOGLE_ONBOARDING_TTL_SECONDS: ${AUTH_GOOGLE_ONBOARDING_TTL_SECONDS:-600}
+      AUTH_REALTIME_TICKET_TTL_SECONDS: ${AUTH_REALTIME_TICKET_TTL_SECONDS:-30}
+      AUTH_TERMS_VERSION: ${AUTH_TERMS_VERSION:-2026-10-draft-2}
+      AUTH_REQUIRE_EMAIL_VERIFICATION: ${AUTH_REQUIRE_EMAIL_VERIFICATION:-false}
+      SMTP_PROVIDER: ${SMTP_PROVIDER:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-}
+      SMTP_VERIFY_ON_START: ${SMTP_VERIFY_ON_START:-}
+      SMTP_CONNECTION_TIMEOUT_MS: ${SMTP_CONNECTION_TIMEOUT_MS:-10000}
+      SMTP_SOCKET_TIMEOUT_MS: ${SMTP_SOCKET_TIMEOUT_MS:-30000}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Apex Student <suporte@sistemasapex.com.br>}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:5173}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-suporte@sistemasapex.com.br}
+      # Filtro de imagens (modelos locais, ~250 MB no primeiro uso, guardados no volume model_cache).
+      IMAGE_MODERATION: ${IMAGE_MODERATION:-off}
+      MODEL_CACHE_DIR: /app/.cache/models
+      # Quantos proxies reversos existem na frente da API (ex.: 1); sem isso os limites de requisição valem para todos juntos.
+      TRUST_PROXY: ${TRUST_PROXY:-none}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-http://rustfs:9000}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
+      OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:-rustfsadmin}
+      OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:-local-development-rustfs-secret}
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-kairya-content}
+      OBJECT_STORAGE_FORCE_PATH_STYLE: ${OBJECT_STORAGE_FORCE_PATH_STYLE:-true}
+      OBJECT_STORAGE_AUTO_CREATE_BUCKET: ${OBJECT_STORAGE_AUTO_CREATE_BUCKET:-true}
+      # A API grava os jobs de documento na fila do seu ambiente; o worker lê a mesma (ver .env.example).
+      WORKER_QUEUE: ${WORKER_QUEUE:-rag}
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}}}
+      RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:8091}
+      RAG_INTERNAL_TOKEN: ${RAG_INTERNAL_TOKEN:-local-development-rag-internal-token}
+      RAG_TIMEOUT_MS: ${RAG_TIMEOUT_MS:-330000}
+      AGENT_IDENTITY_SECRET: ${AGENT_IDENTITY_SECRET:-local-development-agent-identity-secret}
+      AGENT_IDENTITY_ISSUER: ${AGENT_IDENTITY_ISSUER:-apex-backend}
+      AGENT_IDENTITY_AUDIENCE: ${AGENT_IDENTITY_AUDIENCE:-apex-rag}
+      AGENT_IDENTITY_TTL_SECONDS: ${AGENT_IDENTITY_TTL_SECONDS:-120}
+      FIRECRAWL_ENABLED: ${FIRECRAWL_ENABLED:-false}
+      FIRECRAWL_API_BASE_URL: ${FIRECRAWL_API_BASE_URL:-https://api.firecrawl.dev}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      FIRECRAWL_TIMEOUT_MS: ${FIRECRAWL_TIMEOUT_MS:-60000}
+      FIRECRAWL_MAX_CHARACTERS: ${FIRECRAWL_MAX_CHARACTERS:-2000000}
+      # Pesquisa na web dos assuntos pessoais: ai (Groq com busca embutida, padrão) ou firecrawl.
+      RESEARCH_PROVIDER: ${RESEARCH_PROVIDER:-ai}
+      RESEARCH_MONTHLY_SEARCHES: ${RESEARCH_MONTHLY_SEARCHES:-}
+      # Aurora Payments roda fora deste Compose (repositório api-gateway, porta 3091 no host).
+      PAYMENTS_API_URL: ${PAYMENTS_API_URL:-http://host.docker.internal:3091}
+      PAYMENTS_INTERNAL_API_KEY: ${PAYMENTS_INTERNAL_API_KEY:-}
+      PAYMENTS_CONSUMER_WEBHOOK_TOKEN: ${PAYMENTS_CONSUMER_WEBHOOK_TOKEN:-}
+      PAYMENTS_TIMEOUT_MS: ${PAYMENTS_TIMEOUT_MS:-70000}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/v1/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    extra_hosts:
+      # Docker Desktop já resolve; no Docker Engine do Linux é preciso mapear.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend/src:/app/backend/src
+      - ./backend/test:/app/backend/test
+      - model_cache:/app/.cache/models
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+        # Banco local só sobe com `--profile local-db`; no padrão (compartilhado) não há o que esperar.
+        required: false
+      migrations:
+        condition: service_completed_successfully
+      rustfs:
+        condition: service_healthy
+      rag:
+        condition: service_started
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    # Mesma imagem para migrations, api e worker: um build atualiza os três (evita imagem velha sem dependência nova).
+    image: app-estudantes-backend:dev
+    init: true
+    command: ["yarn", "workspace", "@app-estudantes/backend", "start:worker"]
+    environment:
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}}}
+      WORKER_DATABASE_URL: ${WORKER_DATABASE_URL:-}
+      WORKER_QUEUE: ${WORKER_QUEUE:-rag}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      WORKER_POLL_MS: ${WORKER_POLL_MS:-1000}
+      WORKER_LEASE_MS: ${WORKER_LEASE_MS:-420000}
+      WORKER_HEALTH_PORT: 3011
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-http://rustfs:9000}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
+      OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:-rustfsadmin}
+      OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:-local-development-rustfs-secret}
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-kairya-content}
+      OBJECT_STORAGE_FORCE_PATH_STYLE: ${OBJECT_STORAGE_FORCE_PATH_STYLE:-true}
+      OBJECT_STORAGE_AUTO_CREATE_BUCKET: ${OBJECT_STORAGE_AUTO_CREATE_BUCKET:-true}
+      RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:8091}
+      RAG_INTERNAL_TOKEN: ${RAG_INTERNAL_TOKEN:-local-development-rag-internal-token}
+      RAG_TIMEOUT_MS: ${RAG_TIMEOUT_MS:-330000}
+      AGENT_IDENTITY_SECRET: ${AGENT_IDENTITY_SECRET:-local-development-agent-identity-secret}
+      AGENT_IDENTITY_ISSUER: ${AGENT_IDENTITY_ISSUER:-apex-backend}
+      AGENT_IDENTITY_AUDIENCE: ${AGENT_IDENTITY_AUDIENCE:-apex-rag}
+      AGENT_IDENTITY_TTL_SECONDS: ${AGENT_IDENTITY_TTL_SECONDS:-120}
+      FIRECRAWL_ENABLED: ${FIRECRAWL_ENABLED:-false}
+      FIRECRAWL_API_BASE_URL: ${FIRECRAWL_API_BASE_URL:-https://api.firecrawl.dev}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      FIRECRAWL_TIMEOUT_MS: ${FIRECRAWL_TIMEOUT_MS:-60000}
+      FIRECRAWL_MAX_CHARACTERS: ${FIRECRAWL_MAX_CHARACTERS:-2000000}
+      # Pesquisa na web dos assuntos pessoais: ai (Groq com busca embutida, padrão) ou firecrawl.
+      RESEARCH_PROVIDER: ${RESEARCH_PROVIDER:-ai}
+      RESEARCH_MONTHLY_SEARCHES: ${RESEARCH_MONTHLY_SEARCHES:-}
+      # Pesquisa automática de catálogo (BR-CONTENT-013) roda no worker e usa o Groq.
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3011').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./backend/src:/app/backend/src
       - ./backend/test:/app/backend/test
@@ -23,38 +197,96 @@ services:
     depends_on:
       database:
         condition: service_healthy
-
-  worker:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: dev
-    init: true
-    command: ['sh', '-c', 'yarn workspace @app-estudantes/backend build && yarn workspace @app-estudantes/backend start:worker']
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:-local-development-only}@database:5432/${POSTGRES_DB:-app_estudantes}
-    volumes:
-      - ./backend/src:/app/backend/src
-    restart: unless-stopped
-    depends_on:
-      database:
+        # Banco local só sobe com `--profile local-db`; no padrão (compartilhado) não há o que esperar.
+        required: false
+      migrations:
+        condition: service_completed_successfully
+      rustfs:
         condition: service_healthy
+      rag:
+        condition: service_started
 
+  # RAG local (services/apex-rag). API, worker e RAG leem token e segredo das mesmas variáveis,
+  # então funcionam sem configurar nada; RAG_BASE_URL no .env aponta para outro RAG, se quiser.
+  rag:
+    build: ./services/apex-rag
+    # 0.0.0.0 só dentro da rede do Compose; no host a porta fica presa ao loopback.
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8091", "--workers", "1"]
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      DB_PATH: /data/rag.sqlite
+      EMBED_CACHE_DIR: /models
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      RAG_TOKEN: ${RAG_INTERNAL_TOKEN:-local-development-rag-internal-token}
+      AGENT_IDENTITY_SECRET: ${AGENT_IDENTITY_SECRET:-local-development-agent-identity-secret}
+      AGENT_IDENTITY_ISSUER: ${AGENT_IDENTITY_ISSUER:-apex-backend}
+      AGENT_IDENTITY_AUDIENCE: ${AGENT_IDENTITY_AUDIENCE:-apex-rag}
+    volumes:
+      - ./services/apex-rag/data:/data
+      - ./services/apex-rag/models:/models
+    mem_limit: 1200m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Padrão: banco compartilhado (DATABASE_URL do .env). Banco local só com
+  # `COMPOSE_DATABASE_URL=<url do serviço database>` e `docker compose --profile local-db up` (ver OPERACAO).
   database:
+    profiles: ["local-db"]
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app_estudantes}
       POSTGRES_USER: ${POSTGRES_USER:-app_estudantes}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-app_estudantes} -d ${POSTGRES_DB:-app_estudantes}']
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-app_estudantes} -d ${POSTGRES_DB:-app_estudantes}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
+
+  rustfs-permissions:
+    image: alpine:3.22
+    user: root
+    command: ["sh", "-c", "chown -R 10001:10001 /data"]
+    volumes:
+      - rustfs_data:/data
+    restart: "no"
+
+  rustfs:
+    image: rustfs/rustfs:1.0.1
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-local-development-rustfs-secret}
+    volumes:
+      - rustfs_data:/data
+    depends_on:
+      rustfs-permissions:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -fsS http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     restart: unless-stopped
 
   web:
@@ -63,7 +295,9 @@ services:
       dockerfile: frontend/Dockerfile
       target: dev
     ports:
-      - '5173:5173'
+      - "5173:5173"
+    # node_modules ficam em volumes anônimos; depois de mudar dependências,
+    # `docker compose up --build --renew-anon-volumes web` reinstala.
     volumes:
       - ./frontend:/app/frontend
       - /app/node_modules
@@ -72,11 +306,18 @@ services:
       - /app/frontend/node_modules
     environment:
       - VITE_API_PROXY_TARGET=http://api:3000
+      - VITE_APP_ENV=${APP_ENV:-development}
       - VITE_HCAPTCHA_SITE_KEY=${VITE_HCAPTCHA_SITE_KEY:-}
       - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-}
     depends_on:
       - api
     restart: unless-stopped
 
+  # O painel de administração vive em outro repositório (panel, na pasta
+  # ao lado) e fala com esta API na porta 3000. Primeiro admin:
+  #   docker compose exec api yarn workspace @app-estudantes/backend admin:promote email@exemplo.com
+
 volumes:
   postgres_data:
+  rustfs_data:
+  model_cache:

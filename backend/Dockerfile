@@ -3,7 +3,7 @@
 # Yarn 1.22 já vem na imagem oficial do Node (mesma versão do packageManager).
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
-COPY package.json yarn.lock ./
+COPY package.json yarn.lock .yarnrc ./
 COPY backend/package.json ./backend/package.json
 COPY frontend/package.json ./frontend/package.json
 
@@ -13,7 +13,7 @@ FROM base AS dependencies
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,sharing=locked \
     yarn install --frozen-lockfile --non-interactive
 
-# --- dev: hot-reload via nodemon ---
+# --- dev: hot-reload via `nest start --watch` ---
 FROM dependencies AS dev
 COPY backend ./backend
 EXPOSE 3000
@@ -34,4 +34,5 @@ FROM prod-dependencies AS prod
 COPY --from=build /app/backend/dist ./backend/dist
 USER node
 EXPOSE 3000
-CMD ["node", "backend/dist/main.js"]
+# Aplica as migrations antes de subir a API (migrate-and-start).
+CMD ["node", "backend/dist/platform/database/migrate-and-start.js"]
