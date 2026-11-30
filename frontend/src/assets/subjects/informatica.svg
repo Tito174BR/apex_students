@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1E293B"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+</defs>
+<rect width="320" height="320" fill="url(#bg)"/>
+<circle cx="268" cy="52" r="120" fill="#fff" fill-opacity=".07"/>
+<circle cx="30" cy="300" r="96" fill="#000" fill-opacity=".08"/>
+<rect x="0" y="200" width="120" height="120" fill="url(#dots)"/>
+<rect x="94" y="92" width="132" height="94" rx="12" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="#fff" fill-opacity=".16"/>
+<path d="M74 206h172l-14 26H88Z" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="#fff" fill-opacity=".3"/>
+<path d="M114 120h56M114 140h80M114 160h40" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/>
+<path d="M146 220h28" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+</svg>

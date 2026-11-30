@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#172554"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+</defs>
+<rect width="320" height="320" fill="url(#bg)"/>
+<circle cx="268" cy="52" r="120" fill="#fff" fill-opacity=".07"/>
+<circle cx="30" cy="300" r="96" fill="#000" fill-opacity=".08"/>
+<rect x="0" y="200" width="120" height="120" fill="url(#dots)"/>
+<ellipse cx="160" cy="160" rx="80" ry="30" transform="rotate(0 160 160)" stroke="#fff" stroke-width="6" fill="none"/><ellipse cx="160" cy="160" rx="80" ry="30" transform="rotate(60 160 160)" stroke="#fff" stroke-width="6" fill="none"/><ellipse cx="160" cy="160" rx="80" ry="30" transform="rotate(120 160 160)" stroke="#fff" stroke-width="6" fill="none"/><circle cx="160" cy="160" r="18" fill="#FDE68A" stroke="#fff" stroke-width="5"/>
+<circle cx="240" cy="160" r="8" fill="#fff"/><circle cx="120" cy="91" r="8" fill="#fff"/><circle cx="120" cy="229" r="8" fill="#FDE68A"/>
+</svg>

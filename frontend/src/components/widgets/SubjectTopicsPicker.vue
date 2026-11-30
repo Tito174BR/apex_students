@@ -86,7 +86,7 @@ function toggleTopic(subjectId: string, topicId: string): void {
 
 .select-state {
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .chip-grid {
@@ -105,7 +105,7 @@ function toggleTopic(subjectId: string, topicId: string): void {
   background: var(--bg);
   color: var(--muted);
   font-weight: 700;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -114,12 +114,12 @@ function toggleTopic(subjectId: string, topicId: string): void {
 }
 
 .chip i {
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   color: var(--accent);
 }
 
 .subject-chip {
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .chip.selected {
@@ -138,7 +138,7 @@ function toggleTopic(subjectId: string, topicId: string): void {
   display: block;
   margin-bottom: 12px;
   color: var(--text);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 700;
 }
 

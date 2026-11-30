@@ -3,7 +3,11 @@ import { RouterLink } from 'vue-router'
 import AppBrand from '@/components/brand/AppBrand.vue'
 import { popularObjectives } from '@/content/public/objectives'
 import { activeSocialLinks } from '@/content/public/social'
+import { useUiStore } from '@/stores/ui'
+import { useConsentStore } from '@/stores/consent'
 
+const ui = useUiStore()
+const consent = useConsentStore()
 const objectives = popularObjectives().slice(0, 6)
 const socials = activeSocialLinks()
 </script>
@@ -29,7 +33,6 @@ const socials = activeSocialLinks()
         <h2>Produto</h2>
         <RouterLink to="/objetivos">Objetivos</RouterLink>
         <RouterLink to="/ferramentas">Ferramentas</RouterLink>
-        <RouterLink to="/radar-do-futuro">Radar do Futuro</RouterLink>
         <RouterLink to="/planos">Planos</RouterLink>
       </nav>
 
@@ -45,7 +48,14 @@ const socials = activeSocialLinks()
         <RouterLink to="/quem-somos">Quem somos</RouterLink>
         <RouterLink to="/apoie">Apoie o projeto</RouterLink>
         <RouterLink to="/patrocine">Seja patrocinador</RouterLink>
-        <RouterLink to="/grupos">Grupos</RouterLink>
+      </nav>
+
+      <nav aria-label="Ajuda e legal">
+        <h2>Ajuda</h2>
+        <RouterLink to="/suporte">Suporte</RouterLink>
+        <button type="button" @click="ui.openLegal('terms')">Termos</button>
+        <button type="button" @click="ui.openLegal('privacy')">Privacidade</button>
+        <button type="button" @click="consent.openPreferences()">Cookies</button>
       </nav>
     </div>
   </footer>
@@ -58,7 +68,7 @@ const socials = activeSocialLinks()
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
   gap: 28px 32px;
 }
 
@@ -91,7 +101,8 @@ nav h2 {
   text-transform: uppercase;
 }
 
-nav a {
+nav a,
+nav button {
   padding: 0;
   border: 0;
   background: transparent;
@@ -104,7 +115,8 @@ nav a {
   transition: color 0.2s;
 }
 
-nav a:hover {
+nav a:hover,
+nav button:hover {
   color: var(--pub-sun);
 }
 

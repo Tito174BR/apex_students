@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Ilustração do hero: janela de plano de estudos, tutor de IA e cartão de atividade.
+// Ilustração do hero: janela de plano de estudos, tutor de IA e flashcard.
 // Só formas e linhas (nenhum número ou texto de produto), nas cores do tema público.
 </script>
 
@@ -8,7 +8,7 @@
     class="hero-art"
     viewBox="0 0 560 480"
     role="img"
-    aria-label="Plano de estudos, tutor de IA e atividade da sessão"
+    aria-label="Plano de estudos, tutor de IA e flashcards"
   >
     <circle class="blob-sun" cx="300" cy="250" r="200" />
     <circle class="blob-blue" cx="110" cy="130" r="90" />

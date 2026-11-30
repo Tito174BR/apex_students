@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { loadScriptOnce } from '@/composables/useScriptLoader'
+import { captchaRequired } from '@/lib/env'
 
 const emit = defineEmits<{ verified: [token: string]; expired: [] }>()
 
@@ -23,7 +24,9 @@ declare global {
   }
 }
 
-const siteKey = import.meta.env.VITE_HCAPTCHA_SITE_KEY as string | undefined
+const siteKey = captchaRequired
+  ? (import.meta.env.VITE_HCAPTCHA_SITE_KEY as string | undefined)
+  : undefined
 const container = ref<HTMLElement | null>(null)
 let widgetId: string | undefined
 

@@ -28,7 +28,7 @@ export const OBJECTIVE_CATEGORIES: { id: ObjectiveCategory; label: string; icon:
 ]
 
 const PLAN_TEXT =
-  'Estude em sessões guiadas, tire dúvidas com o tutor socrático e acompanhe o domínio por conceito.'
+  'Monte um plano de estudos, tire dúvidas com o tutor de IA e revise com flashcards.'
 
 export const PUBLIC_OBJECTIVES: PublicObjective[] = [
   {

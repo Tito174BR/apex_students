@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { mailtoComercial } from '@/lib/help'
 import PageHero from '@/components/public/PageHero.vue'
 import SpotArt from '@/components/public/art/SpotArt.vue'
 import CtaBand from '@/components/public/CtaBand.vue'
 import SectionHeading from '@/components/public/SectionHeading.vue'
 import { vReveal } from '@/components/public/reveal'
-
-const sponsorMailto = `mailto:comercial@sistemasapex.com.br?subject=${encodeURIComponent('Quero ser patrocinador')}`
 
 const benefits = [
   {
@@ -39,7 +38,7 @@ const benefits = [
         mais estudantes e continuar criando uma experiência de estudo mais humana.
       </template>
       <template #actions>
-        <a :href="sponsorMailto" class="primary-button">
+        <a :href="mailtoComercial('Quero ser patrocinador')" class="primary-button">
           Conversar sobre patrocínio <i class="bi bi-arrow-up-right" aria-hidden="true" />
         </a>
         <RouterLink to="/quem-somos" class="secondary-button">
@@ -78,7 +77,7 @@ const benefits = [
       </div>
     </section>
 
-    <CtaBand :href="sponsorMailto" label="Falar com a equipe">
+    <CtaBand :href="mailtoComercial('Quero ser patrocinador')" label="Falar com a equipe">
       Apresente sua marca e <em>sua proposta.</em>
     </CtaBand>
   </main>

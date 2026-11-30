@@ -1,4 +1,13 @@
 <script setup lang="ts">
+// As cores do símbolo vêm de --brand-from/--brand-to (assets/main.css), então
+// a logo acompanha a paleta do ambiente ([data-palette] em tailwind.css).
+// O id do gradiente é único por instância: com id repetido, todo url(#id)
+// apontaria pro primeiro <linearGradient> do DOM — que pode estar fora do
+// escopo da paleta e resolver as variáveis com as cores erradas.
+import { useId } from 'vue'
+
+const gradientId = `apex-brand-gradient-${useId()}`
+
 withDefaults(defineProps<{ compact?: boolean; label?: boolean; responsive?: boolean }>(), {
   compact: false,
   label: true,
@@ -11,19 +20,19 @@ withDefaults(defineProps<{ compact?: boolean; label?: boolean; responsive?: bool
     <svg class="apex-brand-symbol" viewBox="0 0 32 34" aria-hidden="true">
       <defs>
         <linearGradient
-          id="apex-brand-gradient"
+          :id="gradientId"
           x1="3"
           y1="31"
           x2="28"
           y2="2"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#2563eb" />
-          <stop offset="1" stop-color="#22d3ee" />
+          <stop class="apex-brand-stop-from" />
+          <stop offset="1" class="apex-brand-stop-to" />
         </linearGradient>
       </defs>
       <path
-        fill="url(#apex-brand-gradient)"
+        :fill="`url(#${gradientId})`"
         fill-rule="evenodd"
         d="M15.2 1.5 31 32h-8.7l-6.8-13.6L9.9 29H1L15.2 1.5Zm.1 11.3-3 6.1 3.2-2.5 3.8 7.5h3.9l-7.9-15.4v4.3Z"
         clip-rule="evenodd"
@@ -49,6 +58,16 @@ withDefaults(defineProps<{ compact?: boolean; label?: boolean; responsive?: bool
   flex: none;
 }
 
+.apex-brand-stop-from {
+  stop-color: var(--brand-from, #2563eb);
+  transition: stop-color 0.3s ease;
+}
+
+.apex-brand-stop-to {
+  stop-color: var(--brand-to, #22d3ee);
+  transition: stop-color 0.3s ease;
+}
+
 .apex-brand-label {
   white-space: nowrap;
 }
@@ -64,7 +83,17 @@ withDefaults(defineProps<{ compact?: boolean; label?: boolean; responsive?: bool
 }
 
 @media (max-width: 420px) {
-  .apex-brand.responsive .apex-brand-label {
+  .apex-brand.responsive .apex-brand-stop-from {
+    stop-color: var(--brand-from, #2563eb);
+    transition: stop-color 0.3s ease;
+  }
+
+  .apex-brand-stop-to {
+    stop-color: var(--brand-to, #22d3ee);
+    transition: stop-color 0.3s ease;
+  }
+
+  .apex-brand-label {
     display: none;
   }
 

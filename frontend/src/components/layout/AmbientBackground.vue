@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 720px) {
   .study-icon {
-    font-size: 22px !important;
+    font-size: calc(22px * var(--font-scale, 1)) !important;
     opacity: 0.7;
   }
 }

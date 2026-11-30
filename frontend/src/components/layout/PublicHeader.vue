@@ -2,23 +2,19 @@
 import { onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppBrand from '@/components/brand/AppBrand.vue'
-import InstallAppButton from '@/components/pwa/InstallAppButton.vue'
 import { useUiStore } from '@/stores/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useTheme } from '@/composables/useTheme'
 
 const ui = useUiStore()
 const auth = useAuthStore()
-const { mode, applyTheme } = useTheme()
+const { mode, contrast, applyTheme, toggleContrast } = useTheme()
 
 const navLinks = [
-  { to: '/', label: 'Início' },
   { to: '/objetivos', label: 'Objetivos' },
   { to: '/ferramentas', label: 'Ferramentas' },
   { to: '/planos', label: 'Planos' },
-  { to: '/grupos', label: 'Grupos' },
   { to: '/quem-somos', label: 'Quem somos' },
-  { to: '/apoie', label: 'Apoie o projeto' },
 ]
 
 function handleScroll(): void {
@@ -45,7 +41,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header :class="['public-header', 'app-titlebar', { compact: ui.isScrolled }]">
+  <header :class="['public-header', { compact: ui.isScrolled }]">
     <RouterLink
       to="/"
       class="brand"
@@ -62,7 +58,30 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="header-actions">
-      <InstallAppButton />
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Enviar feedback"
+        data-tooltip="Feedback"
+        data-testid="header-feedback"
+        @click="ui.openFeedback()"
+      >
+        <i class="bi bi-chat-heart" aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        class="theme-toggle"
+        :class="{ 'is-on': contrast }"
+        :aria-pressed="contrast"
+        :aria-label="contrast ? 'Desativar alto contraste' : 'Ativar alto contraste'"
+        :data-tooltip="contrast ? 'Alto contraste: ligado' : 'Alto contraste'"
+        data-testid="contrast-toggle"
+        @click="toggleContrast"
+      >
+        <i class="bi bi-circle-half" aria-hidden="true" />
+      </button>
+
       <button
         type="button"
         class="theme-toggle"
@@ -78,10 +97,11 @@ onBeforeUnmount(() => {
         <RouterLink to="/comecar" class="primary-button compact">Criar conta</RouterLink>
       </template>
       <template v-else>
-        <RouterLink to="/estudar" class="primary-button compact">Meu painel</RouterLink>
-        <button class="login-link" type="button" @click="auth.logout()">
-          Olá, {{ auth.user?.name }} · Sair
-        </button>
+        <!-- Só pra quem já entrou: o painel exige sessão. -->
+        <RouterLink to="/dashboard" class="primary-button compact">
+          <i class="bi bi-grid-1x2-fill" aria-hidden="true" /> Meu painel
+        </RouterLink>
+        <button class="login-link" type="button" @click="auth.logout()">Sair</button>
       </template>
 
       <button
@@ -116,10 +136,10 @@ onBeforeUnmount(() => {
           </RouterLink>
         </div>
         <div v-else class="mobile-menu-actions">
-          <RouterLink to="/estudar" class="highlight" @click="ui.closeMobileMenu()">
+          <button type="button" @click="openFromMenu(auth.logout)">Sair</button>
+          <RouterLink to="/dashboard" class="highlight" @click="ui.closeMobileMenu()">
             Meu painel
           </RouterLink>
-          <button type="button" @click="openFromMenu(auth.logout)">Sair</button>
         </div>
       </nav>
     </div>
@@ -137,8 +157,8 @@ onBeforeUnmount(() => {
   height: 82px;
   padding: 0 clamp(24px, 5vw, 76px);
   border-bottom: 1px solid var(--border);
+  /* Sem blur: o cabeçalho fica fixo e o desfoque era refeito a cada quadro da rolagem. */
   background: var(--header);
-  backdrop-filter: blur(18px);
   transition:
     height 0.25s,
     box-shadow 0.25s,
@@ -162,7 +182,7 @@ onBeforeUnmount(() => {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: clamp(22px, 3vw, 40px);
   height: 100%;
 }
 
@@ -172,7 +192,7 @@ onBeforeUnmount(() => {
   align-items: center;
   height: 100%;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 650;
   text-decoration: none;
   transition: color 0.2s;
@@ -220,6 +240,11 @@ onBeforeUnmount(() => {
   background: var(--surface-2);
 }
 
+.theme-toggle.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .login-link {
   border: 0;
   background: transparent;
@@ -238,7 +263,7 @@ onBeforeUnmount(() => {
   border-radius: 9px;
   background: transparent;
   color: var(--text);
-  font-size: 24px;
+  font-size: calc(24px * var(--font-scale, 1));
   cursor: pointer;
 }
 
@@ -247,8 +272,8 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* Abaixo de 1100px o menu desktop não cabe: o hambúrguer assume a navegação. */
-@media (max-width: 1100px) {
+/* Abaixo de 1000px o menu desktop não cabe: o hambúrguer assume a navegação. */
+@media (max-width: 1000px) {
   .desktop-nav {
     display: none;
   }
@@ -295,7 +320,7 @@ onBeforeUnmount(() => {
   }
 
   .mobile-menu > a i {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
 
   .mobile-menu-actions {

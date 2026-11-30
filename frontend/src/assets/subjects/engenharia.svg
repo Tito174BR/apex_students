@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64748B"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+</defs>
+<rect width="320" height="320" fill="url(#bg)"/>
+<circle cx="268" cy="52" r="120" fill="#fff" fill-opacity=".07"/>
+<circle cx="30" cy="300" r="96" fill="#000" fill-opacity=".08"/>
+<rect x="0" y="200" width="120" height="120" fill="url(#dots)"/>
+<path d="M189.3 159.5L203.6 161.0L203.6 175.0L189.3 176.5L183.2 193.2L193.2 203.5L184.2 214.3L172.3 206.2L156.9 215.1L158.0 229.4L144.1 231.9L140.2 218.0L122.7 214.9L114.3 226.6L102.1 219.6L108.0 206.4L96.6 192.8L82.6 196.4L77.8 183.2L90.8 176.9L90.8 159.1L77.8 152.8L82.6 139.6L96.6 143.2L108.0 129.6L102.1 116.4L114.3 109.4L122.7 121.1L140.2 118.0L144.1 104.1L158.0 106.6L156.9 120.9L172.3 129.8L184.2 121.7L193.2 132.5L183.2 142.8Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="140" cy="168" r="18" fill="#0F172A" stroke="#fff" stroke-width="6"/>
+<path d="M188 104 248 232H188Z" fill="#FB923C" fill-opacity=".95" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+<path d="M188 132h12M188 160h18M188 188h12M188 216h18" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+</svg>

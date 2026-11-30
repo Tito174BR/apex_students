@@ -1,0 +1,341 @@
+@import 'tailwindcss';
+
+/* Isolamento proposital: este arquivo só é importado por AppLayout.vue (área
+   autenticada). As páginas públicas continuam só com assets/main.css — não
+   importe este arquivo em main.ts nem em nenhum componente público. */
+
+/* Reaproveita os tokens de cor que já existem em assets/main.css (claro/escuro
+   já resolvidos ali) como "theme" do Tailwind — assim classes como bg-accent,
+   text-muted, border-border etc. já nascem respeitando tema e paleta sem
+   precisar duplicar nenhuma cor aqui.
+   `inline` é obrigatório: sem ele, `--color-surface: var(--surface)` é
+   resolvido uma vez no :root e os elementos herdam o valor pronto — aí a
+   paleta do segundo ambiente (que sobrescreve --surface em [data-palette])
+   não chegava em nenhuma classe do Tailwind. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-detail: var(--detail);
+  --color-danger: var(--danger);
+  --color-on-accent: var(--on-accent);
+  --color-header-top: var(--header-top);
+  --color-pop: var(--pop);
+  --color-pop-2: var(--pop-2);
+  --color-on-pop: var(--on-pop);
+  --color-grow: var(--grow);
+  --color-glow: var(--glow);
+}
+
+/* Cores de apoio por tema, nomeadas pela função, não pela cor:
+   --pop / --pop-2 = destaque (dominado, revisão pendente, contadores),
+   --on-pop = texto sobre --pop, --grow = progresso, --glow = brilho claro.
+   Cada tema tem paleta própria (nenhum reaproveita a do outro):
+   - Azul (padrão): a das páginas públicas — amarelo-sol, laranja e verde-menta.
+   - Verde: lima e ciano-profundo (análoga, "floresta"), sem amarelo nem laranja.
+   - Vermelho: areia/champanhe e cacau com verde-azulado (complementar), "rosa e areia". */
+:root {
+  --pop: #f59e0b;
+  --pop-2: #ff7a1a;
+  --on-pop: #0a1128;
+  --grow: #059669;
+  --glow: #ffffff;
+}
+
+html.dark {
+  --pop: #fbbf24;
+  --pop-2: #ff9442;
+  --grow: #34d399;
+  --glow: rgba(255, 255, 255, 0.92);
+}
+
+/* Paleta do segundo ambiente (ver stores/onboarding.ts `secondaryPalette` e
+   AppLayout.vue) — só entra em vigor dentro de um elemento com
+   [data-palette], escopado ao shell do dashboard. O ambiente principal nunca
+   recebe esse atributo e mantém a identidade padrão (sky/azul/ciano).
+   Regra de design: quem carrega a identidade é o destaque (botões, abas,
+   ícones, logo, lavagem do fundo). Fundo, superfícies, texto e bordas ficam
+   quase neutros, só com um leve "calor" do tom — tingir tudo de rosa/verde
+   deixava a tela com cara de filtro colorido por cima.
+   Rose: rosa + pink, sem vermelho puro — vermelho lê como erro, e por isso
+   --danger vira laranja aqui pra não se confundir com o destaque. */
+[data-palette='rose'] {
+  --pop: #e9c49a;
+  --pop-2: #8a5a44;
+  --on-pop: #3b1d12;
+  --grow: #0d9488;
+  --glow: #fff1f2;
+  --bg: #fbf8f9;
+  --surface: #ffffff;
+  --surface-2: #f6eff2;
+  --text: #1d1418;
+  --muted: #6b5c63;
+  --border: rgba(76, 29, 49, 0.11);
+  --accent: #e11d48;
+  --accent-2: #db2777;
+  --accent-3: #be123c;
+  --danger: #ea580c;
+  --brand-from: #be123c;
+  --brand-to: #fb7185;
+}
+
+[data-palette='emerald'] {
+  --pop: #84cc16;
+  --pop-2: #4d7c0f;
+  --on-pop: #0b1f0f;
+  --grow: #0e7490;
+  --glow: #ecfdf5;
+  --bg: #f7faf9;
+  --surface: #ffffff;
+  --surface-2: #edf5f1;
+  --text: #111b17;
+  --muted: #56665f;
+  --border: rgba(6, 78, 59, 0.11);
+  --accent: #059669;
+  --accent-2: #0891b2;
+  --accent-3: #047857;
+  --brand-from: #047857;
+  --brand-to: #22d3ee;
+}
+
+html.dark [data-palette='rose'],
+html.dark[data-palette='rose'] {
+  --pop: #f1d3b0;
+  --pop-2: #e7b98f;
+  --on-pop: #3b1d12;
+  --grow: #2dd4bf;
+  --glow: rgba(255, 241, 242, 0.9);
+  --bg: #110d0f;
+  --surface: #191316;
+  --surface-2: #22191d;
+  --text: #f4eef1;
+  --muted: #b1a2a9;
+  --border: rgba(255, 228, 236, 0.09);
+  --accent: #fb7185;
+  --accent-2: #f472b6;
+  --accent-3: #e11d48;
+  --on-accent: #1f0710;
+  --danger: #fb923c;
+  --brand-from: #e11d48;
+  --brand-to: #fda4af;
+}
+
+html.dark [data-palette='emerald'],
+html.dark[data-palette='emerald'] {
+  --pop: #a3e635;
+  --pop-2: #bef264;
+  --on-pop: #0b1f0f;
+  --grow: #22d3ee;
+  --glow: rgba(236, 253, 245, 0.9);
+  --bg: #0b110f;
+  --surface: #111916;
+  --surface-2: #17211d;
+  --text: #e9f2ee;
+  --muted: #9eb1a8;
+  --border: rgba(209, 250, 229, 0.09);
+  --accent: #34d399;
+  --accent-2: #22d3ee;
+  --accent-3: #10b981;
+  --on-accent: #03140d;
+  --brand-from: #10b981;
+  --brand-to: #67e8f9;
+}
+
+/* Tom da linha de cima do header: um degrau mais "fundo" que a linha de
+   abas (cinza-azulado no claro, mais escuro no escuro). Declarado no shell
+   ([data-palette] fica no mesmo elemento), então acompanha a paleta. */
+.app-backdrop {
+  --header-top: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+
+html.dark .app-backdrop {
+  --header-top: color-mix(in srgb, var(--bg) 75%, black);
+}
+
+/* Fundo do shell do dashboard: lavagem suave com as cores de destaque da
+   paleta ativa — como usa as variáveis, acompanha sozinho o ambiente
+   principal (sky) e o secundário (rose/emerald), no claro e no escuro. */
+.app-backdrop {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(
+      900px 520px at 100% -10%,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      760px 560px at -5% 110%,
+      color-mix(in srgb, var(--accent-2) 11%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      620px 420px at 55% 115%,
+      color-mix(in srgb, var(--pop) 8%, transparent),
+      transparent 65%
+    );
+  background-attachment: fixed;
+  transition: background-color 0.3s ease;
+}
+
+/* Barra de rolagem discreta na cor do tema (usada nas áreas que rolam por
+   dentro, como o conteúdo da página de estudo). Fina, sem trilho, e o
+   polegar usa o destaque do objetivo ativo. */
+/* Barras de rolagem no tom do tema: regra global em main.css. */
+
+/* --- Acabamento da área logada (vale para as três paletas e para o escuro:
+   tudo usa as variáveis do tema, nenhuma cor fixa). --- */
+
+/* Títulos com a mesma fonte das páginas públicas. Em @layer base para que
+   utilitários como font-black ou tracking-* continuem vencendo. */
+@layer base {
+  .app-backdrop :where(h1, h2) {
+    font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Troca de página: entrada curta e suave; a saída é imediata para não atrasar. */
+.app-page-enter-active {
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.app-page-leave-active {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page-enter-active {
+    transition: none;
+  }
+}
+
+/* Seleção de texto no tom quente. */
+
+.app-backdrop ::selection {
+  background: color-mix(in srgb, var(--pop) 38%, transparent);
+  color: var(--text);
+}
+
+/* Identidade de fundo por tema (além da lavagem de cor acima):
+   azul = luzes suaves (a das páginas públicas), verde = linhas diagonais finas
+   como nervuras, vermelho = pontilhado delicado. Tudo bem fraco, atrás do conteúdo. */
+.app-backdrop[data-palette='emerald'] {
+  background-image:
+    radial-gradient(
+      900px 520px at 100% -10%,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      700px 500px at -5% 0%,
+      color-mix(in srgb, var(--pop) 12%, transparent),
+      transparent 60%
+    );
+}
+
+.app-backdrop[data-palette='rose'] {
+  background-image:
+    radial-gradient(
+      900px 520px at 100% -10%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      760px 560px at -5% 110%,
+      color-mix(in srgb, var(--pop) 20%, transparent),
+      transparent 60%
+    );
+}
+
+/* Motivo de cada tema (só com a preferência "Desenhos no fundo" ligada, data-motif="on"),
+   desenhado com máscara para seguir a cor do tema no claro e no escuro:
+   azul = estrelinhas (o tutor de IA), vermelho = florzinhas e corações,
+   verde = linhas diagonais finas. */
+.app-backdrop {
+  isolation: isolate;
+  --motif: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><path d='M30 18l3 11 11 3-11 3-3 11-3-11-11-3 11-3z'/><path d='M112 70l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/><path d='M70 118l4 14 14 4-14 4-4 14-4-14-14-4 14-4z'/><circle cx='132' cy='26' r='2'/><circle cx='18' cy='96' r='1.6'/></svg>");
+  --motif-size: 160px;
+  --motif-opacity: 0.07;
+}
+
+.app-backdrop[data-palette='rose'] {
+  --motif: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'><g transform='translate(34 36)'><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(0)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(72)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(144)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(216)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(288)'/></g><g transform='translate(100 98) scale(.6)'><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(0)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(72)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(144)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(216)'/><ellipse cx='0' cy='-9' rx='5' ry='9' transform='rotate(288)'/></g><path d='M98 30c-3-4-9-2-8 3 1 4 8 8 8 8s7-4 8-8c1-5-5-7-8-3z'/><circle cx='28' cy='104' r='2.2'/></svg>");
+  --motif-size: 132px;
+  --motif-opacity: 0.075;
+}
+
+.app-backdrop[data-palette='emerald'] {
+  --motif: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'><path d='M-2 24L24 -2' stroke='black' stroke-width='1.2'/></svg>");
+  --motif-size: 22px;
+  --motif-color: var(--grow);
+  --motif-opacity: 0.09;
+}
+
+html.dark .app-backdrop:not([data-palette='emerald']) {
+  --motif-opacity: 0.075;
+}
+
+.app-backdrop[data-motif='on']::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--motif-color, var(--accent));
+  opacity: var(--motif-opacity);
+  -webkit-mask-image: var(--motif);
+  mask-image: var(--motif);
+  -webkit-mask-size: var(--motif-size);
+  mask-size: var(--motif-size);
+  pointer-events: none;
+  /* Camada própria: a máscara é desenhada uma vez, e a rolagem não a repinta a cada quadro. */
+  transform: translateZ(0);
+}
+
+/* Seletor de elemento do tutor (usePagePicker), no estilo do Vue DevTools. Fica no
+   <body>, fora do tema do objetivo, então usa cores fixas legíveis em qualquer fundo. */
+.page-picker-box {
+  position: fixed;
+  z-index: 2147483646;
+  display: none;
+  border: 2px solid #3b82f6;
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.12);
+  pointer-events: none;
+  transition:
+    top 0.08s,
+    left 0.08s,
+    width 0.08s,
+    height 0.08s;
+}
+
+.page-picker-label {
+  position: fixed;
+  z-index: 2147483647;
+  display: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0a1128;
+  color: #ffffff;
+  font:
+    700 11px/1.4 Inter,
+    sans-serif;
+  pointer-events: none;
+}
+
+html.page-picking,
+html.page-picking * {
+  cursor: crosshair !important;
+}

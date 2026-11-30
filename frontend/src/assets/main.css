@@ -1,4 +1,30 @@
-@import 'bootstrap-icons/font/bootstrap-icons.css';
+/* Só os ícones usados (scripts/subset-icons.mjs); a fonte inteira tem ~2.000 glifos. */
+@import './icons/bootstrap-icons-subset.css';
+
+/* Fontes servidas pelo próprio site (antes: CSS do Google Fonts bloqueando a 1ª pintura). Um
+   arquivo variável por família cobre todos os pesos; só o subconjunto latino (português). */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /*
  * Paleta Apex Student: neon sky/blue/cyan sobre slate.
@@ -17,11 +43,13 @@
   --accent-3: #2563eb;
   --detail: #059669;
   --on-accent: #ffffff;
-  --header: rgba(244, 248, 255, 0.86);
+  --header: rgba(244, 248, 255, 0.96);
   --backdrop: #0b1730;
   --study-ink: color-mix(in srgb, var(--accent-3) 58%, transparent);
   --study-glow: color-mix(in srgb, var(--accent-3) 45%, transparent);
   --danger: #e11d48;
+  --brand-from: #2563eb;
+  --brand-to: #22d3ee;
   /* Lavagem de cor estratégica para o modo claro não ficar "sem graça":
      manchas suaves de azul, ciano e um toque de esmeralda no fundo. */
   --bg-wash:
@@ -56,7 +84,7 @@ html.dark {
   --accent-3: #3b82f6;
   --detail: #34d399;
   --on-accent: #04111f;
-  --header: rgba(11, 18, 34, 0.82);
+  --header: rgba(11, 18, 34, 0.95);
   --backdrop: #020617;
   --study-ink: rgba(125, 211, 252, 0.14);
   --study-glow: rgba(125, 211, 252, 0.35);
@@ -65,8 +93,27 @@ html.dark {
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+/* Resets de elemento ficam em @layer base: continuam valendo nas páginas
+   públicas, mas perdem pros utilitários do Tailwind (@layer utilities) na
+   área autenticada. Sem o layer, `button { font: inherit }` anulava
+   text-xs/font-bold em todos os botões do dashboard. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+  }
 }
 
 html,
@@ -76,9 +123,6 @@ body {
 }
 
 body {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
   background-color: var(--bg);
   background-image: var(--bg-wash);
   background-attachment: fixed;
@@ -92,25 +136,6 @@ body {
 
 #app {
   min-height: 100vh;
-  /* dvh acompanha a barra de endereço retrátil do Chrome Android e do Safari iOS. */
-  min-height: 100dvh;
-  /* Com viewport-fit=cover o conteúdo não pode ficar sob o notch nem sob o indicador de início. */
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
-
-a {
-  color: inherit;
-}
-
-button {
-  font: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 3px;
 }
 
 /* --- Botões compartilhados (público + modal) --- */
@@ -149,10 +174,11 @@ button {
     0 14px 38px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.primary-button.compact {
+.primary-button.compact,
+.secondary-button.compact {
   min-height: 42px;
   padding: 0 18px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
 }
 
 .primary-button:disabled {
@@ -212,6 +238,14 @@ button {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* --- Listas longas de posts (feed, comunidade, salvos) ---
+   O navegador pula layout e pintura dos posts fora da tela; a altura estimada mantém a barra de
+   rolagem estável até o post real ser medido (`auto` guarda a última altura vista). */
+.post-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
 }
 
 /* --- Fundo ambiente decorativo --- */
@@ -305,103 +339,6 @@ button {
   }
 }
 
-/* --- Padrões compartilhados pelas páginas internas (Ferramentas, Planos, Quem somos, Apoie) --- */
-.inner-page {
-  padding: 0 clamp(24px, 5vw, 76px) 70px;
-}
-
-.inner-hero {
-  position: relative;
-  min-height: 400px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 1050px;
-  padding-top: 74px;
-}
-
-.inner-hero > p {
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.inner-hero h1 {
-  max-width: 900px;
-  margin-top: 20px;
-  font-size: clamp(40px, 6vw, 68px);
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-
-.inner-hero > span {
-  max-width: 650px;
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: 19px;
-  line-height: 1.6;
-}
-
-.story-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-}
-
-.story-grid article {
-  min-height: 260px;
-  padding: 36px;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.story-grid article:last-child {
-  border-right: 0;
-}
-
-.story-grid article > span {
-  color: var(--accent);
-  font-family: monospace;
-}
-
-.story-grid h2 {
-  margin-top: 46px;
-  font-size: 24px;
-  line-height: 1.15;
-}
-
-.story-grid p {
-  margin-top: 14px;
-  color: var(--muted);
-  line-height: 1.65;
-}
-
-.page-cta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin-top: 40px;
-  padding: 45px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface-2);
-}
-
-.page-cta h2 {
-  font-size: clamp(23px, 3vw, 36px);
-  letter-spacing: -0.04em;
-}
-
-.page-cta p {
-  margin-top: 6px;
-  color: var(--muted);
-}
-
 /* --- Chrome genérico de modais (auth, contribuição) --- */
 .modal-backdrop {
   position: fixed;
@@ -455,82 +392,88 @@ button {
   transform: translateY(24px) scale(0.975);
 }
 
-@media (max-width: 960px) {
-  .story-grid {
-    grid-template-columns: 1fr;
+/* Barras de rolagem no tom do tema, em todo o app (inclui a da página: na
+   área logada a paleta do objetivo também vai pro <html>, ver AppLayout.vue).
+   `.scrollbar-theme` continua existindo pros contêineres que já usam. */
+/* Em @layer base pra não vencer utilitários que escondem a barra de propósito
+   ([scrollbar-width:none] do Tailwind, que fica em @layer utilities). */
+@layer base {
+  html,
+  .scrollbar-theme,
+  html * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
   }
 
-  .story-grid article {
-    min-height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+  html::-webkit-scrollbar,
+  html *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
   }
 
-  .story-grid article:last-child {
-    border-bottom: 0;
+  html::-webkit-scrollbar-track,
+  html *::-webkit-scrollbar-track {
+    background: transparent;
   }
 
-  .story-grid h2 {
-    margin-top: 24px;
+  html::-webkit-scrollbar-thumb,
+  html *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  html *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--accent) 65%, transparent);
   }
 }
 
-@media (max-width: 720px) {
-  .inner-page {
-    padding: 0 12px 40px;
-  }
-
-  .inner-hero {
-    min-height: auto;
-    padding: 62px 4px 0;
-  }
-
-  .page-cta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 30px;
-  }
-
-  .page-cta button {
-    width: 100%;
-  }
+/* --- Alto contraste (ao lado de claro/escuro) ---------------------------------------------
+   Preto com amarelo bem forte (#ffe600, 15:1 sobre o preto) e fontes 16% maiores. Vale nos dois
+   temas e por cima das cores por objetivo (`[data-palette]`): o `!important` nos tokens garante o
+   contraste. Os tamanhos em px do projeto usam `--font-scale`; o texto em rem cresce pelo `html`. */
+html[data-contrast='high'] {
+  --font-scale: 1.16;
+  font-size: calc(100% * var(--font-scale));
+  color-scheme: dark !important;
 }
 
-/*
- * App instalado no desktop (Windows/macOS/Linux) com Window Controls Overlay:
- * o header vira a barra de título. Abre espaço para os botões da janela
- * (à direita no Windows/Linux, à esquerda no macOS) e permite arrastar a janela.
- * !important vence o padding responsivo dos estilos scoped dos headers.
- */
-@media (display-mode: window-controls-overlay) {
-  .app-titlebar {
-    padding-left: max(18px, calc(env(titlebar-area-x, 0px) + 12px)) !important;
-    padding-right: max(
-      18px,
-      calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px)
-    ) !important;
-    app-region: drag;
-    -webkit-app-region: drag;
-  }
-
-  .app-titlebar :is(a, button, input, select) {
-    app-region: no-drag;
-    -webkit-app-region: no-drag;
-  }
+html[data-contrast='high'],
+html[data-contrast='high'] [data-palette] {
+  --bg: #000000 !important;
+  --surface: #0b0b00 !important;
+  --surface-2: #1c1a00 !important;
+  --text: #ffffff !important;
+  --muted: #fff3a0 !important;
+  --border: rgba(255, 230, 0, 0.9) !important;
+  --accent: #ffe600 !important;
+  --accent-2: #ffe600 !important;
+  --accent-3: #ffe600 !important;
+  --on-accent: #000000 !important;
+  --danger: #ff9ab0 !important;
+  --pop: #ffe600 !important;
+  --pop-2: #ffe600 !important;
+  --on-pop: #000000 !important;
+  --grow: #ffe600 !important;
+  --glow: #ffe600 !important;
+  --header: #000000 !important;
+  --backdrop: #000000 !important;
+  --bg-wash: none !important;
+  --brand-from: #ffe600 !important;
+  --brand-to: #ffe600 !important;
 }
 
-/* --- Android e iOS (telas de toque) --- */
-@media (pointer: coarse) {
-  /* Safari iOS dá zoom ao focar campo com fonte < 16px; !important vence os estilos scoped. */
-  input:not([type='range'], [type='checkbox'], [type='radio']),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
+/* Foco e links bem visíveis; sem sombras decorativas que borram o limite dos blocos. */
+html[data-contrast='high'] :focus-visible {
+  outline: 3px solid #ffe600 !important;
+  outline-offset: 2px !important;
+}
 
-  /* background-attachment: fixed é ignorado no iOS e custa repaint no Android. */
-  body {
-    background-attachment: scroll;
-  }
+html[data-contrast='high'] main a:not([class]) {
+  color: #ffe600;
+  text-decoration: underline;
+}
+
+html[data-contrast='high'] * {
+  text-shadow: none !important;
 }

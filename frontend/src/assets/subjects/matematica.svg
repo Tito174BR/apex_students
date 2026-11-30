@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#312E81"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+</defs>
+<rect width="320" height="320" fill="url(#bg)"/>
+<circle cx="268" cy="52" r="120" fill="#fff" fill-opacity=".07"/>
+<circle cx="30" cy="300" r="96" fill="#000" fill-opacity=".08"/>
+<rect x="0" y="200" width="120" height="120" fill="url(#dots)"/>
+<rect x="84" y="84" width="68" height="68" rx="16" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><rect x="168" y="84" width="68" height="68" rx="16" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><rect x="84" y="168" width="68" height="68" rx="16" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><rect x="168" y="168" width="68" height="68" rx="16" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path d="M102 118h32M118 102v32M186 118h32M107 186l22 22M129 186l-22 22M186 202h32" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="202" cy="187" r="6" fill="#FDE68A"/><circle cx="202" cy="217" r="6" fill="#FDE68A"/>
+</svg>

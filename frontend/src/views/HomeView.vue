@@ -4,37 +4,40 @@ import HeroArt from '@/components/public/art/HeroArt.vue'
 import SectionHeading from '@/components/public/SectionHeading.vue'
 import ObjectiveExplorer from '@/components/public/ObjectiveExplorer.vue'
 import StartPlanner from '@/components/public/StartPlanner.vue'
+import TestimonialsSection from '@/components/public/TestimonialsSection.vue'
 import FaqAccordion from '@/components/public/FaqAccordion.vue'
 import CtaBand from '@/components/public/CtaBand.vue'
 import SectionRail from '@/components/public/SectionRail.vue'
 import { vReveal } from '@/components/public/reveal'
+import { HELP_GROUPS } from '@/lib/help'
 
 const sections = [
   { id: 'objetivos', label: 'Objetivos' },
   { id: 'como-funciona', label: 'Como funciona' },
   { id: 'ferramentas', label: 'Ferramentas' },
   { id: 'seu-comeco', label: 'Seu começo' },
+  { id: 'depoimentos', label: 'Quem usa' },
   { id: 'perguntas', label: 'Perguntas' },
 ]
 
-const pills = ['Tutor socrático', 'Próxima atividade explicada', 'Radar do Futuro']
+const pills = ['Tutor de IA', 'Plano que se adapta', 'Flashcards com revisão']
 
 const steps = [
   {
     title: 'Escolha o objetivo',
-    text: 'ENEM, vestibular, concurso, faculdade ou curso técnico. Você define o foco e o tempo que tem.',
+    text: 'Concurso, ENEM, vestibular ou curso. Você define o foco e o tempo que tem.',
   },
   {
-    title: 'Receba a próxima atividade',
-    text: 'Aprender, praticar, revisar ou corrigir um erro: a sessão diz o que vem agora e por quê.',
+    title: 'Receba um plano',
+    text: 'O plano organiza o que estudar primeiro e muda conforme você avança.',
   },
   {
     title: 'Estude com apoio',
-    text: 'O tutor pergunta e dá pistas antes da resposta, e o Raio-X aponta onde o raciocínio travou.',
+    text: 'Tire dúvidas com o tutor de IA e revise com flashcards no momento certo.',
   },
   {
     title: 'Acompanhe o progresso',
-    text: 'Veja, conceito por conceito, o que já domina e o que precisa de revisão.',
+    text: 'Veja o que já domina e o que ainda precisa de revisão.',
   },
 ]
 
@@ -42,64 +45,29 @@ const featureTones = ['blue', 'sun', 'mint', 'orange'] as const
 const features = [
   {
     icon: 'bi-chat-dots',
-    title: 'Tutor socrático',
-    text: 'Começa com uma pergunta e dá até três pistas antes da resposta, para você chegar lá.',
+    title: 'Tutor com IA sempre disponível',
+    text: 'Tire dúvidas de qualquer matéria a qualquer hora, com explicações no seu ritmo.',
   },
   {
-    icon: 'bi-search',
-    title: 'Raio-X do raciocínio',
-    text: 'Mostra onde o raciocínio travou. Só conta como evidência depois que você confirma.',
+    icon: 'bi-graph-up-arrow',
+    title: 'Aprende com o seu progresso',
+    text: 'Cada resposta e cada sessão ajustam o que vem a seguir para o seu jeito de estudar.',
   },
   {
-    icon: 'bi-signpost-split',
-    title: 'Próxima atividade explicada',
-    text: 'Regras pedagógicas escolhem o próximo passo a partir do seu domínio e do que está esquecendo.',
+    icon: 'bi-kanban',
+    title: 'Plano de estudos adaptativo',
+    text: 'Metas e revisões organizadas automaticamente conforme suas provas e objetivos.',
   },
   {
-    icon: 'bi-activity',
-    title: 'Radar do Futuro',
-    text: 'Estime como uma revisão curta ou uma prática hoje pode mudar sua retenção até a prova.',
+    icon: 'bi-shield-lock',
+    title: 'Seus dados, seu controle',
+    text: 'O histórico que personaliza a IA é seu: visível, exportável e sob seu controle.',
   },
 ]
 
-const faq = [
-  {
-    id: 'o-que-e',
-    question: 'O que é o Apex Student?',
-    answer:
-      'Um app de estudos para quem tem uma prova ou um objetivo pela frente. Você estuda em sessões guiadas, com tutor de IA e progresso por conceito.',
-  },
-  {
-    id: 'preciso-pagar',
-    question: 'Preciso pagar para usar?',
-    answer:
-      'Não. Há o plano Free e os planos Pro e Apex, com mais uso de IA, mais perguntas e mais objetivos. Os valores estão na página de planos.',
-  },
-  {
-    id: 'sessao',
-    question: 'Como funciona uma sessão de estudo?',
-    answer:
-      'Você escolhe um objetivo e a sessão indica a próxima atividade: aprender, praticar, revisar ou corrigir um erro. A cada tentativa, o domínio do conceito é atualizado.',
-  },
-  {
-    id: 'resposta-pronta',
-    question: 'A IA entrega a resposta pronta?',
-    answer:
-      'Não de cara. O tutor começa com uma pergunta e oferece até três pistas antes da resposta. Pedir pista não muda a sua nota.',
-  },
-  {
-    id: 'radar',
-    question: 'O que é o Radar do Futuro?',
-    answer:
-      'Uma simulação de quanto você tende a lembrar até a prova em cenários diferentes. É uma estimativa, não uma previsão de nota.',
-  },
-  {
-    id: 'privacidade',
-    question: 'Meu progresso fica visível para outras pessoas?',
-    answer:
-      'Seu histórico de estudo é só seu e fica isolado no banco. O perfil social pode ser público ou privado, e quem decide é você.',
-  },
-]
+// Perguntas já escritas e revisadas na página de suporte; aqui só se escolhe quais mostrar.
+const FAQ_IDS = ['beta', 'coracoes', 'uso-ia', 'cancelar', 'dados']
+const faq = HELP_GROUPS.flatMap((group) => group.items).filter((item) => FAQ_IDS.includes(item.id))
 </script>
 
 <template>
@@ -111,8 +79,8 @@ const faq = [
           <p class="pub-eyebrow"><b>Apex Student</b> · estudos com IA</p>
           <h1 class="pub-h1">Seu objetivo tem um caminho. <em>A gente estuda ele com você.</em></h1>
           <p class="pub-lead">
-            Sessões guiadas que dizem o que estudar agora, um tutor que pergunta antes de responder
-            e o seu progresso por conceito, tudo em um só lugar.
+            Organize suas dúvidas, seu plano de estudos e seu progresso em um só lugar. O Apex
+            Student aprende com você a cada sessão para responder cada vez melhor.
           </p>
           <div class="hero-actions">
             <RouterLink to="/comecar" class="primary-button">
@@ -134,7 +102,9 @@ const faq = [
       <div class="pub-container stack">
         <SectionHeading v-reveal number="01" label="Objetivos">
           <span id="home-objetivos">Para o que você está <em>estudando?</em></span>
-          <template #text>Os objetivos mais procurados. Escolha um e comece por ele.</template>
+          <template #text
+            >Os objetivos mais procurados. Escolha um e comece pelo seu plano.</template
+          >
         </SectionHeading>
         <ObjectiveExplorer popular-only />
         <RouterLink to="/objetivos" class="more-link"
@@ -207,13 +177,27 @@ const faq = [
       </div>
     </section>
 
+    <section id="depoimentos" class="band band--paper tight" aria-labelledby="home-depoimentos">
+      <div class="pub-container stack">
+        <SectionHeading v-reveal number="05" label="Quem usa">
+          <span id="home-depoimentos">O que diz <em>quem estuda aqui.</em></span>
+        </SectionHeading>
+        <TestimonialsSection />
+      </div>
+    </section>
+
     <section id="perguntas" class="band band--paper" aria-labelledby="home-faq">
       <div class="pub-container pub-split">
         <div v-reveal>
-          <SectionHeading number="05" label="Perguntas frequentes">
+          <SectionHeading number="06" label="Perguntas frequentes">
             <span id="home-faq">Antes de <em>começar.</em></span>
-            <template #text>As dúvidas mais comuns de quem está chegando.</template>
+            <template #text
+              >As dúvidas mais comuns de quem está chegando. O resto está na ajuda.</template
+            >
           </SectionHeading>
+          <RouterLink to="/suporte" class="more-link"
+            >Ver toda a ajuda <i class="bi bi-arrow-up-right"
+          /></RouterLink>
         </div>
         <FaqAccordion v-reveal="120" :items="faq" />
       </div>

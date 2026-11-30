@@ -1,68 +1,108 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import type { LocationQuery } from 'vue-router'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useAuthStore } from '@/stores/auth'
 import { useOnboardingStore } from '@/stores/onboarding'
-
-const route = vi.hoisted(() => ({ query: {} as LocationQuery }))
-
-vi.mock('vue-router', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('vue-router')>()),
-  useRoute: () => route,
-  useRouter: () => ({ push: vi.fn<() => void>(), replace: vi.fn<() => void>() }),
-}))
-vi.mock('@/lib/api', () => ({ api: {} }))
-
 import OnboardingView from '../OnboardingView.vue'
 
-async function mountView(query: LocationQuery) {
-  route.query = query
-  mount(OnboardingView, {
-    global: {
-      stubs: {
-        RouterLink: RouterLinkStub,
-        SearchableSelect: true,
-        SubjectTopicsPicker: true,
-        HCaptchaWidget: true,
-      },
+function createMemoryStorage(): Storage {
+  const data = new Map<string, string>()
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+    clear: () => data.clear(),
+    key: (index) => Array.from(data.keys())[index] ?? null,
+    get length() {
+      return data.size
     },
-  })
-  await flushPromises()
-  return useOnboardingStore()
+  }
 }
 
-describe('OnboardingView: escolhas vindas da home', () => {
+async function mountView() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: {} }],
+  })
+  const wrapper = mount(OnboardingView, { global: { plugins: [router] } })
+  await flushPromises()
+  return wrapper
+}
+
+describe('OnboardingView (cadastro, sem sessão)', () => {
   beforeEach(() => {
-    // O cadastro em andamento volta do localStorage; o Node do teste não tem um funcional.
-    const data = new Map<string, string>()
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem: (key: string, value: string) => void data.set(key, value),
-      removeItem: (key: string) => void data.delete(key),
-    })
     setActivePinia(createPinia())
+    vi.stubGlobal('localStorage', createMemoryStorage())
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 401 })),
+    )
+    vi.spyOn(useAuthStore(), 'ensureSession').mockResolvedValue(false)
   })
 
-  it('pré-seleciona objetivo, horas e prazo do link', async () => {
-    const onboarding = await mountView({ objetivo: 'enem', horas: '3a7', prazo: '1a3meses' })
-    expect(onboarding.answers.goals).toEqual(['enem'])
-    expect(onboarding.answers.primaryGoal).toBe('enem')
-    expect(onboarding.answers.weeklyHours).toBe('3a7')
-    expect(onboarding.answers.timeToAchieve).toBe('1a3meses')
+  it('passo salvo além da lista volta ao último passo em vez de contar passos sem fim', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.restore = () => onboarding.goToStep(40)
+    const wrapper = await mountView()
+    expect(onboarding.step).toBeLessThan(10)
+    expect(wrapper.text()).not.toContain('Passo 41')
   })
 
-  it('ignora valores fora das opções', async () => {
-    const onboarding = await mountView({ objetivo: 'medicina', horas: '99' })
+  it('pular as etapas de objetivo vai direto pra conta, mantém o nome e descarta o resto', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.toggleGoal('concurso')
+    onboarding.goToStep(1)
+    const wrapper = await mountView()
+    const skip = wrapper.findAll('button').find((b) => b.text().startsWith('Pular por agora'))
+    expect(skip).toBeDefined()
+    await skip!.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Crie sua conta')
+    expect(onboarding.answers.name).toBe('Ana')
     expect(onboarding.answers.goals).toEqual([])
-    expect(onboarding.answers.weeklyHours).toBeFalsy()
+    expect(wrapper.findAll('button').some((b) => b.text().startsWith('Pular por agora'))).toBe(
+      false,
+    )
   })
 
-  it('não sobrescreve um cadastro já em andamento', async () => {
-    const started = useOnboardingStore()
-    started.toggleGoal('concurso')
-    started.setField('primaryGoal', 'concurso')
-    const onboarding = await mountView({ objetivo: 'enem' })
-    expect(onboarding.answers.goals).toEqual(['concurso'])
-    expect(onboarding.answers.primaryGoal).toBe('concurso')
+  it('vestibular, faculdade/pós e técnico ficam desabilitados "Em breve"; Personalizado é uma só opção', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.goToStep(1)
+    const wrapper = await mountView()
+    for (const id of ['vestibular', 'faculdade-pos', 'tecnico']) {
+      const card = wrapper.get(`[data-testid=goal-${id}]`)
+      expect(card.attributes('disabled')).toBeDefined()
+      expect(card.text()).toContain('Em breve')
+      await card.trigger('click')
+    }
+    expect(onboarding.answers.goals).toEqual([])
+    // Reforço escolar e aprender por conta própria viraram uma opção só.
+    expect(wrapper.find('[data-testid=goal-reforco]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid=goal-livre]').text()).toContain('Personalizado')
+    expect(wrapper.text()).not.toContain('Aprender por conta própria')
+    expect(wrapper.text()).not.toContain('Reforço escolar')
+    await wrapper.get('[data-testid=goal-enem]').trigger('click')
+    expect(onboarding.answers.goals).toEqual(['enem'])
+  })
+
+  it('rascunho antigo com objetivo "em breve" ou reforço é limpo ao abrir', async () => {
+    const onboarding = useOnboardingStore()
+    onboarding.setField('name', 'Ana')
+    onboarding.setField('goals', ['tecnico', 'reforco', 'enem'])
+    onboarding.setField('primaryGoal', 'tecnico')
+    onboarding.goToStep(1)
+    await mountView()
+    expect(onboarding.answers.goals).toEqual(['livre', 'enem'])
+    expect(onboarding.answers.primaryGoal).toBeNull()
+  })
+
+  it('o passo do nome não pode ser pulado', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.findAll('button').some((b) => b.text().startsWith('Pular por agora'))).toBe(
+      false,
+    )
   })
 })

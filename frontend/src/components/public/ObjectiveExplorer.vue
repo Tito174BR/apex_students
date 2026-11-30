@@ -71,8 +71,8 @@ const items = computed(() =>
     <div v-else class="pub-card explorer-empty" role="status">
       <p class="pub-h3">Nenhum objetivo com esse nome.</p>
       <p class="pub-lead">
-        Não achou o seu? Crie sua conta e escolha o foco no cadastro: as sessões partem do que você
-        vai estudar.
+        Não achou o seu? Crie sua conta e escolha o foco no cadastro: o plano é montado para o que
+        você vai estudar.
       </p>
     </div>
   </div>

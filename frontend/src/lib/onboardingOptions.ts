@@ -1,19 +1,51 @@
 import type { StudyGoal, TimeToAchieve, WeeklyHours } from '@/stores/onboarding'
 
-// Compartilhado entre o onboarding e o planejador da home, pra não duplicar os rótulos.
-export const GOAL_OPTIONS: Array<{ id: StudyGoal; label: string; icon: string }> = [
+// Compartilhado entre o wizard de onboarding e o dashboard, pra não duplicar
+// os mesmos rótulos em dois lugares.
+export interface GoalOption {
+  id: StudyGoal
+  label: string
+  icon: string
+  /** Frase curta sob o nome, no cadastro. */
+  hint?: string
+  /** Ainda sem catálogo: aparece desabilitado e marcado "Em breve" no cadastro. */
+  comingSoon?: boolean
+  /** Só para rotular objetivos antigos; não aparece nas listas de escolha. */
+  hidden?: boolean
+}
+
+export const GOAL_OPTIONS: GoalOption[] = [
   { id: 'enem', label: 'ENEM', icon: 'bi-mortarboard' },
   {
     id: 'vestibular',
     label: 'Vestibular específico (FUVEST, UNESP...)',
     icon: 'bi-journal-bookmark',
+    comingSoon: true,
   },
   { id: 'concurso', label: 'Concurso público', icon: 'bi-bank' },
-  { id: 'faculdade-pos', label: 'Faculdade, pós, mestrado ou doutorado', icon: 'bi-building' },
-  { id: 'tecnico', label: 'Curso técnico', icon: 'bi-tools' },
-  { id: 'reforco', label: 'Reforço escolar', icon: 'bi-journal-text' },
-  { id: 'livre', label: 'Aprender por conta própria', icon: 'bi-lightbulb' },
+  {
+    id: 'faculdade-pos',
+    label: 'Faculdade, pós, mestrado ou doutorado',
+    icon: 'bi-building',
+    comingSoon: true,
+  },
+  { id: 'tecnico', label: 'Curso técnico', icon: 'bi-tools', comingSoon: true },
+  // Reforço escolar e aprender por conta própria são a mesma coisa (conteúdo do próprio aluno,
+  // BR-PERSONAL-009): uma só opção, "Personalizado". `reforco` fica só para objetivos já salvos.
+  { id: 'reforco', label: 'Personalizado', icon: 'bi-lightbulb', hidden: true },
+  {
+    id: 'livre',
+    label: 'Personalizado',
+    icon: 'bi-lightbulb',
+    hint: 'Estude pelos seus próprios materiais',
+  },
 ]
+
+/** O que a pessoa pode escolher ao criar um objetivo. */
+export const PICKABLE_GOALS = GOAL_OPTIONS.filter((goal) => !goal.hidden)
+
+export const isComingSoonGoal = (id: string | null | undefined): boolean =>
+  GOAL_OPTIONS.some((goal) => goal.id === id && goal.comingSoon)
 
 export const WEEKLY_HOURS_OPTIONS: Array<{ id: WeeklyHours; label: string; hint: string }> = [
   { id: 'ate3', label: 'Até 3h', hint: 'por semana' },

@@ -1,33 +1,38 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { mount, RouterLinkStub } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import PublicHeader from '../PublicHeader.vue'
-import { useAuthStore } from '@/stores/auth'
-
-function mountHeader() {
-  return mount(PublicHeader, {
-    global: {
-      stubs: { RouterLink: RouterLinkStub, InstallAppButton: true, AppBrand: true },
-    },
-  })
-}
-
-function linkTargets(wrapper: ReturnType<typeof mountHeader>): unknown[] {
-  return wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))
-}
+import { useUiStore } from '@/stores/ui'
 
 describe('PublicHeader', () => {
-  beforeEach(() => {
+  it('tem um atalho de feedback que abre o modal, também nas páginas públicas', async () => {
     setActivePinia(createPinia())
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const wrapper = mount(PublicHeader, { global: { plugins: [router] } })
+    const button = wrapper.get('[data-testid=header-feedback]')
+    expect(button.attributes('aria-label')).toBe('Enviar feedback')
+    await button.trigger('click')
+    expect(useUiStore().feedbackOpen).toBe(true)
   })
 
-  it('mostra o atalho para o painel de estudo quando o aluno está logado', () => {
-    useAuthStore().user = { name: 'Marcus', email: 'aluno@example.com' }
-
-    expect(linkTargets(mountHeader())).toContain('/estudar')
-  })
-
-  it('não mostra o painel para visitante', () => {
-    expect(linkTargets(mountHeader())).not.toContain('/estudar')
+  it('o alto contraste fica ao lado do tema claro/escuro e liga e desliga com aria-pressed', async () => {
+    setActivePinia(createPinia())
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    })
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const wrapper = mount(PublicHeader, { global: { plugins: [router] } })
+    const contrast = wrapper.get('[data-testid=contrast-toggle]')
+    const buttons = wrapper.findAll('button.theme-toggle').map((b) => b.attributes('aria-label'))
+    expect(buttons.indexOf('Ativar alto contraste')).toBe(buttons.indexOf('Usar tema claro') - 1)
+    expect(contrast.attributes('aria-pressed')).toBe('false')
+    await contrast.trigger('click')
+    expect(contrast.attributes('aria-pressed')).toBe('true')
+    expect(document.documentElement.dataset.contrast).toBe('high')
+    await contrast.trigger('click')
+    expect(document.documentElement.dataset.contrast).toBeUndefined()
   })
 })

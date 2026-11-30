@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { CatalogOption } from '@/types/api'
+import ContentTag from '@/components/widgets/ContentTag.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -33,9 +34,14 @@ const filtered = computed(() => {
   return props.options.filter((option) => {
     if (activeGroup.value && option.group !== activeGroup.value) return false
     if (!needle) return true
-    return normalize(option.label).includes(needle)
+    return normalize(`${option.label} ${option.group ?? ''}`).includes(needle)
   })
 })
+
+// No celular não há "passar o cursor": a explicação da etiqueta aparece ao escolher.
+const selectedPartial = computed(
+  () => props.options.find((option) => option.id === props.modelValue)?.partial === true,
+)
 
 function select(id: string): void {
   emit('update:modelValue', props.modelValue === id ? null : id)
@@ -73,11 +79,16 @@ function select(id: string): void {
           :class="{ selected: modelValue === option.id }"
           @click="select(option.id)"
         >
-          <span>{{ option.label }}</span>
+          <span class="option-label">{{ option.label }}</span>
+          <ContentTag v-if="option.partial" kind="partial" />
           <i v-if="modelValue === option.id" class="bi bi-check-circle-fill" />
         </button>
       </li>
     </ul>
+    <p v-if="selectedPartial" class="select-state partial-note" role="note">
+      Esse concurso ainda está com conteúdo parcial: falta parte do programa. Achou um bom material
+      (edital, apostila, resumo)? Contribua enviando pelo Feedback, dentro do app.
+    </p>
   </div>
 </template>
 
@@ -96,7 +107,7 @@ function select(id: string): void {
   position: absolute;
   left: 14px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   pointer-events: none;
 }
 
@@ -109,7 +120,7 @@ function select(id: string): void {
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   outline: 0;
   transition:
     border-color 0.2s,
@@ -134,7 +145,7 @@ function select(id: string): void {
   border-radius: 99px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -152,7 +163,7 @@ function select(id: string): void {
 .select-state {
   margin-top: 18px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .option-list {
@@ -177,12 +188,21 @@ function select(id: string): void {
   background: var(--bg);
   color: var(--text);
   text-align: left;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 650;
   cursor: pointer;
   transition:
     border-color 0.2s,
     background-color 0.2s;
+}
+
+.option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.partial-note {
+  color: var(--text);
 }
 
 .option-list button:hover {
@@ -196,7 +216,7 @@ function select(id: string): void {
 
 .option-list button i {
   color: var(--accent);
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   flex: none;
 }
 </style>

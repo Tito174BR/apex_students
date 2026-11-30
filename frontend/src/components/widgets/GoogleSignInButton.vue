@@ -14,7 +14,7 @@ interface GoogleIdApi {
       }): void
       renderButton(
         container: HTMLElement,
-        options: { theme: string; size: string; width: string; text: string },
+        options: { theme: string; size: string; type: string; shape: string },
       ): void
     }
   }
@@ -46,11 +46,15 @@ async function renderButton(): Promise<void> {
     initialized = true
   }
   container.value.innerHTML = ''
+  // Ícone redondo em vez do botão com texto "Continue with Google" — mais
+  // discreto, fica como alternativa abaixo do login por e-mail/senha.
+  // "outline" fica quase invisível no modo claro (círculo branco em fundo
+  // claro) — "filled_blue" garante contraste nos dois temas.
   window.google.accounts.id.renderButton(container.value, {
-    theme: mode.value === 'dark' ? 'filled_black' : 'outline',
+    theme: mode.value === 'dark' ? 'filled_black' : 'filled_blue',
     size: 'large',
-    width: '100%',
-    text: 'continue_with',
+    type: 'icon',
+    shape: 'circle',
   })
 }
 
@@ -66,9 +70,5 @@ watch(mode, renderButton)
 .google-button {
   display: flex;
   justify-content: center;
-}
-
-.google-button :deep(> div) {
-  width: 100% !important;
 }
 </style>

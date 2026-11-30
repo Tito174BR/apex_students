@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D97706"/><stop offset="1" stop-color="#78350F"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+</defs>
+<rect width="320" height="320" fill="url(#bg)"/>
+<circle cx="268" cy="52" r="120" fill="#fff" fill-opacity=".07"/>
+<circle cx="30" cy="300" r="96" fill="#000" fill-opacity=".08"/>
+<rect x="0" y="200" width="120" height="120" fill="url(#dots)"/>
+<path d="M82 126 160 84l78 42Z" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="#fff" fill-opacity=".16"/>
+<circle cx="160" cy="110" r="8" fill="#FEF3C7"/><path d="M106 138v66" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M142 138v66" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M178 138v66" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M214 138v66" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+<path d="M88 214h144M78 234h164" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

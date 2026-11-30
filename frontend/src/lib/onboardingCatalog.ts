@@ -1,11 +1,9 @@
 import { api } from '@/lib/api'
 import type { CatalogOption, CourseLevel, SubjectTopics } from '@/types/api'
 
-// Catálogos (cursos, provas-alvo, grades de concurso, matérias do ENEM) vêm
-// de um mock no backend pra não pesar o bundle do front com essas listas.
-// Uma vez buscado, o resultado fica em cache no localStorage — não precisa
-// buscar de novo a cada vez que o usuário passa pela mesma pergunta do
-// onboarding.
+// Catálogos vêm exclusivamente de conteúdo publicado e aprovado no backend.
+// Uma vez buscado, o resultado fica em cache local para evitar chamadas
+// repetidas durante o mesmo onboarding.
 const CACHE_PREFIX = 'apex-student-catalog:'
 
 function readCache<T>(key: string): T | null {
@@ -43,4 +41,6 @@ export const onboardingCatalog = {
     cached('concurso-grades', () => api.getConcursoGrades()),
   enemSubjects: (): Promise<SubjectTopics[]> =>
     cached('enem-subjects', () => api.getEnemSubjects()),
+  subjects: (goal: string): Promise<CatalogOption[]> =>
+    cached(`subjects:${goal}`, () => api.getSubjects(goal)),
 }

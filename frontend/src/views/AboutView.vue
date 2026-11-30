@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import PageHero from '@/components/public/PageHero.vue'
 import SpotArt from '@/components/public/art/SpotArt.vue'
 import CtaBand from '@/components/public/CtaBand.vue'
 import SectionHeading from '@/components/public/SectionHeading.vue'
 import { vReveal } from '@/components/public/reveal'
+import { BETA_PLAN_LABEL } from '@/lib/planLabels'
 
 const principles = [
   {
@@ -16,7 +18,7 @@ const principles = [
     number: '02',
     icon: 'bi-sliders',
     title: 'Apoio que respeita seu ritmo',
-    text: 'A próxima atividade considera o que você já domina e o que está esquecendo, sem cobrança excessiva.',
+    text: 'Planos de estudo e lembretes se ajustam à sua rotina, sem cobrança excessiva.',
   },
   {
     number: '03',
@@ -66,17 +68,19 @@ const principles = [
       </div>
     </section>
 
-    <section class="band band--ink" aria-labelledby="regras-title">
+    <section class="band band--ink" aria-labelledby="beta-title">
       <div class="pub-container about-stack">
-        <SectionHeading v-reveal number="02" label="Como decidimos">
-          <span id="regras-title">A IA explica. <em>As regras decidem.</em></span>
+        <SectionHeading v-reveal number="02" label="Estamos em beta">
+          <span id="beta-title">Construído em público, com quem <em>estuda.</em></span>
           <template #text>
-            O que estudar a seguir, o escopo de cada prova e o que vale como evidência são regras
-            testadas no código, não respostas da IA. O tutor e o Raio-X ajudam a entender; quem
-            decide o próximo passo é a política pedagógica, e projeções aparecem sempre como
-            estimativas.
+            O Apex Student está em fase beta: o que funciona hoje vai melhorar com o que você nos
+            contar. Quem entra no beta tem acesso a tudo do plano {{ BETA_PLAN_LABEL }}. A versão 1
+            chega no início de 2027.
           </template>
         </SectionHeading>
+        <RouterLink to="/suporte" class="secondary-button about-link">
+          Falar com a equipe <i class="bi bi-arrow-up-right" />
+        </RouterLink>
       </div>
     </section>
 
@@ -88,5 +92,9 @@ const principles = [
 .about-stack {
   display: grid;
   gap: clamp(28px, 4vw, 48px);
+}
+
+.about-link {
+  justify-self: start;
 }
 </style>

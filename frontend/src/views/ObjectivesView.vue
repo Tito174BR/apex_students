@@ -11,8 +11,8 @@ import SectionHeading from '@/components/public/SectionHeading.vue'
     <PageHero label="Objetivos">
       Para o que você está <em>estudando?</em>
       <template #text>
-        Concursos, ENEM, vestibulares e cursos. Escolha o seu foco e estude em sessões guiadas, com
-        tutor socrático e revisão antes de esquecer.
+        Concursos, ENEM, vestibulares e cursos. Escolha o seu foco e o Apex Student monta um plano,
+        tira dúvidas com o tutor de IA e organiza suas revisões.
       </template>
       <template #art><SpotArt variant="goals" /></template>
     </PageHero>
@@ -24,8 +24,8 @@ import SectionHeading from '@/components/public/SectionHeading.vue'
         </SectionHeading>
         <p class="catalog-note pub-card">
           <i class="bi bi-info-circle" aria-hidden="true" />
-          Estamos montando o conteúdo de cada objetivo com revisão humana. Você já pode criar sua
-          conta e começar a estudar.
+          Estamos montando o conteúdo de cada objetivo com revisão humana. Você já pode criar seu
+          plano e usar o tutor.
         </p>
         <ObjectiveExplorer searchable />
       </div>

@@ -97,7 +97,7 @@ const link = computed(() =>
         >
       </p>
       <RouterLink :to="link" class="primary-button" data-testid="planner-cta">
-        Começar com isso <i class="bi bi-arrow-up-right" />
+        Criar meu plano <i class="bi bi-arrow-up-right" />
       </RouterLink>
     </div>
   </div>
