@@ -1,0 +1,32 @@
+services:
+  rag:
+    build: .
+    container_name: apex-rag
+    restart: unless-stopped
+    network_mode: host
+    mem_limit: 1200m
+    cpus: "1.0"
+    pids_limit: 128
+
+    environment:
+      DB_PATH: /data/rag.sqlite
+      EMBED_CACHE_DIR: /models
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      RAG_TOKEN_FILE: /run/secrets/rag_api_key
+      AGENT_IDENTITY_SECRET_FILE: /run/secrets/agent_identity_secret
+      AGENT_IDENTITY_ISSUER: apex-backend
+      AGENT_IDENTITY_AUDIENCE: apex-rag
+
+    volumes:
+      - ./data:/data
+      - ./models:/models
+      - ./secrets:/run/secrets:ro
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

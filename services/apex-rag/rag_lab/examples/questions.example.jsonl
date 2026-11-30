@@ -1,0 +1,5 @@
+{"question":"O que é responsabilidade civil do Estado?","expected_text":"responsabilidade civil do estado"}
+{"question":"Quais são os requisitos da responsabilidade civil do Estado?","expected_text":"nexo causal"}
+{"question":"Quais são os eventos do Scrum?","expected_text":"Sprint Planning, Daily Scrum, Sprint Review e Sprint Retrospective"}
+{"question":"Como funciona o ciclo do TDD?","expected_text":"teste escrito deve falhar"}
+{"question":"O que é um hipervisor?","expected_text":"dar suporte a múltiplas cópias do hardware real"}
