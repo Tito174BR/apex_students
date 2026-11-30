@@ -26,7 +26,13 @@ export const useStudySessionStore = defineStore('study-session', {
       this.error = ''
       try {
         this.current = await api.getCurrentStudySession()
-        if (this.current) this.progress = await api.getStudyProgress()
+        if (this.current) {
+          // Sem as atividades, quem recarrega a página perde a lista da sessão em andamento.
+          ;[this.activities, this.progress] = await Promise.all([
+            api.getSessionActivities(this.current.id),
+            api.getStudyProgress(),
+          ])
+        }
         return this.current
       } catch {
         this.error = 'Não foi possível carregar sua sessão de estudo.'

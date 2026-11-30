@@ -101,11 +101,12 @@ async function run(operation: () => Promise<void>): Promise<void> {
     </div>
 
     <div class="coach-actions">
-      <button type="button" :disabled="loading || !ready" @click="analyze">
+      <button type="button" class="primary-button" :disabled="loading || !ready" @click="analyze">
         {{ loading ? 'Analisando…' : 'Analisar meu raciocínio' }}
       </button>
       <button
         type="button"
+        class="secondary-button"
         :disabled="loading || !ready || (ladder?.revealed ?? 0) >= 4"
         @click="revealHint"
       >
@@ -121,7 +122,7 @@ async function run(operation: () => Promise<void>): Promise<void> {
       </button>
     </div>
     <p v-if="!ready" class="help">Escreva a questão e pelo menos 10 caracteres de raciocínio.</p>
-    <p v-if="error" class="error" role="status">{{ error }}</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
 
     <article v-if="insight" class="coach-result" data-testid="reasoning-insight">
       <strong>Hipótese, não diagnóstico</strong>
@@ -133,23 +134,32 @@ async function run(operation: () => Promise<void>): Promise<void> {
           {{ insight.misconception.status.toLowerCase() }}
         </p>
         <div v-if="insight.misconception.status === 'CONFIRMED'" class="coach-actions">
-          <button type="button" @click="updateStatus('WEAKENING')">Está enfraquecendo</button>
-          <button type="button" @click="updateStatus('RESOLVED')">Já resolvi</button>
+          <button type="button" class="secondary-button" @click="updateStatus('WEAKENING')">
+            Está enfraquecendo
+          </button>
+          <button type="button" class="secondary-button" @click="updateStatus('RESOLVED')">
+            Já resolvi
+          </button>
         </div>
         <button
           v-else-if="insight.misconception.status === 'WEAKENING'"
           type="button"
+          class="secondary-button"
           @click="updateStatus('RESOLVED')"
         >
           Já resolvi
         </button>
       </template>
       <div v-else class="coach-actions">
-        <button v-if="validConceptId" type="button" @click="confirm">Faz sentido para mim</button>
-        <button type="button" @click="insight = null">Não descreve meu erro</button>
+        <button v-if="validConceptId" type="button" class="primary-button" @click="confirm">
+          Faz sentido para mim
+        </button>
+        <button type="button" class="secondary-button" @click="insight = null">
+          Não descreve meu erro
+        </button>
       </div>
       <p v-if="!validConceptId && !insight.misconception" class="help">
-        Informe acima o UUID do conceito para guardar sua confirmação.
+        Escolha um conceito acima para guardar sua confirmação.
       </p>
     </article>
 
@@ -170,22 +180,54 @@ async function run(operation: () => Promise<void>): Promise<void> {
 .reasoning-coach {
   display: grid;
   gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-color, #d9d9d9);
+  color: var(--text);
 }
 .reasoning-coach h2,
 .reasoning-coach p {
   margin: 0;
 }
-.eyebrow,
+.reasoning-coach h2 {
+  font-size: 16px;
+  font-weight: 800;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 .confirmed {
-  color: var(--accent-color, #146c94);
+  color: var(--detail);
   font-weight: 700;
 }
 .intro,
 .help,
 .reasoning-coach small {
-  color: var(--muted-color, #667085);
+  color: var(--muted);
+}
+.reasoning-coach label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.reasoning-coach textarea,
+.reasoning-coach input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.reasoning-coach textarea:focus-visible,
+.reasoning-coach input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .answer-grid,
 .coach-actions {
@@ -196,12 +238,16 @@ async function run(operation: () => Promise<void>): Promise<void> {
 .answer-grid label {
   flex: 1 1 220px;
 }
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}
 .coach-result {
   display: grid;
   gap: 10px;
   padding: 14px;
-  border: 1px solid var(--line-color, #d9d9d9);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-color, #fff) 92%, #146c94 8%);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 </style>

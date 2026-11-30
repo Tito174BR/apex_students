@@ -32,6 +32,17 @@ describe('useStudySessionStore', () => {
     expect(apiMock.startStudySession).toHaveBeenCalledWith('objective-1')
   })
 
+  it('reloads the activities of the current session', async () => {
+    apiMock.getCurrentStudySession.mockResolvedValue({ id: 'session-1', status: 'ACTIVE' })
+    apiMock.getSessionActivities.mockResolvedValue([{ id: 'activity-1' }])
+    const store = useStudySessionStore()
+
+    await store.loadCurrent()
+
+    expect(apiMock.getSessionActivities).toHaveBeenCalledWith('session-1')
+    expect(store.activities).toEqual([{ id: 'activity-1' }])
+  })
+
   it('does not checkpoint without an active session', async () => {
     const store = useStudySessionStore()
 
