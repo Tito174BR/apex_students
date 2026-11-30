@@ -33,6 +33,7 @@ const socials = activeSocialLinks()
         <h2>Produto</h2>
         <RouterLink to="/objetivos">Objetivos</RouterLink>
         <RouterLink to="/ferramentas">Ferramentas</RouterLink>
+        <RouterLink to="/radar-do-futuro">Radar do Futuro</RouterLink>
         <RouterLink to="/planos">Planos</RouterLink>
       </nav>
 

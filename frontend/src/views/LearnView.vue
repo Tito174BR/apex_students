@@ -17,6 +17,7 @@ import { progressScore, useLearningStore } from '@/stores/learning'
 import { useTutorStore } from '@/stores/tutor'
 import { useUiStore } from '@/stores/ui'
 import LearnTools from '@/components/app/learning/LearnTools.vue'
+import ReasoningCoach from '@/components/study/ReasoningCoach.vue'
 import { BASE_METHOD } from '@/lib/teachingMethods'
 import { getSubjectVisual } from '@/lib/subjectVisuals'
 import type { Confidence, SessionStepKind, TopicProgress, TopicStatus } from '@/types/api'
@@ -970,6 +971,16 @@ const nextTopicPath = computed(() => {
                 <i v-if="!finishing" class="bi bi-check2-circle" aria-hidden="true" />
               </button>
             </div>
+            <!-- Coach de raciocínio: opcional, conta na cota de apoio ao estudo. -->
+            <details
+              class="mt-6 rounded-2xl border border-border bg-bg p-4"
+              data-testid="learn-reasoning-coach"
+            >
+              <summary class="cursor-pointer text-sm font-extrabold text-text">
+                Errou alguma questão? Descubra onde o raciocínio travou
+              </summary>
+              <ReasoningCoach class="mt-3" />
+            </details>
           </section>
         </div>
       </div>

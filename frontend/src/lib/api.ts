@@ -22,6 +22,12 @@ import type {
   ProfileValidation,
   PublicProfile,
   ProgressSummary,
+  ReasoningAnalysis,
+  ReasoningContextRequest,
+  RetentionForecast,
+  RetentionForecastInput,
+  SocraticLadder,
+  StoredMisconception,
   SessionRecord,
   SessionTopicRef,
   StarterTopic,
@@ -1042,6 +1048,31 @@ export const api = {
     request<StudyDecision>('/study/next-activity', {
       method: 'POST',
       body: JSON.stringify(signals),
+    }),
+  getRetentionForecast: (input: RetentionForecastInput) =>
+    request<RetentionForecast>('/study/retention-forecast', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  analyzeReasoning: (input: ReasoningContextRequest) =>
+    request<ReasoningAnalysis & { quota?: AiQuotaStatus }>('/learning/reasoning/analyze', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  getSocraticLadder: (input: ReasoningContextRequest) =>
+    request<SocraticLadder & { quota?: AiQuotaStatus }>('/learning/reasoning/socratic', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  confirmMisconception: (input: { conceptId: string; description: string; confidence: number }) =>
+    request<StoredMisconception>('/study/misconceptions', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  updateMisconceptionStatus: (id: string, status: 'WEAKENING' | 'RESOLVED') =>
+    request<StoredMisconception>(`/study/misconceptions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
     }),
   sendTutorMessage: (input: TutorChatRequest) =>
     request<TutorChatResponse>('/tutor/chat', {

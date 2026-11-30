@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import PageHero from '@/components/public/PageHero.vue'
 import SpotArt from '@/components/public/art/SpotArt.vue'
 import CtaBand from '@/components/public/CtaBand.vue'
 import { vReveal } from '@/components/public/reveal'
 
-const tools = [
+const tools: { icon: string; title: string; text: string; to?: string }[] = [
   {
     icon: 'bi-chat-dots',
     title: 'Tutor IA 24/7',
@@ -31,6 +32,12 @@ const tools = [
     text: 'Veja sua evolução por matéria e descubra onde vale mais a pena focar agora.',
   },
   {
+    icon: 'bi-activity',
+    title: 'Radar do Futuro',
+    text: 'Compare como uma revisão curta ou uma prática hoje pode mudar sua retenção até a prova.',
+    to: '/radar-do-futuro',
+  },
+  {
     icon: 'bi-bell',
     title: 'Metas e lembretes',
     text: 'Lembretes inteligentes para revisar no momento certo, sem sobrecarregar sua rotina.',
@@ -55,6 +62,9 @@ const tools = [
           <span class="pub-feature-icon" aria-hidden="true"><i :class="['bi', tool.icon]" /></span>
           <h2 class="pub-h3">{{ tool.title }}</h2>
           <p>{{ tool.text }}</p>
+          <RouterLink v-if="tool.to" :to="tool.to" class="tool-link">
+            Abrir <i class="bi bi-arrow-up-right" aria-hidden="true" />
+          </RouterLink>
         </article>
       </div>
     </section>
@@ -62,3 +72,12 @@ const tools = [
     <CtaBand>Crie sua conta e <em>experimente.</em></CtaBand>
   </main>
 </template>
+
+<style scoped>
+.tool-link {
+  margin-top: auto;
+  color: var(--pub-blue);
+  font-weight: 800;
+  text-decoration: none;
+}
+</style>

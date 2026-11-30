@@ -84,6 +84,16 @@ const router = createRouter({
       },
     },
     {
+      path: '/radar-do-futuro',
+      name: 'retention-radar',
+      component: () => import('../views/RetentionRadarView.vue'),
+      meta: {
+        title: 'Radar do Futuro',
+        description:
+          'Compare como uma revisão curta ou uma prática hoje pode mudar sua retenção até a prova.',
+      },
+    },
+    {
       path: '/planos',
       name: 'plans',
       component: () => import('../views/PlansView.vue'),
