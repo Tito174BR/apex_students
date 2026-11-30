@@ -5,6 +5,11 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
+import {
+  STUDY_GOAL_LABEL,
+  type OnboardingAnswers,
+  type StudyGoal,
+} from '../../core/study/onboarding-answers.js';
 
 export interface AuthenticatedUser {
   id: string;
@@ -225,7 +230,7 @@ export class AuthContextRepository {
   async updateProfile(
     userId: string,
     displayName: string,
-    preferences: Record<string, unknown>,
+    preferences: OnboardingAnswers,
   ): Promise<StudentProfile> {
     return this.withServiceContext(async (client) => {
       const result = await client.query<StudentProfileRow>(
@@ -240,7 +245,7 @@ export class AuthContextRepository {
       );
       const profile = result.rows[0];
       if (!profile) throw new Error('profile was not saved');
-      await ensureStudentObjective(client, userId, preferences);
+      await ensureStudentObjective(client, userId, preferences.primaryGoal);
       return {
         displayName: profile.display_name,
         preferences: profile.preferences,
@@ -324,7 +329,7 @@ export class AuthContextRepository {
 async function ensureStudentObjective(
   client: PoolClient,
   studentId: string,
-  preferences: Record<string, unknown>,
+  primaryGoal: StudyGoal | null,
 ): Promise<void> {
   const activeObjective = await client.query<{ id: string }>(
     `SELECT id FROM learning.student_objectives
@@ -334,9 +339,7 @@ async function ensureStudentObjective(
   );
   if (activeObjective.rows[0]) return;
 
-  const goal = preferences.primaryGoal;
-  const name =
-    typeof goal === 'string' && goal.trim() ? goal.trim() : 'Plano inicial';
+  const name = primaryGoal ? STUDY_GOAL_LABEL[primaryGoal] : 'Plano inicial';
   const existing = await client.query<{ id: string }>(
     `SELECT id FROM learning.objectives
      WHERE type = 'FREE_STUDY' AND name = $1

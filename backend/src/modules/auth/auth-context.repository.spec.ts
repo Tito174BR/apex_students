@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import { AuthContextRepository } from './auth-context.repository.js';
+import { normalizeOnboardingAnswers } from '../../core/study/onboarding-answers.js';
 
 function fakePool(previous: { id: string; email_verified_at: Date | null }[]) {
   const query = vi.fn(async (sql: string) => {
@@ -54,5 +55,31 @@ describe('AuthContextRepository.loginWithGoogle', () => {
     expect(
       sqls.some((sql) => sql.includes('UPDATE identity.auth_sessions')),
     ).toBe(false);
+  });
+});
+
+describe('AuthContextRepository.updateProfile', () => {
+  it('names the first study objective after the primary goal label', async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.includes('INSERT INTO identity.student_profiles'))
+        return { rows: [{ display_name: 'Ana', preferences: {} }] };
+      if (sql.includes('INSERT INTO learning.objectives'))
+        return { rows: [{ id: 'objective-1' }] };
+      return { rows: [] };
+    });
+    const pool = {
+      connect: vi.fn().mockResolvedValue({ query, release: vi.fn() }),
+    } as unknown as Pool;
+
+    await new AuthContextRepository(pool).updateProfile(
+      'u1',
+      'Ana',
+      normalizeOnboardingAnswers({ primaryGoal: 'faculdade-pos' }),
+    );
+
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO learning.objectives'),
+      ['Faculdade ou pós-graduação'],
+    );
   });
 });
