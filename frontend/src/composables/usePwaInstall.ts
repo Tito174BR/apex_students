@@ -10,9 +10,10 @@ interface BeforeInstallPromptEvent extends Event {
 const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null)
 const installed = ref(false)
 
+// matchMedia falta em navegadores antigos e no jsdom dos testes.
 const isStandalone = () =>
-  window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)')
-    .matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+  window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)')
+    .matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 // Registrado no carregamento do módulo: o evento pode disparar antes de o header montar.
 if (typeof window !== 'undefined') {
