@@ -2,8 +2,6 @@
 -- principal ("ENEM"), não o id do cadastro ("enem"). Renomeia os que estão com
 -- o id. Reexecutável: nenhum rótulo casa com um id. Rollback: o mesmo UPDATE
 -- com as colunas de VALUES trocadas.
-UPDATE com as colunas
--- de VALUES trocadas.
 UPDATE learning.objectives AS objective
 SET name = label.name, updated_at = now()
 FROM (VALUES
