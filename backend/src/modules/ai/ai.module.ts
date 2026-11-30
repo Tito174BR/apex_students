@@ -37,6 +37,8 @@ import { PostgresStudyPlanRepository } from '../../infrastructure/study/postgres
 import { PostgresStudentLearningRepository } from '../../infrastructure/learning/postgres-student-learning.repository.js';
 import { StudentLearningService } from '../learning/student-learning.service.js';
 import { TutorContextService } from './tutor-context.service.js';
+import { ReasoningCoachService } from './reasoning-coach.service.js';
+import { ReasoningCoachController } from './reasoning-coach.controller.js';
 
 @Module({
   imports: [AuthModule, ContentModule, OrganizationModule, AgentModule],
@@ -45,12 +47,14 @@ import { TutorContextService } from './tutor-context.service.js';
     PersistentTutorController,
     AiUsageController,
     QuestionHeartsController,
+    ReasoningCoachController,
   ],
   providers: [
     TutorService,
     AiUsageService,
     AiModelService,
     QuestionHeartsService,
+    ReasoningCoachService,
     {
       // BR-AI-015: sem apex-rag configurado, PDF e DOCX ficam indisponíveis; TXT, MD e foto seguem.
       provide: TutorAttachmentService,
