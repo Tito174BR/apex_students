@@ -25,6 +25,9 @@ As regras 001 e 002 possuem fundação executável e testes em `backend/src/core
   influencia a próxima atividade.
 - **BR-STUDY-007**: o tutor socrático oferece uma pergunta inicial e três pistas
   progressivas antes da resposta direta; revelar pistas nunca altera nota ou domínio.
+- **BR-STUDY-008**: as respostas do cadastro só são gravadas com objetivo, horas
+  por semana e prazo entre os ids conhecidos; o objetivo principal sempre faz
+  parte dos objetivos e dá nome ao primeiro objetivo de estudo do aluno.
 
 Essas regras possuem implementação inicial em `backend/src/core/study` e `backend/src/core/session`.
 
