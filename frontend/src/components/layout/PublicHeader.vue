@@ -13,6 +13,7 @@ const { mode, applyTheme } = useTheme()
 
 const navLinks = [
   { to: '/', label: 'Início' },
+  { to: '/objetivos', label: 'Objetivos' },
   { to: '/ferramentas', label: 'Ferramentas' },
   { to: '/planos', label: 'Planos' },
   { to: '/grupos', label: 'Grupos' },

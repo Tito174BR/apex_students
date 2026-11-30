@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { RouterLink } from 'vue-router'
+import CtaBand from '@/components/public/CtaBand.vue'
+import { vReveal } from '@/components/public/reveal'
 
 const contributionOpen = ref(false)
 const amounts = [10, 30, 50, 100] as const
@@ -46,53 +47,46 @@ const impact = [
 </script>
 
 <template>
-  <main id="conteudo-principal" class="inner-page" tabindex="-1">
-    <section class="support-hero">
-      <div>
-        <p>Apoie o projeto</p>
-        <h1>Ajude uma ferramenta independente a ir mais longe.</h1>
-        <span
-          >Sua contribuição avulsa mantém o Apex Student no ar e financia novas ferramentas para
-          mais estudantes.</span
-        >
-      </div>
-      <div class="support-pulse">
-        <div class="pulse-stage">
-          <span class="pulse-ring pulse-ring-one" aria-hidden="true" />
-          <span class="pulse-ring pulse-ring-two" aria-hidden="true" />
-          <button
-            class="pulse-heart"
-            type="button"
-            aria-label="Escolher uma forma de apoiar"
-            @click="openContribution"
-          >
-            <i class="bi bi-heart-fill" />
-          </button>
+  <main id="conteudo-principal" tabindex="-1">
+    <section class="band band--ink support-hero">
+      <div class="pub-container hero-grid">
+        <div class="hero-copy">
+          <p class="pub-eyebrow">Apoie o projeto</p>
+          <h1 class="pub-h1">Ajude uma ferramenta independente a <em>ir mais longe.</em></h1>
+          <p class="pub-lead">
+            Sua contribuição avulsa mantém o Apex Student no ar e financia novas ferramentas para
+            mais estudantes.
+          </p>
         </div>
-        <small>Toque para contribuir</small>
+        <div class="support-pulse">
+          <div class="pulse-stage">
+            <span class="pulse-ring pulse-ring-one" aria-hidden="true" />
+            <span class="pulse-ring pulse-ring-two" aria-hidden="true" />
+            <button
+              class="pulse-heart"
+              type="button"
+              aria-label="Escolher uma forma de apoiar"
+              @click="openContribution"
+            >
+              <i class="bi bi-heart-fill" />
+            </button>
+          </div>
+          <small>Toque para contribuir</small>
+        </div>
       </div>
     </section>
 
-    <section class="story-grid" aria-label="Para onde vai o apoio">
-      <article v-for="item in impact" :key="item.number">
-        <span>{{ item.number }}</span>
-        <div>
-          <h2>{{ item.title }}</h2>
+    <section class="band band--paper" aria-label="Para onde vai o apoio">
+      <div class="pub-container pub-grid">
+        <article v-for="item in impact" :key="item.number" v-reveal class="pub-card pub-feature">
+          <span class="pub-feature-icon" aria-hidden="true"><i :class="['bi', item.icon]" /></span>
+          <h2 class="pub-h3">{{ item.number }} · {{ item.title }}</h2>
           <p>{{ item.text }}</p>
-        </div>
-        <i :class="['bi', item.icon]" aria-hidden="true" />
-      </article>
+        </article>
+      </div>
     </section>
 
-    <section class="page-cta">
-      <div>
-        <p>Enquanto isso</p>
-        <h2>Experimente a plataforma gratuitamente.</h2>
-      </div>
-      <RouterLink to="/comecar" class="secondary-button">
-        Criar conta gratuita <i class="bi bi-arrow-right" />
-      </RouterLink>
-    </section>
+    <CtaBand label="Criar conta gratuita">Experimente a plataforma <em>gratuitamente.</em></CtaBand>
 
     <Transition name="modal-fade">
       <div
@@ -193,38 +187,22 @@ const impact = [
 </template>
 
 <style scoped>
-.support-hero {
+.hero-grid {
   display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   align-items: center;
-  gap: 40px;
-  min-height: 380px;
-  padding-top: 74px;
+  gap: clamp(20px, 3vw, 40px);
 }
 
-.support-hero p {
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
+.hero-copy {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
 }
 
-.support-hero h1 {
-  max-width: 620px;
-  margin-top: 20px;
-  font-size: clamp(36px, 5vw, 58px);
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-}
-
-.support-hero > div > span {
-  display: block;
-  max-width: 520px;
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1.6;
+.hero-copy .pub-h1 {
+  max-width: 16ch;
+  font-size: clamp(36px, 5.4vw, 68px);
 }
 
 .support-pulse {
@@ -246,9 +224,9 @@ const impact = [
 .pulse-ring {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--pub-sun);
   border-radius: 50%;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--pub-sun) 30%, transparent);
   animation: pulse-ring 2.6s ease-out infinite;
 }
 
@@ -263,11 +241,11 @@ const impact = [
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--pub-sun);
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--accent);
-  font-size: 32px;
+  background: var(--band-card);
+  color: var(--pub-sun);
+  font-size: calc(32px * var(--font-scale, 1));
   cursor: pointer;
   transition:
     transform 0.2s,
@@ -280,8 +258,8 @@ const impact = [
 }
 
 .support-pulse small {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--band-muted);
+  font-size: calc(12px * var(--font-scale, 1));
 }
 
 @keyframes pulse-ring {
@@ -302,28 +280,10 @@ const impact = [
   }
 }
 
-.story-grid {
-  margin-top: 50px;
-}
-
-.story-grid article {
-  position: relative;
-}
-
-.story-grid article > i {
-  position: absolute;
-  right: 30px;
-  bottom: 26px;
-  color: var(--accent);
-  font-size: 20px;
-  opacity: 0.6;
-}
-
 .contribution-modal {
   position: relative;
   width: min(560px, 100%);
   max-height: calc(100vh - 40px);
-  max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 36px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
@@ -349,12 +309,12 @@ const impact = [
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--accent);
-  font-size: 19px;
+  font-size: calc(19px * var(--font-scale, 1));
 }
 
 .contribution-heading p {
   color: var(--accent);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -362,14 +322,14 @@ const impact = [
 
 .contribution-heading h2 {
   margin-top: 4px;
-  font-size: 27px;
+  font-size: calc(27px * var(--font-scale, 1));
   letter-spacing: -0.04em;
 }
 
 .contribution-intro {
   margin: 18px 0 26px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .contribution-fieldset {
@@ -380,7 +340,7 @@ const impact = [
 
 .contribution-fieldset legend {
   margin-bottom: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 800;
 }
 
@@ -396,7 +356,7 @@ const impact = [
   border-radius: 9px;
   background: var(--bg);
   color: var(--text);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 750;
   cursor: pointer;
   transition: 0.2s;
@@ -418,7 +378,7 @@ const impact = [
   display: block;
   margin-bottom: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
 }
 
 .custom-amount > span:last-child {
@@ -434,7 +394,7 @@ const impact = [
 .custom-amount strong {
   padding-left: 14px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
 }
 
 .custom-amount input {
@@ -472,25 +432,25 @@ const impact = [
 
 .payment-options button > i:first-child {
   color: var(--accent);
-  font-size: 19px;
+  font-size: calc(19px * var(--font-scale, 1));
 }
 
 .payment-options button > i:last-child {
   color: var(--accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   opacity: 0;
 }
 
 .payment-options strong {
   display: block;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 
 .payment-options small {
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
 }
 
 .payment-options button:hover,
@@ -514,7 +474,7 @@ const impact = [
   gap: 8px;
   margin-top: 13px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   line-height: 1.5;
 }
 
@@ -523,11 +483,8 @@ const impact = [
 }
 
 @media (max-width: 720px) {
-  .support-hero {
+  .hero-grid {
     grid-template-columns: 1fr;
-    min-height: auto;
-    padding-top: 62px;
-    text-align: left;
   }
 
   .support-pulse {

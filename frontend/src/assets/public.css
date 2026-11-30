@@ -1,0 +1,496 @@
+/*
+ * Páginas públicas (PublicLayout): faixas alternadas ink/paper, títulos grandes e
+ * cards arredondados. Sem Tailwind. Só tokens e primitivas novos, com prefixo
+ * `pub-` ou `band`; os tokens de main.css (--bg, --accent…) continuam intactos
+ * porque a área logada depende deles. Importado só pelo PublicLayout.vue.
+ */
+:root {
+  --pub-ink: #0a1128;
+  --pub-ink-2: #121c3a;
+  --pub-paper: #f6f8fc;
+  --pub-card: #ffffff;
+  --pub-blue: var(--accent-3);
+  --pub-violet: #6d5dfc;
+  --pub-sun: #f59e0b;
+  --pub-orange: #ff7a1a;
+  --pub-mint: var(--detail);
+  --pub-lime: #c8f560;
+  --pub-on-ink: #eef2fb;
+  --pub-on-ink-muted: #9aa8c4;
+  --pub-radius: 28px;
+  /* Usa a tela: até 1560px, com margem lateral que cresce devagar. */
+  --pub-width: min(1560px, calc(100vw - clamp(32px, 5vw, 112px)));
+  --pub-space: clamp(36px, 4.6vw, 72px);
+}
+
+html.dark {
+  --pub-ink: #070d1f;
+  --pub-ink-2: #0f1830;
+  --pub-paper: var(--bg);
+  --pub-card: var(--surface);
+  --pub-violet: #9d92ff;
+  --pub-sun: #fbbf24;
+  --pub-orange: #ff9442;
+  /* Fundo das ilustrações: amarelo translúcido vira marrom no escuro, então lá é azul. */
+  --art-blob: var(--pub-blue);
+  --art-blob-opacity: 0.18;
+}
+
+/* --- Faixas --- */
+.band {
+  position: relative;
+  overflow-x: clip;
+  padding: var(--pub-space) 0;
+  background: var(--band-bg);
+  color: var(--band-text);
+}
+
+.band--ink,
+.band--night {
+  --band-bg: var(--pub-ink);
+  --band-text: var(--pub-on-ink);
+  --band-muted: var(--pub-on-ink-muted);
+  --band-em: var(--pub-sun);
+  --band-line: rgba(255, 255, 255, 0.14);
+  --band-card: var(--pub-ink-2);
+  --chip-on-bg: var(--pub-sun);
+  --chip-on-text: var(--pub-ink);
+}
+
+.band--paper {
+  --band-bg: var(--pub-paper);
+  --band-text: var(--text);
+  --band-muted: var(--muted);
+  --band-em: var(--pub-blue);
+  --band-line: var(--border);
+  --band-card: var(--pub-card);
+  --chip-on-bg: var(--pub-ink);
+  --chip-on-text: #ffffff;
+}
+
+/* Faixa quente: amarelo e laranja, texto sempre ink (contraste AA). */
+.band--sun {
+  --band-bg: linear-gradient(135deg, #ffc83d 0%, var(--pub-orange) 100%);
+  --band-text: var(--pub-ink);
+  --band-muted: rgba(10, 17, 40, 0.82);
+  --band-em: var(--pub-ink);
+  --band-line: rgba(10, 17, 40, 0.22);
+  --band-card: rgba(255, 255, 255, 0.34);
+  --chip-on-bg: var(--pub-ink);
+  --chip-on-text: #ffffff;
+}
+
+.band--sun .pub-h1 em,
+.band--sun .pub-h2 em {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+}
+
+.band--sun .secondary-button {
+  border-color: var(--pub-ink);
+  color: var(--pub-ink);
+}
+
+.band--sun .secondary-button:hover {
+  background: rgba(10, 17, 40, 0.08);
+}
+
+/* Modo claro: a faixa de destaque vira azul bem claro com texto escuro. O rodapé
+   (.band--night) continua escuro nos dois temas. */
+html:not(.dark) .band--ink {
+  --band-bg: linear-gradient(160deg, #e8f0ff 0%, #f4f8ff 55%, #fff5e6 100%);
+  --band-text: var(--text);
+  --band-muted: var(--muted);
+  --band-em: #c2410c;
+  --band-line: rgba(37, 99, 235, 0.16);
+  --band-card: #ffffff;
+  --chip-on-bg: var(--pub-ink);
+  --chip-on-text: #ffffff;
+}
+
+html.dark .band--paper {
+  --chip-on-bg: var(--accent);
+  --chip-on-text: var(--on-accent);
+}
+
+.pub-container {
+  width: var(--pub-width);
+  margin-inline: auto;
+}
+
+/* --- Tipografia --- */
+.pub-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--band-muted);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pub-eyebrow b {
+  color: var(--band-em);
+  font-weight: 800;
+}
+
+.pub-h1,
+.pub-h2,
+.pub-h3 {
+  margin: 0;
+  color: var(--band-text);
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.pub-h1 {
+  font-size: clamp(40px, 6.4vw, 84px);
+}
+
+.pub-h2 {
+  font-size: clamp(30px, 4vw, 52px);
+}
+
+.pub-h3 {
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.pub-h1 em,
+.pub-h2 em {
+  color: var(--band-em);
+  font-style: normal;
+}
+
+.pub-lead {
+  max-width: 760px;
+  margin: 0;
+  color: var(--band-muted);
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
+}
+
+/* --- Cards e chips --- */
+.pub-card {
+  padding: clamp(18px, 2vw, 28px);
+  border: 1px solid var(--band-line);
+  border-radius: var(--pub-radius);
+  background: var(--band-card);
+}
+
+.pub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--band-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--band-text);
+  font: inherit;
+  font-size: calc(14px * var(--font-scale, 1));
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.pub-chip:hover {
+  border-color: var(--band-em);
+}
+
+.pub-chip.is-active,
+.pub-chip[aria-selected='true'],
+.pub-chip[aria-pressed='true'] {
+  border-color: var(--chip-on-bg);
+  background: var(--chip-on-bg);
+  color: var(--chip-on-text);
+}
+
+/* Botões da área pública: pílula; o secundário se adapta à faixa escura. */
+.band .primary-button,
+.band .secondary-button {
+  border-radius: 999px;
+}
+
+.band--ink .secondary-button,
+.band--night .secondary-button {
+  border-color: color-mix(in srgb, var(--band-text) 32%, transparent);
+  color: var(--band-text);
+}
+
+.band--ink .secondary-button:hover,
+.band--night .secondary-button:hover {
+  background: color-mix(in srgb, var(--band-text) 8%, transparent);
+}
+
+/* Na faixa quente o botão principal é escuro: azul sobre laranja brigava. */
+.band--sun .primary-button {
+  border-color: var(--pub-ink);
+  background: var(--pub-ink);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(10, 17, 40, 0.25);
+}
+
+/* Luz suave passando pela faixa quente (desligada com menos movimento). */
+/* A luz fica presa na faixa: sem isso ela vazava para as seções vizinhas. */
+.band--sun {
+  overflow: clip;
+}
+
+.band--sun::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background:
+    radial-gradient(40% 60% at 30% 40%, rgba(255, 214, 102, 0.32), transparent 70%),
+    radial-gradient(30% 50% at 75% 70%, rgba(255, 150, 40, 0.28), transparent 70%);
+  animation: sun-drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.band--sun > * {
+  position: relative;
+}
+
+@keyframes sun-drift {
+  from {
+    transform: translate3d(-6%, -3%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(6%, 3%, 0) rotate(4deg);
+  }
+}
+
+/* --- Entrada ao rolar (diretiva v-reveal) --- */
+.pub-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.pub-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band--sun::before {
+    animation: none;
+  }
+
+  .pub-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --pub-radius: 20px;
+  }
+}
+
+/* --- Grade de cards de recurso (ferramentas, princípios) --- */
+.pub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.pub-feature {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.pub-feature p {
+  margin: 0;
+  color: var(--band-muted);
+  font-size: calc(15px * var(--font-scale, 1));
+  line-height: 1.6;
+}
+
+.pub-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--pub-blue);
+  color: #ffffff;
+  font-size: calc(22px * var(--font-scale, 1));
+}
+
+/* Ícones em cores sólidas variadas; glifo ink sobre amarelo e laranja, branco nas demais. */
+.pub-tone-blue {
+  background: var(--pub-blue);
+  color: #ffffff;
+}
+.pub-tone-sun {
+  background: var(--pub-sun);
+  color: var(--pub-ink);
+}
+.pub-tone-orange {
+  background: var(--pub-orange);
+  color: var(--pub-ink);
+}
+.pub-tone-mint {
+  background: var(--pub-mint);
+  color: #ffffff;
+}
+
+/* Ícones dos cards de uma grade alternam as cores quentes e frias. */
+.pub-grid > :nth-child(4n + 2) .pub-feature-icon {
+  background: var(--pub-sun);
+  color: var(--pub-ink);
+}
+.pub-grid > :nth-child(4n + 3) .pub-feature-icon {
+  background: var(--pub-mint);
+  color: #ffffff;
+}
+.pub-grid > :nth-child(4n + 4) .pub-feature-icon {
+  background: var(--pub-orange);
+  color: var(--pub-ink);
+}
+
+/* --- Duas colunas: título fixo à esquerda, lista à direita (como no site de referência) --- */
+.pub-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: start;
+}
+
+.pub-split > :first-child {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+@media (max-width: 900px) {
+  .pub-split {
+    grid-template-columns: 1fr;
+  }
+
+  .pub-split > :first-child {
+    position: static;
+  }
+}
+
+/* Lista numerada com linhas finas: número em círculo, título grande, texto abaixo. */
+.pub-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--band-line);
+}
+
+.pub-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 40px);
+  padding: clamp(20px, 2.6vw, 34px) 0;
+  border-top: 1px solid var(--band-line);
+}
+
+.pub-row-num {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, var(--band-text) 40%, transparent);
+  border-radius: 50%;
+  color: var(--band-text);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 800;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+.pub-row-title {
+  margin: 4px 0 0;
+  color: var(--band-text);
+  font-family: Manrope, Inter, sans-serif;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.pub-row-text {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  color: var(--band-muted);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.65;
+}
+
+/* --- Alto contraste nas páginas públicas ---------------------------------------------------
+   As cores daqui vêm de `--pub-*` e das faixas (`.band--*`), fora dos tokens de main.css.
+   Tudo vira preto com amarelo e texto branco; botões e ícones invertem para amarelo/preto. */
+html[data-contrast='high'] {
+  --pub-ink: #000000;
+  --pub-ink-2: #0b0b00;
+  --pub-paper: #000000;
+  --pub-card: #0b0b00;
+  --pub-blue: #ffe600;
+  --pub-violet: #ffe600;
+  --pub-sun: #ffe600;
+  --pub-orange: #ffe600;
+  --pub-mint: #ffe600;
+  --pub-lime: #ffe600;
+  --pub-on-ink: #ffffff;
+  --pub-on-ink-muted: #fff3a0;
+  --art-blob: #ffe600;
+}
+
+html[data-contrast='high'] .band {
+  --band-bg: #000000;
+  --band-text: #ffffff;
+  --band-muted: #fff3a0;
+  --band-em: #ffe600;
+  --band-line: rgba(255, 230, 0, 0.9);
+  --band-card: #0b0b00;
+  --chip-on-bg: #ffe600;
+  --chip-on-text: #000000;
+  border-block: 1px solid rgba(255, 230, 0, 0.9);
+}
+
+html[data-contrast='high'] .band--sun::before {
+  display: none;
+}
+
+html[data-contrast='high'] .band .primary-button,
+html[data-contrast='high'] .pub-feature-icon,
+html[data-contrast='high'] [class*='pub-tone-'],
+html[data-contrast='high'] .pub-grid > * .pub-feature-icon {
+  border-color: #ffe600;
+  background: #ffe600;
+  color: #000000;
+  box-shadow: none;
+}
+
+html[data-contrast='high'] .band .secondary-button {
+  border-color: #ffe600;
+  background: transparent;
+  color: #ffe600;
+}

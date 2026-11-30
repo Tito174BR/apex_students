@@ -19,6 +19,11 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/objetivos',
+      name: 'objectives',
+      component: () => import('../views/ObjectivesView.vue'),
+    },
+    {
       path: '/ferramentas',
       name: 'tools',
       component: () => import('../views/ToolsView.vue'),

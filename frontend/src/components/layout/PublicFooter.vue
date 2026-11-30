@@ -1,89 +1,155 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import AppBrand from '@/components/brand/AppBrand.vue'
+import { popularObjectives } from '@/content/public/objectives'
+import { activeSocialLinks } from '@/content/public/social'
+
+const objectives = popularObjectives().slice(0, 6)
+const socials = activeSocialLinks()
 </script>
 
 <template>
-  <footer class="public-footer">
-    <RouterLink to="/" class="brand">
-      <AppBrand compact />
-    </RouterLink>
-    <nav>
-      <RouterLink to="/ferramentas">Ferramentas</RouterLink>
-      <RouterLink to="/planos">Planos</RouterLink>
-      <RouterLink to="/quem-somos">Quem somos</RouterLink>
-      <RouterLink to="/apoie">Apoie</RouterLink>
-    </nav>
-    <p><i class="bi bi-geo-alt" /> Feito com cuidado no Brasil.</p>
+  <footer class="band band--night public-footer">
+    <div class="pub-container footer-grid">
+      <div class="footer-brand">
+        <RouterLink to="/" class="brand" aria-label="Apex Student — início">
+          <AppBrand compact />
+        </RouterLink>
+        <p>Estude do jeito que funciona. Um projeto independente, feito com cuidado no Brasil.</p>
+        <ul v-if="socials.length" class="socials" aria-label="Redes sociais">
+          <li v-for="link in socials" :key="link.id">
+            <a :href="link.url" target="_blank" rel="noopener noreferrer" :aria-label="link.label">
+              <i :class="['bi', link.icon]" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Produto">
+        <h2>Produto</h2>
+        <RouterLink to="/objetivos">Objetivos</RouterLink>
+        <RouterLink to="/ferramentas">Ferramentas</RouterLink>
+        <RouterLink to="/radar-do-futuro">Radar do Futuro</RouterLink>
+        <RouterLink to="/planos">Planos</RouterLink>
+      </nav>
+
+      <nav aria-label="Objetivos mais procurados">
+        <h2>Objetivos</h2>
+        <RouterLink v-for="item in objectives" :key="item.slug" :to="`/objetivos#${item.slug}`">
+          {{ item.title }}
+        </RouterLink>
+      </nav>
+
+      <nav aria-label="Projeto">
+        <h2>Projeto</h2>
+        <RouterLink to="/quem-somos">Quem somos</RouterLink>
+        <RouterLink to="/apoie">Apoie o projeto</RouterLink>
+        <RouterLink to="/grupos">Grupos</RouterLink>
+      </nav>
+    </div>
   </footer>
 </template>
 
 <style scoped>
 .public-footer {
+  padding-block: clamp(32px, 4vw, 56px) 28px;
+}
+
+.footer-grid {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 40px;
-  margin: 4px clamp(24px, 3vw, 44px) 28px;
-  padding: 28px 42px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: var(--surface);
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
 }
 
 .brand {
-  color: var(--text);
+  color: var(--pub-on-ink);
   text-decoration: none;
 }
 
-.public-footer nav {
+.footer-brand p {
+  max-width: 28ch;
+  margin: 16px 0 0;
+  color: var(--pub-on-ink-muted);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.6;
+}
+
+nav {
   display: flex;
-  gap: 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.public-footer nav a,
-.public-footer p {
-  color: var(--muted);
+nav h2 {
+  margin: 0 0 6px;
+  color: var(--pub-on-ink);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+nav a {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pub-on-ink-muted);
+  font: inherit;
+  font-size: calc(14px * var(--font-scale, 1));
+  text-align: left;
   text-decoration: none;
-  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s;
 }
 
-.public-footer p {
-  text-align: right;
+nav a:hover {
+  color: var(--pub-sun);
 }
 
-.public-footer p i {
-  color: var(--accent);
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.public-footer nav a:hover {
-  color: var(--accent);
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--band-line);
+  border-radius: 50%;
+  color: var(--pub-on-ink);
+  font-size: calc(18px * var(--font-scale, 1));
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 
-@media (max-width: 1100px) {
-  .public-footer {
-    grid-template-columns: 1fr auto;
+.socials a:hover {
+  border-color: var(--pub-sun);
+  background: var(--pub-sun);
+  color: var(--pub-ink);
+}
+
+@media (max-width: 1000px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .public-footer nav {
+  .footer-brand {
     grid-column: 1 / -1;
-    grid-row: 2;
-    flex-wrap: wrap;
-    gap: 14px 28px;
   }
 }
 
-@media (max-width: 720px) {
-  .public-footer {
+@media (max-width: 520px) {
+  .footer-grid {
     grid-template-columns: 1fr;
-    gap: 22px;
-    margin-left: 12px;
-    margin-right: 12px;
-    padding: 28px;
-  }
-
-  .public-footer p {
-    text-align: left;
   }
 }
 </style>

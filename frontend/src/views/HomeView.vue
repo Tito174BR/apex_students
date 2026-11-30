@@ -1,660 +1,418 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
-import FlashcardStack, { type FlashcardItem } from '@/components/widgets/FlashcardStack.vue'
+import HeroArt from '@/components/public/art/HeroArt.vue'
+import SectionHeading from '@/components/public/SectionHeading.vue'
+import ObjectiveExplorer from '@/components/public/ObjectiveExplorer.vue'
+import StartPlanner from '@/components/public/StartPlanner.vue'
+import FaqAccordion from '@/components/public/FaqAccordion.vue'
+import CtaBand from '@/components/public/CtaBand.vue'
+import SectionRail from '@/components/public/SectionRail.vue'
+import { vReveal } from '@/components/public/reveal'
 
-const resourcesVisible = ref(false)
-const featuresSection = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | null = null
+const sections = [
+  { id: 'objetivos', label: 'Objetivos' },
+  { id: 'como-funciona', label: 'Como funciona' },
+  { id: 'ferramentas', label: 'Ferramentas' },
+  { id: 'seu-comeco', label: 'Seu começo' },
+  { id: 'perguntas', label: 'Perguntas' },
+]
 
-const heroCards: FlashcardItem[] = [
+const pills = ['Tutor socrático', 'Próxima atividade explicada', 'Radar do Futuro']
+
+const steps = [
   {
-    id: 'matematica',
-    subject: 'Matemática',
-    title: 'Funções do 1º grau',
-    progress: 68,
-    meta: '12 de 18 cartões',
-    icon: 'bi-calculator',
+    title: 'Escolha o objetivo',
+    text: 'ENEM, vestibular, concurso, faculdade ou curso técnico. Você define o foco e o tempo que tem.',
   },
   {
-    id: 'historia',
-    subject: 'História',
-    title: 'Revolução Industrial',
-    progress: 42,
-    meta: '8 de 19 cartões',
-    icon: 'bi-hourglass-split',
+    title: 'Receba a próxima atividade',
+    text: 'Aprender, praticar, revisar ou corrigir um erro: a sessão diz o que vem agora e por quê.',
   },
   {
-    id: 'ingles',
-    subject: 'Inglês',
-    title: 'Verbos irregulares',
-    progress: 85,
-    meta: '34 de 40 cartões',
-    icon: 'bi-translate',
+    title: 'Estude com apoio',
+    text: 'O tutor pergunta e dá pistas antes da resposta, e o Raio-X aponta onde o raciocínio travou.',
   },
   {
-    id: 'fisica',
-    subject: 'Física',
-    title: 'Leis de Newton',
-    progress: 25,
-    meta: '5 de 20 cartões',
-    icon: 'bi-magnet',
+    title: 'Acompanhe o progresso',
+    text: 'Veja, conceito por conceito, o que já domina e o que precisa de revisão.',
   },
 ]
 
+const featureTones = ['blue', 'sun', 'mint', 'orange'] as const
 const features = [
   {
     icon: 'bi-chat-dots',
-    title: 'Tutor com IA sempre disponível',
-    text: 'Tire dúvidas de qualquer matéria a qualquer hora, com explicações no seu ritmo.',
+    title: 'Tutor socrático',
+    text: 'Começa com uma pergunta e dá até três pistas antes da resposta, para você chegar lá.',
   },
   {
-    icon: 'bi-graph-up-arrow',
-    title: 'Aprende com o seu progresso',
-    text: 'Cada resposta e cada sessão ajustam o que vem a seguir para o seu jeito de estudar.',
+    icon: 'bi-search',
+    title: 'Raio-X do raciocínio',
+    text: 'Mostra onde o raciocínio travou. Só conta como evidência depois que você confirma.',
   },
   {
-    icon: 'bi-kanban',
-    title: 'Plano de estudos adaptativo',
-    text: 'Metas e revisões organizadas automaticamente conforme suas provas e objetivos.',
+    icon: 'bi-signpost-split',
+    title: 'Próxima atividade explicada',
+    text: 'Regras pedagógicas escolhem o próximo passo a partir do seu domínio e do que está esquecendo.',
   },
   {
-    icon: 'bi-shield-lock',
-    title: 'Seus dados, seu controle',
-    text: 'O histórico que personaliza a IA é seu — visível, exportável e sob seu controle.',
+    icon: 'bi-activity',
+    title: 'Radar do Futuro',
+    text: 'Estime como uma revisão curta ou uma prática hoje pode mudar sua retenção até a prova.',
   },
 ]
 
-onMounted(() => {
-  if (!featuresSection.value) return
-  observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return
-      resourcesVisible.value = true
-      observer?.disconnect()
-    },
-    { threshold: 0.18 },
-  )
-  observer.observe(featuresSection.value)
-})
-
-onBeforeUnmount(() => observer?.disconnect())
+const faq = [
+  {
+    id: 'o-que-e',
+    question: 'O que é o Apex Student?',
+    answer:
+      'Um app de estudos para quem tem uma prova ou um objetivo pela frente. Você estuda em sessões guiadas, com tutor de IA e progresso por conceito.',
+  },
+  {
+    id: 'preciso-pagar',
+    question: 'Preciso pagar para usar?',
+    answer:
+      'Não. Há o plano Free e os planos Pro e Apex, com mais uso de IA, mais perguntas e mais objetivos. Os valores estão na página de planos.',
+  },
+  {
+    id: 'sessao',
+    question: 'Como funciona uma sessão de estudo?',
+    answer:
+      'Você escolhe um objetivo e a sessão indica a próxima atividade: aprender, praticar, revisar ou corrigir um erro. A cada tentativa, o domínio do conceito é atualizado.',
+  },
+  {
+    id: 'resposta-pronta',
+    question: 'A IA entrega a resposta pronta?',
+    answer:
+      'Não de cara. O tutor começa com uma pergunta e oferece até três pistas antes da resposta. Pedir pista não muda a sua nota.',
+  },
+  {
+    id: 'radar',
+    question: 'O que é o Radar do Futuro?',
+    answer:
+      'Uma simulação de quanto você tende a lembrar até a prova em cenários diferentes. É uma estimativa, não uma previsão de nota.',
+  },
+  {
+    id: 'privacidade',
+    question: 'Meu progresso fica visível para outras pessoas?',
+    answer:
+      'Seu histórico de estudo é só seu e fica isolado no banco. O perfil social pode ser público ou privado, e quem decide é você.',
+  },
+]
 </script>
 
 <template>
   <main id="conteudo-principal" tabindex="-1">
-    <section class="hero-section">
-      <div class="technical-grid" aria-hidden="true" />
-      <div class="hero-copy">
-        <h1>Estude com clareza. <span>Evolua com uma IA que te conhece.</span></h1>
-        <p>
-          O Apex Student organiza suas dúvidas, seu plano de estudos e seu progresso em um só lugar
-          — e aprende com você a cada sessão para responder cada vez melhor.
-        </p>
-        <div class="hero-actions">
-          <RouterLink to="/comecar" class="primary-button">
-            Começar agora <i class="bi bi-arrow-right" />
-          </RouterLink>
-          <RouterLink to="/ferramentas" class="secondary-button">
-            Conhecer as ferramentas <i class="bi bi-arrow-right" />
-          </RouterLink>
-        </div>
-      </div>
-      <FlashcardStack class="hero-stack" :cards="heroCards" />
-    </section>
-
-    <section ref="featuresSection" :class="['features-section', { visible: resourcesVisible }]">
-      <div class="resources-intro">
-        <h2>Tudo que você precisa para estudar melhor<span>.</span></h2>
-        <p>Quatro peças trabalhando juntas para transformar dúvidas em progresso real.</p>
-      </div>
-      <div class="feature-rail">
-        <article
-          v-for="(feature, index) in features"
-          :key="feature.title"
-          :style="{ '--feature-delay': `${index * 85}ms` }"
-        >
-          <span class="feature-icon" aria-hidden="true"><i :class="['bi', feature.icon]" /></span>
-          <div class="feature-copy">
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.text }}</p>
+    <SectionRail :items="sections" />
+    <section class="band band--ink hero">
+      <div class="pub-container hero-grid">
+        <div class="hero-copy hero-intro">
+          <p class="pub-eyebrow"><b>Apex Student</b> · estudos com IA</p>
+          <h1 class="pub-h1">Seu objetivo tem um caminho. <em>A gente estuda ele com você.</em></h1>
+          <p class="pub-lead">
+            Sessões guiadas que dizem o que estudar agora, um tutor que pergunta antes de responder
+            e o seu progresso por conceito, tudo em um só lugar.
+          </p>
+          <div class="hero-actions">
+            <RouterLink to="/comecar" class="primary-button">
+              Começar grátis <i class="bi bi-arrow-up-right" />
+            </RouterLink>
+            <RouterLink to="/objetivos" class="secondary-button">
+              Ver objetivos <i class="bi bi-arrow-down" />
+            </RouterLink>
           </div>
-          <i class="bi bi-arrow-right feature-arrow" aria-hidden="true" />
-        </article>
+          <ul class="hero-pills">
+            <li v-for="pill in pills" :key="pill">{{ pill }}</li>
+          </ul>
+        </div>
+        <HeroArt class="hero-stack" />
       </div>
     </section>
 
-    <section class="about-strip">
-      <div>
-        <p>Quem somos</p>
-        <h2>Tecnologia para estudar com menos ansiedade.</h2>
-        <span
-          >O Apex Student nasceu para dar a cada estudante um apoio inteligente e paciente,
-          disponível sempre que for preciso.</span
-        >
-        <RouterLink to="/quem-somos" class="secondary-button"
-          >Conheça nossa história <i class="bi bi-arrow-right"
+    <section id="objetivos" class="band band--paper" aria-labelledby="home-objetivos">
+      <div class="pub-container stack">
+        <SectionHeading v-reveal number="01" label="Objetivos">
+          <span id="home-objetivos">Para o que você está <em>estudando?</em></span>
+          <template #text>Os objetivos mais procurados. Escolha um e comece por ele.</template>
+        </SectionHeading>
+        <ObjectiveExplorer popular-only />
+        <RouterLink to="/objetivos" class="more-link"
+          >Ver todos os objetivos <i class="bi bi-arrow-up-right"
         /></RouterLink>
       </div>
-      <div class="about-orbit" aria-hidden="true">
-        <span class="orbit-ring orbit-ring-one" />
-        <span class="orbit-ring orbit-ring-two" />
-        <span class="orbit-core"><i class="bi bi-compass" /></span>
+    </section>
+
+    <section id="como-funciona" class="band band--ink" aria-labelledby="home-como">
+      <div class="pub-container pub-split">
+        <div v-reveal>
+          <SectionHeading number="02" label="Como funciona">
+            <span id="home-como">Do objetivo ao <em>progresso.</em></span>
+            <template #text
+              >Uma jornada simples, pensada para você saber sempre o próximo passo.</template
+            >
+          </SectionHeading>
+        </div>
+        <ol class="pub-rows">
+          <li
+            v-for="(step, index) in steps"
+            :key="step.title"
+            v-reveal="index * 120"
+            :class="['pub-row', `step-${index}`]"
+          >
+            <span class="pub-row-num">0{{ index + 1 }}</span>
+            <div>
+              <h3 class="pub-row-title">{{ step.title }}</h3>
+              <p class="pub-row-text">{{ step.text }}</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="donate-strip">
-      <i class="bi bi-heart" aria-hidden="true" />
-      <h2>Ajude o Apex Student a continuar <span>evoluindo.</span></h2>
-      <p>
-        Seu apoio mantém o projeto independente e financia novas ferramentas para mais estudantes.
-      </p>
-      <RouterLink to="/apoie" class="primary-button"
-        >Apoiar o projeto <i class="bi bi-arrow-right"
-      /></RouterLink>
+    <section id="ferramentas" class="band band--paper" aria-labelledby="home-ferramentas">
+      <div class="pub-container stack">
+        <SectionHeading v-reveal number="03" label="Ferramentas">
+          <span id="home-ferramentas">Tudo que você precisa para <em>estudar melhor.</em></span>
+        </SectionHeading>
+        <div class="features">
+          <article
+            v-for="(feature, index) in features"
+            :key="feature.title"
+            v-reveal="index * 100"
+            class="pub-card feature"
+          >
+            <span
+              :class="['feature-icon', `pub-tone-${featureTones[index % 4]}`]"
+              aria-hidden="true"
+              ><i :class="['bi', feature.icon]"
+            /></span>
+            <h3 class="pub-h3">{{ feature.title }}</h3>
+            <p>{{ feature.text }}</p>
+          </article>
+        </div>
+        <RouterLink to="/ferramentas" class="more-link"
+          >Conhecer as ferramentas <i class="bi bi-arrow-up-right"
+        /></RouterLink>
+      </div>
     </section>
+
+    <section id="seu-comeco" class="band band--sun tight" aria-labelledby="home-comeco">
+      <div class="pub-container stack">
+        <SectionHeading v-reveal number="04" label="Seu começo">
+          <span id="home-comeco">Monte o seu <em>começo.</em></span>
+          <template #text>Três escolhas e você chega ao cadastro com elas já marcadas.</template>
+        </SectionHeading>
+        <StartPlanner />
+      </div>
+    </section>
+
+    <section id="perguntas" class="band band--paper" aria-labelledby="home-faq">
+      <div class="pub-container pub-split">
+        <div v-reveal>
+          <SectionHeading number="05" label="Perguntas frequentes">
+            <span id="home-faq">Antes de <em>começar.</em></span>
+            <template #text>As dúvidas mais comuns de quem está chegando.</template>
+          </SectionHeading>
+        </div>
+        <FaqAccordion v-reveal="120" :items="faq" />
+      </div>
+    </section>
+
+    <CtaBand note tone="sun">Comece hoje. <em>É grátis.</em></CtaBand>
   </main>
 </template>
 
 <style scoped>
-main {
-  display: block;
+/* Entrada do hero em câmera lenta: cada linha sobe com um pequeno atraso. */
+.hero-intro > * {
+  animation: hero-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-intro > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+.hero-intro > :nth-child(3) {
+  animation-delay: 0.26s;
+}
+.hero-intro > :nth-child(4) {
+  animation-delay: 0.4s;
+}
+.hero-intro > :nth-child(5) {
+  animation-delay: 0.54s;
+}
+.hero-stack {
+  animation: hero-fade 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
 
-.hero-section {
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro > *,
+  .hero-stack {
+    animation: none;
+  }
+}
+
+.hero {
+  overflow: hidden;
+  padding-block: clamp(24px, 3.6vw, 56px);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: min(720px, 80vw);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-3) 38%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.hero-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.7fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(20px, 3.5vw, 56px);
   align-items: center;
-  column-gap: clamp(32px, 6vw, 90px);
-  padding: clamp(72px, 8vw, 118px) clamp(24px, 5vw, 76px) clamp(56px, 6vw, 96px);
-  isolation: isolate;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-pills li {
+  padding: 8px 16px;
+  border: 1px solid var(--band-line);
+  border-radius: 999px;
+  color: var(--band-text);
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 700;
 }
 
 .hero-stack {
   justify-self: center;
 }
 
-.technical-grid {
-  position: absolute;
-  inset: 30% 0 7%;
-  z-index: -1;
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, transparent, black 42%, transparent);
+.stack {
+  display: grid;
+  gap: clamp(18px, 2.4vw, 32px);
 }
 
-.hero-copy {
-  max-width: 810px;
+.narrow {
+  max-width: 820px;
 }
 
-.hero-copy h1 {
-  font-size: clamp(48px, 6.1vw, 84px);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-  font-weight: 850;
-  text-wrap: balance;
+.tight {
+  padding-block: clamp(24px, 3vw, 44px);
 }
 
-.hero-copy h1 span {
-  display: block;
-  color: var(--accent);
+.more-link {
+  justify-self: start;
+  color: var(--band-em);
+  font-weight: 800;
+  text-decoration: none;
 }
 
-.hero-copy p {
-  max-width: 610px;
-  margin-top: 30px;
-  color: var(--muted);
-  font-size: clamp(17px, 1.45vw, 21px);
+.more-link:hover {
+  text-decoration: underline;
+}
+
+.step-0 .pub-row-num {
+  border: 2px solid var(--pub-sun);
+}
+
+.step-1 .pub-row-num {
+  border: 2px solid var(--pub-orange);
+}
+
+.step-2 .pub-row-num {
+  border: 2px solid var(--pub-mint);
+}
+
+.step-3 .pub-row-num {
+  border: 2px solid var(--pub-blue);
+}
+
+.pub-row:hover .pub-row-num {
+  color: var(--pub-ink);
+  background: var(--pub-sun);
+  border-color: var(--pub-sun);
+}
+
+.feature p {
+  margin: 0;
+  color: var(--band-muted);
+  font-size: calc(15px * var(--font-scale, 1));
   line-height: 1.6;
 }
 
-.hero-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 38px;
-  flex-wrap: wrap;
-}
-
-.features-section {
-  position: relative;
+.features {
   display: grid;
-  grid-template-columns: minmax(320px, 0.78fr) minmax(520px, 1.22fr);
-  margin: 0 clamp(24px, 3vw, 44px);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 38%, var(--bg));
-  overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
 }
 
-.features-section::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 42%;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.features-section.visible::before {
-  transform: scaleX(1);
-}
-
-.resources-intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 500px;
-  padding: 82px clamp(34px, 5vw, 78px);
-  border-right: 1px solid var(--border);
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.6s,
-    transform 0.6s;
-}
-
-.features-section.visible .resources-intro {
-  opacity: 1;
-  transform: none;
-}
-
-.resources-intro h2 {
-  max-width: 560px;
-  font-size: clamp(38px, 4.6vw, 58px);
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-}
-
-.resources-intro h2 span {
-  color: var(--accent);
-}
-
-.resources-intro p {
-  max-width: 470px;
-  margin-top: 30px;
-  color: var(--muted);
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.7;
-}
-
-.feature-rail {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 46px 0;
-}
-
-.feature-rail article {
-  --feature-delay: 0ms;
-  position: relative;
+.feature {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 32px;
-  align-items: center;
-  gap: 26px;
-  min-height: 142px;
-  padding: 27px clamp(30px, 4vw, 62px);
-  border-bottom: 1px solid var(--border);
-  opacity: 0;
-  transform: translateX(22px);
-  transition:
-    opacity 0.52s var(--feature-delay),
-    transform 0.52s var(--feature-delay),
-    background-color 0.22s;
-}
-
-.features-section.visible .feature-rail article {
-  opacity: 1;
-  transform: none;
-}
-
-.feature-rail article:last-child {
-  border-bottom: 0;
-}
-
-.feature-rail article:hover {
-  background: color-mix(in srgb, var(--accent-2) 5%, transparent);
+  gap: 12px;
+  align-content: start;
 }
 
 .feature-icon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  color: var(--accent);
-  font-size: 31px;
-  transition:
-    color 0.22s,
-    transform 0.22s;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: calc(22px * var(--font-scale, 1));
 }
 
-.feature-icon::before {
-  content: '';
-  position: absolute;
-  width: 72px;
-  height: 72px;
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
-  border-radius: 18px;
-  transition:
-    transform 0.22s,
-    border-color 0.22s;
-}
-
-.feature-rail article:hover .feature-icon {
-  color: var(--accent-2);
-  transform: translateY(-2px);
-}
-
-.feature-rail article:hover .feature-icon::before {
-  border-color: var(--accent-2);
-  transform: rotate(3deg);
-}
-
-.feature-copy h3 {
-  font-size: clamp(19px, 1.8vw, 24px);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-
-.feature-copy p {
-  max-width: 540px;
-  margin-top: 9px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.feature-arrow {
-  color: var(--accent);
-  font-size: 21px;
-  opacity: 0.55;
-  transition:
-    opacity 0.22s,
-    transform 0.22s;
-}
-
-.feature-rail article:hover .feature-arrow {
-  opacity: 1;
-  transform: translateX(5px);
-}
-
-.about-strip {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  align-items: center;
-  min-height: 420px;
-  margin: 4px clamp(24px, 3vw, 44px);
-  padding: 65px clamp(30px, 5vw, 72px);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-}
-
-.about-strip > div > p {
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.about-strip h2 {
-  margin-top: 18px;
-  font-size: clamp(32px, 4vw, 50px);
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-}
-
-.about-strip > div > span:not([class]) {
-  display: block;
-  margin-top: 24px;
-  color: var(--muted);
-  line-height: 1.65;
-  max-width: 440px;
-}
-
-.about-strip .secondary-button {
-  margin-top: 30px;
-}
-
-.about-orbit {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 320px);
-  height: 300px;
-  justify-self: center;
-}
-
-.orbit-ring {
-  position: absolute;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: 50%;
-  animation: orbit-spin 32s linear infinite;
-}
-
-.orbit-ring-one {
-  width: 260px;
-  height: 260px;
-  border-style: dashed;
-}
-
-.orbit-ring-two {
-  width: 190px;
-  height: 190px;
-  border-color: color-mix(in srgb, var(--accent-2) 40%, transparent);
-  animation-duration: 22s;
-  animation-direction: reverse;
-}
-
-.orbit-core {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--accent) 22%, var(--surface)),
-    var(--surface)
-  );
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent),
-    0 20px 46px color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--accent);
-  font-size: 38px;
-}
-
-@keyframes orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-ring {
-    animation: none;
-  }
-}
-
-.donate-strip {
-  display: grid;
-  grid-template-columns: 80px 1.2fr 1fr auto;
-  align-items: center;
-  gap: 32px;
-  margin: 24px clamp(24px, 3vw, 44px) 40px;
-  padding: 34px 50px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: linear-gradient(
-    90deg,
-    var(--surface),
-    color-mix(in srgb, var(--accent) 10%, var(--surface))
-  );
-}
-
-.donate-strip > i {
-  display: grid;
-  place-items: center;
-  width: 70px;
-  height: 70px;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  color: var(--accent);
-  font-size: 28px;
-}
-
-.donate-strip h2 {
-  font-size: 26px;
-  line-height: 1.1;
-}
-
-.donate-strip h2 span {
-  color: var(--accent);
-}
-
-.donate-strip p {
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-@media (max-width: 980px) {
-  .hero-section {
+@media (max-width: 900px) {
+  .hero-grid {
     grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    row-gap: 48px;
-  }
-
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hero-copy p {
-    text-align: center;
-  }
-}
-
-@media (max-width: 1100px) {
-  .features-section {
-    grid-template-columns: 1fr;
-  }
-
-  .resources-intro {
-    min-height: auto;
-    padding-top: 74px;
-    padding-bottom: 66px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .donate-strip {
-    grid-template-columns: 70px 1fr auto;
-  }
-
-  .donate-strip p {
-    display: none;
-  }
-}
-
-@media (max-width: 720px) {
-  .hero-section {
-    padding: 62px 20px 48px;
-  }
-
-  .hero-copy h1 {
-    font-size: clamp(38px, 13vw, 52px);
-  }
-
-  .hero-actions {
-    flex-direction: column;
-    margin-top: 30px;
-  }
-
-  .hero-actions > * {
-    width: 100%;
-  }
-
-  .features-section {
-    margin-left: 12px;
-    margin-right: 12px;
-  }
-
-  .about-strip,
-  .donate-strip {
-    margin-left: 12px;
-    margin-right: 12px;
-  }
-
-  .about-strip {
-    grid-template-columns: 1fr;
-    padding: 48px 28px;
   }
 
   .hero-stack {
-    margin-top: 12px;
+    max-width: 460px;
+    justify-self: start;
   }
+}
 
-  .about-orbit {
-    height: 260px;
-    margin-top: 12px;
-  }
-
-  .feature-rail {
-    padding: 4px 0;
-  }
-
-  .feature-rail article {
-    grid-template-columns: 52px minmax(0, 1fr) 18px;
-    gap: 16px;
-    min-height: auto;
-    padding: 24px 20px;
-  }
-
-  .feature-icon,
-  .feature-icon::before {
-    width: 52px;
-    height: 52px;
-  }
-
-  .feature-icon {
-    font-size: 23px;
-  }
-
-  .feature-icon::before {
-    border-radius: 14px;
-  }
-
-  .feature-copy h3 {
-    font-size: 19px;
-  }
-
-  .feature-copy p {
-    font-size: 14px;
-  }
-
-  .feature-arrow {
-    font-size: 16px;
-  }
-
-  .donate-strip {
-    grid-template-columns: 1fr;
-    padding: 34px 28px;
-  }
-
-  .donate-strip > i {
-    display: none;
+@media (max-width: 560px) {
+  .hero-actions > * {
+    flex: 1 1 100%;
   }
 }
 </style>

@@ -1,7 +1,28 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import PageHero from '@/components/public/PageHero.vue'
+import SpotArt from '@/components/public/art/SpotArt.vue'
+import CtaBand from '@/components/public/CtaBand.vue'
+import { vReveal } from '@/components/public/reveal'
 
-const tools = [
+// Só o que já funciona neste app; recurso planejado não entra aqui (docs/CURRENT_STATE.md).
+const tools: { icon: string; title: string; text: string; to?: string }[] = [
+  {
+    icon: 'bi-play-circle',
+    title: 'Sessão de estudo guiada',
+    text: 'A cada passo, a próxima atividade vem explicada: aprender, praticar, revisar ou corrigir um erro.',
+    to: '/estudar',
+  },
+  {
+    icon: 'bi-chat-dots',
+    title: 'Tutor socrático',
+    text: 'Começa com uma pergunta e dá até três pistas antes da resposta. Pedir pista não tira nota.',
+  },
+  {
+    icon: 'bi-search',
+    title: 'Raio-X do raciocínio',
+    text: 'Aponta onde o raciocínio travou. Só vira evidência depois que você confirma.',
+  },
   {
     icon: 'bi-activity',
     title: 'Radar do Futuro',
@@ -9,139 +30,53 @@ const tools = [
     to: '/radar-do-futuro',
   },
   {
-    icon: 'bi-chat-dots',
-    title: 'Tutor IA 24/7',
-    text: 'Pergunte qualquer coisa, de qualquer matéria, e receba explicações passo a passo, no seu ritmo.',
-  },
-  {
-    icon: 'bi-kanban',
-    title: 'Plano de estudos adaptativo',
-    text: 'Metas semanais que se reorganizam sozinhas conforme suas provas, prazos e progresso real.',
-  },
-  {
-    icon: 'bi-journal-check',
-    title: 'Banco de questões e simulados',
-    text: 'Pratique com questões geradas a partir dos seus próprios pontos fracos.',
-  },
-  {
-    icon: 'bi-layers',
-    title: 'Resumos e flashcards automáticos',
-    text: 'Transforme qualquer conteúdo em resumos e cartões de revisão espaçada.',
-  },
-  {
     icon: 'bi-graph-up-arrow',
-    title: 'Acompanhamento de progresso',
-    text: 'Veja sua evolução por matéria e descubra onde vale mais a pena focar agora.',
+    title: 'Progresso por conceito',
+    text: 'Domínio e revisão de cada conceito, atualizados a cada tentativa.',
   },
   {
-    icon: 'bi-bell',
-    title: 'Metas e lembretes',
-    text: 'Lembretes inteligentes para revisar no momento certo, sem sobrecarregar sua rotina.',
+    icon: 'bi-people',
+    title: 'Grupos de estudo',
+    text: 'Grupos públicos ou privados, com publicações e moderação.',
+    to: '/grupos',
   },
 ]
 </script>
 
 <template>
-  <main id="conteudo-principal" class="inner-page" tabindex="-1">
-    <section class="inner-hero">
-      <p>Ferramentas</p>
-      <h1>Um conjunto de ferramentas que aprende com você.</h1>
-      <span
-        >Cada ferramenta do Apex Student usa o seu histórico de estudo para ficar mais útil a cada
-        uso.</span
-      >
-    </section>
+  <main id="conteudo-principal" tabindex="-1">
+    <PageHero label="Ferramentas">
+      Um conjunto de ferramentas que <em>aprende com você.</em>
+      <template #text>
+        Cada ferramenta do Apex Student usa o seu histórico de estudo para ficar mais útil a cada
+        uso.
+      </template>
 
-    <section class="tools-grid" aria-label="Ferramentas do Apex Student">
-      <article v-for="tool in tools" :key="tool.title">
-        <span class="tool-icon"><i :class="['bi', tool.icon]" aria-hidden="true" /></span>
-        <h2>{{ tool.title }}</h2>
-        <p>{{ tool.text }}</p>
-        <RouterLink v-if="tool.to" :to="tool.to"
-          >Experimentar <i class="bi bi-arrow-right"
-        /></RouterLink>
-      </article>
-    </section>
+      <template #art><SpotArt variant="tools" /></template>
+    </PageHero>
 
-    <section class="page-cta">
-      <div>
-        <p>Pronto para começar?</p>
-        <h2>Crie sua conta e experimente as ferramentas.</h2>
+    <section class="band band--paper" aria-label="Ferramentas do Apex Student">
+      <div class="pub-container pub-grid">
+        <article v-for="tool in tools" :key="tool.title" v-reveal class="pub-card pub-feature">
+          <span class="pub-feature-icon" aria-hidden="true"><i :class="['bi', tool.icon]" /></span>
+          <h2 class="pub-h3">{{ tool.title }}</h2>
+          <p>{{ tool.text }}</p>
+          <RouterLink v-if="tool.to" :to="tool.to" class="tool-link">
+            Abrir <i class="bi bi-arrow-up-right" aria-hidden="true" />
+          </RouterLink>
+        </article>
       </div>
-      <RouterLink to="/comecar" class="primary-button">
-        Criar conta gratuita <i class="bi bi-arrow-right" />
-      </RouterLink>
     </section>
+
+    <CtaBand>Crie sua conta e <em>experimente.</em></CtaBand>
   </main>
 </template>
 
 <style scoped>
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 20px;
-}
-
-.tools-grid article {
-  padding: 32px 28px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  transition:
-    transform 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
-}
-
-.tools-grid article:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  box-shadow: 0 20px 45px color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
-.tool-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  margin-bottom: 20px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  color: var(--accent);
-  font-size: 22px;
-}
-
-.tools-grid h2 {
-  font-size: 19px;
-  letter-spacing: -0.02em;
-}
-
-.tools-grid p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.tools-grid a {
-  display: inline-flex;
-  gap: 8px;
-  margin-top: 18px;
-  color: var(--accent);
+.tool-link {
+  margin-top: auto;
+  color: var(--pub-blue);
   font-weight: 800;
   text-decoration: none;
-}
-
-@media (max-width: 1100px) {
-  .tools-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .tools-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>
