@@ -6,24 +6,18 @@
 - `/api/v1`;
 - regras iniciais de Exam, Study e Session;
 - contratos iniciais para o frontend;
-- documentação e gate `npm run check`.
+- documentação e gate `yarn run check`.
 - PostgreSQL, schema relacional, auditoria e RLS;
 - adapter inicial do tutor para Apex Qwen;
 - ports para worker, RustFS, Brain MCP e ML Python.
 
-## Entregas recentes
+## Fatias verticais existentes
 
-Em 2026-11-06, a sequência de commits do Radar do Futuro entregou uma fatia
-vertical completa: regra determinística de retenção no Core, endpoint, tela,
-comparação de cenários e teste e2e. Essa entrega segue o plano de expandir as
-decisões pedagógicas com testes e começar a substituir o scaffold visual por
-fluxos reais.
-
-Na mesma sequência foi criada a primeira versão do Apex Lens, uma extensão de
-navegador que exibe conteúdo relacionado ao Radar e possui um contrato
-educacional próprio. O Apex Lens é uma iniciativa nova, ainda fora das etapas
-priorizadas abaixo; antes de expandi-lo, a decisão deve ser registrada como
-escopo do produto.
+- Radar do Futuro: regra determinística de retenção no Core, endpoint, tela,
+  comparação de cenários e teste e2e.
+- Apex Lens: extensão de navegador que exibe conteúdo relacionado ao Radar,
+  com contrato educacional próprio. Fica fora das etapas priorizadas abaixo;
+  antes de expandi-la, a decisão deve ser registrada como escopo do produto.
 
 ## Padrão de entrega reaproveitável
 

@@ -1,7 +1,5 @@
 # Estado atual
 
-Revisado em: 2026-11-20
-
 Este documento descreve somente o que existe no código.
 
 ## Implementado
@@ -26,7 +24,7 @@ Este documento descreve somente o que existe no código.
 - wizard de onboarding no frontend com rascunho local e catálogo persistido no PostgreSQL, com fallback de desenvolvimento quando o banco não está configurado;
 - verificação de hCaptcha (`POST /auth/captcha/verify`) e de login com Google via ID token (`POST /auth/google`) no backend — ambos opcionais por variável de ambiente: sem `HCAPTCHA_SECRET_KEY`/`GOOGLE_CLIENT_ID` os endpoints respondem 503 e os widgets correspondentes somem no frontend.
 - Radar do Futuro com comparação determinística de retenção em três cenários, disponível em `/radar-do-futuro` e sem persistência de dados.
-- Apex Lens em primeira versão: extensão de navegador com side panel, manifest e contrato educacional em `backend/src/core/study/lens-request.ts`; a integração atual envia conteúdo para o Radar, sem persistência própria.
+- Apex Lens: extensão de navegador com side panel, manifest e contrato educacional em `backend/src/core/study/lens-request.ts`; a integração atual envia conteúdo para o Radar, sem persistência própria.
 - autenticação de backend com cadastro, login, Google, sessão HttpOnly e logout persistidos;
 - perfil inicial do estudante persistido em `identity.student_profiles.preferences` por `PUT /api/v1/auth/profile`, com as respostas do cadastro validadas contra os mesmos ids do frontend (BR-STUDY-008) e o primeiro objetivo de estudo nomeado pelo objetivo principal;
 - sessões de estudo persistidas com início, consulta da sessão ativa, transições e checkpoints;
@@ -75,7 +73,7 @@ Este documento descreve somente o que existe no código.
 ## Decisões de escopo recentes
 
 - O Radar do Futuro é uma evolução planejada do Core de Study: mantém cálculo determinístico, expõe estimativas como estimativas e possui cobertura e2e.
-- O Apex Lens é uma iniciativa nova, não prevista explicitamente no roadmap original. Pode ser continuado, mas deve ser tratado como experimento até haver decisão de produto e critérios de segurança para a extensão.
+- O Apex Lens fica fora das etapas priorizadas do roadmap. Pode ser continuado, mas deve ser tratado como experimento até haver decisão de produto e critérios de segurança para a extensão.
 - A forma de implementação do parceiro é reutilizável: fatia vertical pequena, regra testável primeiro, contrato HTTP explícito, tela isolada, teste da jornada e documentação no mesmo ciclo.
 
 Esses itens são direção futura, não capacidades disponíveis.
