@@ -5,8 +5,14 @@ name: app_estudantes_hackathon
 
 x-backend-env: &backend-env
   NODE_ENV: production
-  # Sem DATABASE_URL no .env, usa o Postgres deste stack (perfil local-db).
-  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@database:5434/${POSTGRES_DB:-app_estudantes}}
+  # Sempre o Postgres deste stack na 5434. Estas chaves vencem o env_file, então URLs
+  # de banco do .env (o de dev aponta para a 5432) não chegam aos containers.
+  DATABASE_URL: &database-url postgresql://${POSTGRES_USER:-app_estudantes}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@database:5434/${POSTGRES_DB:-app_estudantes}
+  DATABASE_MIGRATION_URL: *database-url
+  WORKER_DATABASE_URL: *database-url
+  # O nginx do web faz proxy para api:3000; HOST/PORT do .env de dev não podem mudar isso.
+  HOST: 0.0.0.0
+  PORT: '3000'
 
 services:
   api:
@@ -15,6 +21,8 @@ services:
       dockerfile: backend/Dockerfile
       target: prod
     init: true
+    # Demais variáveis do backend (AUTH_JWT_SECRET, SMTP, RAG, pagamentos...) vêm do .env.
+    env_file: .env
     environment:
       <<: *backend-env
       AI_PROVIDER: ${AI_PROVIDER:-apex}
@@ -31,7 +39,6 @@ services:
     depends_on:
       database:
         condition: service_healthy
-        required: false
 
   worker:
     build:
@@ -40,6 +47,7 @@ services:
       target: prod
     init: true
     command: ['node', 'backend/dist/worker.js']
+    env_file: .env
     environment:
       <<: *backend-env
     extra_hosts:
@@ -48,7 +56,6 @@ services:
     depends_on:
       database:
         condition: service_healthy
-        required: false
 
   web:
     build:
@@ -68,7 +75,6 @@ services:
 
   database:
     image: postgres:17-alpine
-    profiles: ['local-db']
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app_estudantes}
       POSTGRES_USER: ${POSTGRES_USER:-app_estudantes}

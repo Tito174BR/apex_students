@@ -7,7 +7,7 @@ Sobe a API, o worker e o frontend com as imagens `prod`, usando `docker-compose.
 | `web`      | `WEB_PORT` (padrão 8088) | nginx: serve o PWA e faz proxy de `/api` |
 | `api`      | não publicada            | só acessível pela rede interna do stack  |
 | `worker`   | não publicada            | processa a outbox                        |
-| `database` | `DB_PORT` (padrão 5434)  | só sobe com o perfil `local-db`          |
+| `database` | `DB_PORT` (padrão 5434)  | Postgres deste stack, sempre na 5434     |
 
 Comandos em PowerShell, a partir da pasta do repositório.
 
@@ -54,38 +54,20 @@ notepad .env
 
 Ajuste:
 
-- `POSTGRES_PASSWORD`: senha forte (obrigatória no modo A).
-- `DATABASE_URL`: **apague a linha** no modo A. O valor do exemplo aponta para `localhost`, que dentro do container é o próprio container.
-- `AI_API_KEY`: necessária para tutor, Raio-X e pistas.
+- `POSTGRES_PASSWORD`: senha forte (obrigatória).
+- `AUTH_JWT_SECRET`: segredo aleatório de 32+ caracteres. Sem ele ninguém consegue logar.
+- `AI_API_KEY` (ou `GROQ_API_KEY`/`DEEPSEEK_API_KEY`): necessária para tutor, Raio-X e pistas.
 - `HCAPTCHA_SECRET_KEY` + `VITE_HCAPTCHA_SITE_KEY`: as duas ou nenhuma. Com só a secreta, ninguém consegue logar nem se cadastrar.
 - `GOOGLE_CLIENT_ID` + `VITE_GOOGLE_CLIENT_ID`: as duas ou nenhuma.
 - Acrescente as portas, se quiser outras: `WEB_PORT=8088` e `DB_PORT=5434`.
 
 As chaves `VITE_*` entram no bundle durante o build. Mudou alguma? Rode o build do `web` de novo.
 
-## 3. Banco: escolha um modo
+A `api` e o `worker` recebem o `.env` inteiro (`env_file`). As URLs de banco (`DATABASE_URL`, `DATABASE_MIGRATION_URL`, `WORKER_DATABASE_URL`), `HOST` e `PORT` são fixadas pelo compose e ignoram o `.env`.
 
-### Modo A: Postgres novo deste stack, na porta 5434
+## 3. Banco
 
-No `.env`:
-
-```dotenv
-COMPOSE_PROFILES=local-db
-```
-
-O banco fica no volume `app_estudantes_hackathon_postgres_data` e escuta na 5434 dentro e fora do container: os outros containers usam `database:5434`; o host, `localhost:5434` (DBeaver, pgAdmin, `psql`).
-
-### Modo B: Postgres que já existe
-
-No `.env`, sem `COMPOSE_PROFILES`:
-
-```dotenv
-DATABASE_URL=postgresql://USUARIO:SENHA@host.docker.internal:5432/NOME_DO_BANCO
-```
-
-- `host.docker.internal` é o próprio Windows visto de dentro do container. Use a porta em que o Postgres existente escuta no host.
-- Caracteres especiais na senha (`@ : / # %`) precisam de URL-encoding, por exemplo `@` vira `%40`.
-- No modo B, `POSTGRES_PASSWORD` só precisa ter algum valor; ele não é usado.
+O compose sobe sempre o Postgres deste stack, na porta 5434. O banco fica no volume `app_estudantes_hackathon_postgres_data` e escuta na 5434 dentro e fora do container: os outros containers usam `database:5434`; o host, `localhost:5434` (DBeaver, pgAdmin, `psql`). A URL de conexão é montada com `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`; caracteres especiais na senha (`@ : / # %`) precisam de URL-encoding, por exemplo `@` vira `%40`.
 
 **Antes de rodar o migrate num banco existente:**
 
@@ -101,7 +83,7 @@ docker compose -f docker-compose.prod.yml run --rm api node backend/dist/platfor
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-No modo A, o `run` do migrate sobe o `database` e espera ele ficar saudável antes de rodar.
+O `run` do migrate sobe o `database` e espera ele ficar saudável antes de rodar.
 
 ## 5. Verificação
 
@@ -126,13 +108,10 @@ Não abra a porta 5434 no firewall do Windows se o acesso ao banco for só local
 
 ## Operação
 
-Atualizar para uma versão nova:
+Atualizar para uma versão nova, num comando só (backup, pull, build, migrations e subida; para no primeiro erro, também no Windows PowerShell 5.1):
 
 ```powershell
-git pull --ff-only
-docker compose -f docker-compose.prod.yml build
-docker compose -f docker-compose.prod.yml run --rm api node backend/dist/platform/database/migrate.js
-docker compose -f docker-compose.prod.yml up -d
+$env:COMPOSE_FILE='docker-compose.prod.yml'; git pull --ff-only; if (!$LASTEXITCODE) { docker compose up -d --wait database }; if (!$LASTEXITCODE) { docker compose exec -T database sh -c 'pg_dump -U $POSTGRES_USER -Fc $POSTGRES_DB -f /tmp/backup.dump' }; if (!$LASTEXITCODE) { docker compose cp database:/tmp/backup.dump ".\backup-$(Get-Date -Format yyyyMMdd-HHmm).dump" }; if (!$LASTEXITCODE) { docker compose build }; if (!$LASTEXITCODE) { docker compose run --rm api node backend/dist/platform/database/migrate.js }; if (!$LASTEXITCODE) { docker compose up -d --wait }; docker compose ps
 ```
 
 Parar sem perder dados (não use `-v`, ele apaga o volume do banco):
@@ -141,7 +120,7 @@ Parar sem perder dados (não use `-v`, ele apaga o volume do banco):
 docker compose -f docker-compose.prod.yml down
 ```
 
-Backup do banco do modo A:
+Backup do banco:
 
 ```powershell
 docker compose -f docker-compose.prod.yml exec -T database pg_dump -U app_estudantes -Fc app_estudantes -f /tmp/backup.dump
