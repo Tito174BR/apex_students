@@ -44,6 +44,7 @@ const socials = activeSocialLinks()
         <h2>Projeto</h2>
         <RouterLink to="/quem-somos">Quem somos</RouterLink>
         <RouterLink to="/apoie">Apoie o projeto</RouterLink>
+        <RouterLink to="/patrocine">Seja patrocinador</RouterLink>
         <RouterLink to="/grupos">Grupos</RouterLink>
       </nav>
     </div>

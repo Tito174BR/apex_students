@@ -49,6 +49,11 @@ const router = createRouter({
       component: () => import('../views/SupportView.vue'),
     },
     {
+      path: '/patrocine',
+      name: 'sponsor',
+      component: () => import('../views/SponsorView.vue'),
+    },
+    {
       path: '/comecar',
       name: 'onboarding',
       component: () => import('../views/OnboardingView.vue'),
