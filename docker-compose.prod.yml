@@ -60,7 +60,8 @@ services:
         VITE_HCAPTCHA_SITE_KEY: ${VITE_HCAPTCHA_SITE_KEY:-}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     ports:
-      - '${WEB_PORT:-8088}:80'
+      # IP explícito: vale mesmo se o daemon tiver outro IP padrão de publicação.
+      - '0.0.0.0:${WEB_PORT:-8088}:80'
     restart: unless-stopped
     depends_on:
       - api
