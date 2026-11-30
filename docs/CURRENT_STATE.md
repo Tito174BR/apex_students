@@ -28,7 +28,7 @@ Este documento descreve somente o que existe no código.
 - Radar do Futuro com comparação determinística de retenção em três cenários, disponível em `/radar-do-futuro` e sem persistência de dados.
 - Apex Lens em primeira versão: extensão de navegador com side panel, manifest e contrato educacional em `backend/src/core/study/lens-request.ts`; a integração atual envia conteúdo para o Radar, sem persistência própria.
 - autenticação de backend com cadastro, login, Google, sessão HttpOnly e logout persistidos;
-- perfil inicial do estudante persistido em `identity.student_profiles.preferences` por `PUT /api/v1/auth/profile`;
+- perfil inicial do estudante persistido em `identity.student_profiles.preferences` por `PUT /api/v1/auth/profile`, com as respostas do cadastro validadas contra os mesmos ids do frontend (BR-STUDY-008) e o primeiro objetivo de estudo nomeado pelo objetivo principal;
 - sessões de estudo persistidas com início, consulta da sessão ativa, transições e checkpoints;
 - tentativas de atividades persistidas com atualização determinística de `student_concept_state`;
 - decisões pedagógicas explicáveis persistidas em `cognition.decisions`;
