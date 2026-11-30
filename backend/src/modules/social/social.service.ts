@@ -61,6 +61,7 @@ import {
   validateMessage,
 } from '../../core/social/messaging.js';
 import { validateProfile } from '../../core/social/public-profile.js';
+import { socialProfileSeed } from '../../core/social/profile-seed.js';
 import { computeRank, rankFromPoints } from '../../core/social/rank.js';
 import {
   canSeeProfile,
@@ -306,11 +307,7 @@ export class SocialService {
     operation: (store: SocialStore) => Promise<T>,
   ): Promise<T> {
     return this.repository.run(account, async (store) => {
-      await store.upsertProfile({
-        name: account.name,
-        username: account.username,
-        discriminator: account.discriminator,
-      });
+      await store.upsertProfile(socialProfileSeed(account));
       return operation(store);
     });
   }
