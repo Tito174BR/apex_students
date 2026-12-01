@@ -8,7 +8,7 @@
 
 **Trilha: Acesso à educação.** A função principal do produto é ajudar estudantes a aprender: diagnóstico, aula guiada, correção e revisão. Também traz acessibilidade (Libras, alto contraste, teclado). Não é ferramenta para colar em prova nem para burlar avaliação.
 
-**Aos Juradps:** Utilizem no serviço que foi disponibilizado o email **suporte@sistemasapex.com.br** com a senha **H4ck@t00n.**
+**Aos Jurados:** Utilizem no serviço que foi disponibilizado o email **suporte@sistemasapex.com.br** com a senha **H4ck@t00n**
 
 ## Links rápidos
 
