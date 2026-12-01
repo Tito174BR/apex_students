@@ -13,6 +13,17 @@ x-backend-env: &backend-env
   # O nginx do web faz proxy para api:3000; HOST/PORT do .env de dev não podem mudar isso.
   HOST: 0.0.0.0
   PORT: '3000'
+  # Arquivos (documentos do Agent, avatar e capa do social) no RustFS deste stack, só na
+  # rede interna. Sem isto todo upload dava 502 "object storage unavailable". As chaves não
+  # podem ser as de exemplo (a verificação de produção recusa subir): a secreta reaproveita
+  # POSTGRES_PASSWORD, que este arquivo já exige.
+  OBJECT_STORAGE_ENDPOINT: http://storage:9000
+  OBJECT_STORAGE_REGION: us-east-1
+  OBJECT_STORAGE_ACCESS_KEY: apex-storage
+  OBJECT_STORAGE_SECRET_KEY: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+  OBJECT_STORAGE_BUCKET: apex-content
+  OBJECT_STORAGE_FORCE_PATH_STYLE: 'true'
+  OBJECT_STORAGE_AUTO_CREATE_BUCKET: 'true'
 
 services:
   api:
@@ -39,6 +50,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      storage:
+        condition: service_healthy
 
   worker:
     build:
@@ -55,6 +68,8 @@ services:
     restart: unless-stopped
     depends_on:
       database:
+        condition: service_healthy
+      storage:
         condition: service_healthy
 
   web:
@@ -92,5 +107,62 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # RAG dos documentos do Agent (busca, indexação, exclusão). A API chama http://rag:8091
+  # (RAG_BASE_URL do .env); sem este serviço o nome não existia e essas rotas davam 502.
+  # Sem porta publicada; a API não espera por ele para subir.
+  rag:
+    build: ./services/apex-rag
+    command: ['uvicorn', 'app:app', '--host', '0.0.0.0', '--port', '8091', '--workers', '1']
+    environment:
+      DB_PATH: /data/rag.sqlite
+      EMBED_CACHE_DIR: /models
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      RAG_TOKEN: ${RAG_INTERNAL_TOKEN:-}
+      AGENT_IDENTITY_SECRET: ${AGENT_IDENTITY_SECRET:-}
+      AGENT_IDENTITY_ISSUER: ${AGENT_IDENTITY_ISSUER:-apex-backend}
+      AGENT_IDENTITY_AUDIENCE: ${AGENT_IDENTITY_AUDIENCE:-apex-rag}
+    volumes:
+      - rag_data:/data
+      - rag_models:/models
+    mem_limit: 1200m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  storage-permissions:
+    image: alpine:3.22
+    user: root
+    command: ['sh', '-c', 'chown -R 10001:10001 /data']
+    volumes:
+      - storage_data:/data
+    restart: 'no'
+
+  # Sem porta publicada: só a API e o worker falam com ele.
+  storage:
+    image: rustfs/rustfs:1.0.1
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: 'false'
+      RUSTFS_ACCESS_KEY: apex-storage
+      RUSTFS_SECRET_KEY: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - storage_data:/data
+    depends_on:
+      storage-permissions:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'sh', '-c', 'curl -fsS http://127.0.0.1:9000/health']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  storage_data:
+  rag_data:
+  rag_models:
