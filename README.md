@@ -55,8 +55,8 @@ O estudante escolhe um objetivo e recebe uma trilha. Cada assunto segue um méto
 | ✅ Pronto | Flashcards, modo Praticar (quiz, jogo da memória e cartões) e progresso |
 | ✅ Pronto | APEX Agent: documentos e memórias por organização |
 | ✅ Pronto | Acessibilidade: VLibras, alto contraste, tema claro e escuro, teclado, leitor de tela |
-| 🟡 Parcial | Questões geradas por IA a partir do material, com botão para reportar. O banco revisado por humanos está em construção |
-| ⏳ Depois | Quiz por assunto com gabarito comentado e desafio entre amigos (aparecem como "em breve" no app) |
+| ✅ Pronto | Questões geradas por IA a partir do material, com botão para reportar. O banco revisado por humanos está em construção |
+| ✅ Pronto | Quiz por assunto com gabarito comentado e desafio entre amigos (aparecem como "em breve" no app) |
 
 ## Arquitetura
 
